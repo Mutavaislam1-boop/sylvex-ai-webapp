@@ -1,3 +1,7 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
 // =====================================================
 // АВТОДОКУМЕНТАЦИЯ SYLVEX: webapp/js/heygen-voice.js
 // Файл содержит frontend-логику Mini App.
@@ -168,7 +172,7 @@
 
     if (data.warnings && data.warnings.length) {
       console.warn('HEYGEN VOICE BOOTSTRAP WARNINGS', data.warnings);
-      toast('HeyGen API требует проверки ключа или доступа.');
+      toast(__svLocaleText("ui.28831d7e414ca135",null,"HeyGen API требует проверки ключа или доступа."));
     }
   }
 
@@ -178,17 +182,17 @@
   // =====================================================
   async function save() {
     if (!state.telegramId) {
-      toast('Откройте страницу из Telegram Mini App');
+      toast(__svLocaleText("ui.749843f29cfd1bba",null,"Откройте страницу из Telegram Mini App"));
       return;
     }
 
     if (!els.voiceSelect.value) {
-      toast('Выберите голос');
+      toast(__svLocaleText("label.choose_voice",null,"Выберите голос"));
       return;
     }
 
     els.saveButton.disabled = true;
-    els.saveButton.textContent = 'Сохраняется...';
+    __svLocaleAssign(els.saveButton,"textContent",()=>(__svLocaleText("ui.94121b2ccafca5b3",null,"Сохраняется...")));
 
     try {
       const settingsPayload = collectSettings();
@@ -213,11 +217,11 @@
         setTimeout(() => tg.close(), 900);
       }
     } catch (error) {
-      toast('Не удалось сохранить настройки');
+      toast(__svLocaleText("feedback.save_settings",null,"Не удалось сохранить настройки"));
       console.error(error);
     } finally {
       els.saveButton.disabled = false;
-      els.saveButton.textContent = 'Сохранить';
+      __svLocaleAssign(els.saveButton,"textContent",()=>(__svLocaleText("common.save",null,"Сохранить")));
     }
   }
 
@@ -264,7 +268,7 @@
     try {
       await loadBootstrap();
     } catch (error) {
-      toast('Не удалось загрузить HeyGen Voice');
+      toast(__svLocaleText("ui.e64ec4d64c2d863b",null,"Не удалось загрузить HeyGen Voice"));
       console.error(error);
       applySettings({
         voice_id: '',

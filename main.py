@@ -35,9 +35,11 @@ import psycopg2
 from services import payment_reviews, stripe_reversals
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from routers.video_templates import router as video_templates_router
+from routers.account_language import router as account_language_router
 
 from services.audio_router import ELEVENLABS_DIALOGUE_MODELS, ELEVENLABS_DIALOGUE_TAG_MODELS, strip_audio_tags, ELEVENLABS_PRICED_TOOLS, ELEVENLABS_V3_AUDIO_TAGS, dialogue_blocks_from_options, ELEVENLABS_MUSIC_MODELS, ELEVENLABS_MUSIC_REFERENCE_MAX_MS, MUSIC_REFERENCE_MODELS, elevenlabs_music_length_ms, music_reference_audio, audio_generation, elevenlabs_clone_voice_from_audio, elevenlabs_dispatch_tool, elevenlabs_voice_preview, fetch_elevenlabs_prostudio_voices, fetch_runway_voices, gemini_tts_voice_preview, runway_voice_preview, _extract_audio_from_video_for_dubbing, _mux_video_with_audio, _send_generated_audio_to_telegram
 from services.error_translator import raw_error_text, translate_provider_error
+from services.notification_locale import translator as notification_translator, message as localized_notice
 from services.prompt_optimizer import optimize_prompt_for_model
 from services.character_prompts import build_character_prompt, infer_character_operation
 from services import edit_sessions as edit_sessions_service
@@ -260,6 +262,7 @@ app.mount("/css", StaticFiles(directory="webapp/css"), name="css")
 app.mount("/generated", StaticFiles(directory=WEBAPP_DIR / "generated"), name="generated")
 app.mount("/preset_catalog", StaticFiles(directory=PRESET_CATALOG_DIR), name="preset_catalog")
 app.include_router(video_templates_router)
+app.include_router(account_language_router)
 
 
 @app.get("/api/public/storage/{object_key:path}")
@@ -6425,7 +6428,7 @@ def build_voice_video_voiceover_result(payload: dict, audio_result: dict, input_
         "voice_options": voice_options,
         "input_video_url": input_video,
         "voice_video_voiceover": True,
-        "text": "Видео с озвучкой готово ✅\n" + video_url,
+        "text": notification_translator(int(payload.get("telegram_id") or 0))("result.voice_video", url=video_url),
     }
 
 
@@ -6827,14 +6830,15 @@ async def sync_completed_generation_to_telegram(telegram_id: int, mode: str, pay
     mode = (result_type or mode or "").lower()
     model = result.get("model") or payload.get("model") or ""
     provider = result.get("provider") or payload.get("provider") or ""
-    caption_lines = ["Готово ✅", "SYLVEX Pro Studio"]
+    notice = await asyncio.to_thread(notification_translator, telegram_id)
+    caption_lines = [notice("result.ready"), "SYLVEX Pro Studio"]
     if model:
-        caption_lines.append(f"Модель: {model}")
+        caption_lines.append(notice("result.model", model=model))
     elif provider:
-        caption_lines.append(f"Провайдер: {provider}")
+        caption_lines.append(notice("result.provider", provider=provider))
     generation_cost = result.get("generation_cost") or result.get("cost_credits")
     if generation_cost:
-        caption_lines.append(f"Стоимость: {generation_cost}")
+        caption_lines.append(notice("result.cost", cost=generation_cost))
     caption = "\n".join(caption_lines)
 
     try:
@@ -16828,15 +16832,15 @@ def cancel_replaced_star_renewals(result: dict):
 def send_subscription_renewed_message(telegram_id: int, order: dict, period_end) -> bool:
     if not BOT_TOKEN:
         return False
-    until = period_end.strftime("%d.%m.%Y") if period_end else "—"
+    until = period_end if period_end else "—"
     ok, error = telegram_bot_api("sendMessage", {
         "chat_id": int(telegram_id),
         "parse_mode": "HTML",
-        "text": (f"🔁 <b>Подписка {html.escape(shop_catalog.plan_product_name(order.get('plan_key')))} продлена</b>\n\n"
-                 f"Оплачено: <b>{int(order.get('stars') or 0)} ⭐</b>\n"
-                 f"Начислено: <b>{int(order.get('credits') or 0)} ⚡</b>\n"
-                 f"Следующее продление: <b>{until}</b>\n\n"
-                 "Автоматически продлевается каждые 30 дней. Отменить можно в любой момент."),
+        "text": notification_translator(telegram_id)(
+            "subscription.renewed",
+            plan=html.escape(shop_catalog.plan_product_name(order.get('plan_key'))),
+            stars=int(order.get('stars') or 0), credits=int(order.get('credits') or 0), until=until,
+        ),
     })
     if not ok:
         prostudio_debug("SUBSCRIPTION_RENEWED_MESSAGE_FAILED", telegram_id=telegram_id, telegram_error=error or "")
@@ -20552,7 +20556,7 @@ async def generate_enhance_photo_image(payload: dict) -> dict:
                 send_generated_images_to_telegram,
                 telegram_id,
                 images,
-                "Готово ✅\nФото улучшено в SYLVEX Pro Studio",
+                await localized_notice(telegram_id, 'result.enhanced'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED IMAGES FAILED:", str(exc))
@@ -20884,7 +20888,7 @@ async def generate_animate_photo_video(payload: dict) -> dict:
             sent_to_telegram = await _send_generated_videos_to_telegram(
                 telegram_id,
                 videos,
-                caption="Готово ✅\nФото оживлено в SYLVEX Pro Studio",
+                caption=await localized_notice(telegram_id, 'result.animated'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED VIDEOS FAILED:", str(exc))
@@ -21938,7 +21942,7 @@ async def generateBytePlusSeedreamImage(payload: dict) -> dict:
                 send_generated_images_to_telegram,
                 telegram_id,
                 images,
-                "Готово ✅\nСгенерировано в SYLVEX Pro Studio",
+                await localized_notice(telegram_id, 'result.generated'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED IMAGES FAILED:", str(exc))
@@ -22662,7 +22666,7 @@ async def generate_remove_object_image(payload: dict) -> dict:
                 send_generated_images_to_telegram,
                 telegram_id,
                 images,
-                "Готово ✅\nОбъект удалён в SYLVEX Pro Studio",
+                await localized_notice(telegram_id, 'result.object_removed'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED IMAGES FAILED:", str(exc))
@@ -23136,7 +23140,7 @@ async def generate_remove_bg_image(payload: dict) -> dict:
                 send_generated_images_to_telegram,
                 telegram_id,
                 images,
-                "Готово ✅\nФон удалён в SYLVEX Pro Studio",
+                await localized_notice(telegram_id, 'result.background_removed'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED IMAGES FAILED:", str(exc))
@@ -23281,7 +23285,7 @@ async def generate_character_replace_image(payload: dict) -> dict:
                 send_generated_images_to_telegram,
                 telegram_id,
                 images,
-                "Готово ✅\nПерсонаж заменён в SYLVEX Pro Studio",
+                await localized_notice(telegram_id, 'result.character_replaced'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED IMAGES FAILED:", str(exc))
@@ -23471,7 +23475,7 @@ async def generate_try_on_image(payload: dict) -> dict:
                 send_generated_images_to_telegram,
                 telegram_id,
                 images,
-                "Готово ✅\nПримерка одежды в SYLVEX Pro Studio",
+                await localized_notice(telegram_id, 'result.try_on'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED IMAGES FAILED:", str(exc))
@@ -24896,7 +24900,7 @@ async def finalize_image_result(payload: dict, images: list) -> dict:
                 send_generated_images_to_telegram,
                 telegram_id,
                 images,
-                "Готово ✅\nСгенерировано в SYLVEX Pro Studio",
+                await localized_notice(telegram_id, 'result.generated'),
             )
         except Exception as exc:
             print("TELEGRAM SEND GENERATED IMAGES FAILED:", str(exc))
@@ -30289,12 +30293,10 @@ def process_subscription_reminders() -> dict:
 
         day_word = "день" if days_before == 1 else ("дня" if days_before in {2, 3, 4} else "дней")
         plan_label = shop_catalog.plan_label(plan)
-        text = (
-            f"⏳ <b>Подписка {html.escape(shop_catalog.plan_product_name(plan))} скоро закончится</b>\n\n"
-            f"До окончания осталось: <b>{days_before} {day_word}</b>\n"
-            f"Текущий план: <b>{plan_label}</b>\n"
-            f"Дата окончания: <b>{expires_at.strftime('%d.%m.%Y %H:%M')}</b>\n\n"
-            "Продлите подписку заранее, чтобы сохранить непрерывный доступ к генерациям."
+        notice = notification_translator(telegram_id)
+        text = notice(
+            "subscription.reminder", product=html.escape(shop_catalog.plan_product_name(plan)),
+            days=days_before, plan=plan_label, until=expires_at,
         )
         try:
             response = requests.post(
@@ -30306,7 +30308,7 @@ def process_subscription_reminders() -> dict:
                     "disable_web_page_preview": True,
                     "reply_markup": {
                         "inline_keyboard": [[{
-                            "text": "Продлить подписку",
+                            "text": notice("subscription.renew"),
                             "web_app": {"url": WEBAPP_URL.rstrip("/") + "/webapp/index.html?view=shop"},
                         }]]
                     },

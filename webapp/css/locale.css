@@ -1,0 +1,56 @@
+/* Localization affects writing direction and label wrapping only. */
+html[dir="rtl"] body { direction: rtl; }
+[data-language-select], .lang-pop { max-inline-size: 100%; }
+.lang-pop { max-block-size: min(70vh, 34rem); overflow-y: auto; }
+.lang-pop button { text-align: start; white-space: normal; }
+[data-language-status] { overflow-wrap: anywhere; }
+[data-language-status][hidden] { display: none; }
+/* Translated labels must be allowed to wrap inside existing grid tracks.
+   The implicit minimum otherwise pushes a narrow account page sideways. */
+.sx-dash-layout > *, .sx-settings-row-label { min-inline-size: 0; }
+.sx-settings-row-label, .sx-panel-sub { overflow-wrap: anywhere; }
+.sx-dash-nav a svg { flex-shrink: 0; }
+html[dir="rtl"] [data-user-content], html[dir="rtl"] [data-prompt] { unicode-bidi: plaintext; }
+html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"],
+html[dir="rtl"] [data-ltr], html[dir="rtl"] .ve-timeline { direction: ltr; }
+html[lang="zh-CN"] { font-family: inherit; }
+/* Mirror navigation, while media canvases and time-based editing keep
+   their original coordinate systems. Overrides are scoped to Arabic. */
+html[dir="rtl"] .sx-sidebar {
+  inset: 0 0 0 auto;
+  border-right: 0;
+  border-left: 1px solid var(--sx-border);
+  transform: translateX(100%);
+}
+html[dir="rtl"] .sx-sidebar.is-mobile-open { transform: translateX(0); }
+html[dir="rtl"] .sx-sidebar-search-btn span,
+html[dir="rtl"] .sx-sidebar-newchat { text-align: start; }
+html[dir="rtl"] .sx-sidebar-collapse-btn svg { transform: scaleX(-1); }
+html[dir="rtl"] .sx-sidebar.is-collapsed .sx-sidebar-collapse-btn svg { transform: none; }
+html[dir="rtl"] .lang-pop { right: auto; left: 0; }
+html[dir="rtl"] .plus-pop { left: auto; right: 6px; }
+html[dir="rtl"] .brand-pop { left: auto; right: 14px; }
+html[dir="rtl"] .price-bar .pbtn,
+html[dir="rtl"] .model-select .mchv { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .edit-workspace-sidebar { left: auto; right: 16px; }
+html[dir="rtl"] .edit-sidebar-toggle { left: auto; right: 18px; }
+html[dir="rtl"] .edit-workspace-sidebar nav button,
+html[dir="rtl"] .edit-workspace-sidebar .edit-session-item,
+html[dir="rtl"] #editSidebarHistory .sx-sidebar-history-item,
+html[dir="rtl"] #studioGridSidebarHistory .sx-sidebar-history-item { text-align: start; }
+html[dir="rtl"] .edit-workspace[data-sidebar="true"] .edit-workspace-action,
+html[dir="rtl"] .edit-workspace[data-sidebar="true"] .edit-workspace-status { left: calc(50% - 120px); }
+html[dir="rtl"] .edit-workspace[data-shared-sidebar="true"] :is(.edit-workspace-action,.edit-workspace-status,.edit-workspace-dock) {
+  left: calc(50% - var(--sx-sidebar-w, 256px)/2);
+}
+html[dir="rtl"] .edit-workspace[data-sidebar="true"] .edit-sketch-workbench { left: 0; right: 240px; }
+html[dir="rtl"] .edit-workspace[data-shared-sidebar="true"] .edit-sketch-workbench { left: 0; right: var(--sx-sidebar-w, 256px); }
+@media (min-width: 900px) {
+  html[dir="rtl"] .sx-sidebar { transform: none; }
+  html[dir="rtl"] body > main,
+  html[dir="rtl"] body > #site-footer,
+  html[dir="rtl"] body > .sx-website-studio-shell {
+    margin-left: 0;
+    margin-right: var(--sx-sidebar-w);
+  }
+}

@@ -1,3 +1,9 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleJoinText(key,values,source){return __svLocaleText(key,values,source);}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
 /*
  * Media page (media.html): the tools row, the moving featured row and the
  * media wall, all built from SYLVEX_MEDIA (js/media.js) over the existing
@@ -30,10 +36,7 @@
     var modes = catalog.homeModeTools || {};
     var tools = (modes.image || []).concat(modes.video || []);
     $('sxMediaTools').innerHTML = tools.map(function (tool) {
-      return '<a class="sx-media-tool" href="' + esc(tool.href) + '" data-media-tool="' + esc(tool.key) + '">' +
-        '<span class="sx-media-tool-art"><img src="' + esc(tool.image) + '" alt="" loading="lazy"></span>' +
-        '<span class="sx-media-tool-name">' + esc(tool.title) + '</span>' +
-      '</a>';
+      return ("<a class=\"sx-media-tool\" href=\""+(esc(tool.href))+"\" data-media-tool=\""+(esc(tool.key))+"\"><span class=\"sx-media-tool-art\"><img src=\""+(esc(tool.image))+"\" alt=\"\" loading=\"lazy\"></span><span class=\"sx-media-tool-name\">"+(esc(tool.title))+"</span></a>");
     }).join('');
   }
 
@@ -47,20 +50,13 @@
     var loading = options && options.eager ? 'eager' : 'lazy';
     if (entry.kind === 'video') {
       // The video source is attached only while the card is on screen.
-      return '<span class="sx-media-frame"' + style + '>' +
-        (entry.image ? '<img src="' + esc(entry.image) + '" alt="" loading="' + loading + '" decoding="async">' : '') +
-        '<video muted loop playsinline preload="none" data-src="' + esc(entry.video) + '"' + (entry.image ? ' poster="' + esc(entry.image) + '"' : '') + (options && options.eager ? ' data-eager' : '') + '></video>' +
-        '<i class="sx-media-play" aria-hidden="true"></i>' +
-      '</span>';
+      return ("<span class=\"sx-media-frame\""+(style)+">"+(entry.image ? '<img src="' + esc(entry.image) + '" alt="" loading="' + loading + '" decoding="async">' : '')+"<video muted loop playsinline preload=\"none\" data-src=\""+(esc(entry.video))+"\""+(entry.image ? ' poster="' + esc(entry.image) + '"' : '')+""+(options && options.eager ? ' data-eager' : '')+"></video><i class=\"sx-media-play\" aria-hidden=\"true\"></i></span>");
     }
-    return '<span class="sx-media-frame"' + style + '><img src="' + esc(entry.image) + '" alt="" loading="' + loading + '" decoding="async"></span>';
+    return ("<span class=\"sx-media-frame\""+(style)+"><img src=\""+(esc(entry.image))+"\" alt=\"\" loading=\""+(loading)+"\" decoding=\"async\"></span>");
   }
 
   function cardHtml(entry) {
-    return '<button type="button" class="sx-media-card is-' + entry.kind + '" data-media-id="' + esc(entry.id) + '">' +
-      mediaHtml(entry) +
-      (entry.title ? '<span class="sx-media-caption"><b>' + esc(entry.title) + '</b></span>' : '') +
-    '</button>';
+    return ("<button type=\"button\" class=\"sx-media-card is-"+(entry.kind)+"\" data-media-id=\""+(esc(entry.id))+"\">"+(mediaHtml(entry))+""+(entry.title ? '<span class="sx-media-caption"><b>' + esc(entry.title) + '</b></span>' : '')+"</button>");
   }
 
   // ---------- featured row: slowly moving right to left ----------
@@ -76,8 +72,7 @@
     var row = [];
     for (var i = 0; i < copies; i += 1) row = row.concat(list);
     var html = row.map(function (entry) {
-      return '<button type="button" class="sx-media-featured-card is-' + entry.kind + '" data-media-id="' + esc(entry.id) + '">' + mediaHtml(entry, { eager: true }) +
-        (entry.title ? '<span class="sx-media-featured-title">' + esc(entry.title) + '</span>' : '') + '</button>';
+      return ("<button type=\"button\" class=\"sx-media-featured-card is-"+(entry.kind)+"\" data-media-id=\""+(esc(entry.id))+"\">"+(mediaHtml(entry, { eager: true }))+""+(entry.title ? '<span class="sx-media-featured-title">' + esc(entry.title) + '</span>' : '')+"</button>");
     }).join('');
     track.innerHTML = html + html.replace(/<button /g, '<button aria-hidden="true" tabindex="-1" ');
     track.style.animationDuration = Math.max(40, row.length * 9) + 's';
@@ -359,7 +354,7 @@
     $('sxMediaViewerText').hidden = !entry.description;
     var tool = MEDIA.generationKind(entry) === 'tool';
     $('sxMediaViewerOpen').href = tool ? '/ai-tools.html?tool=' + encodeURIComponent(entry.sourceId) : '/pro-studio.html?mode=' + encodeURIComponent(cat.mode);
-    $('sxMediaViewerOpen').textContent = tool ? 'Open tool' : 'Open in Pro Studio';
+    __svLocaleAssign($('sxMediaViewerOpen'),"textContent",()=>(tool ? __svLocaleText("edit.open_tool",null,"Open tool") : __svLocaleText("wf.open_in_studio",null,"Open in Pro Studio")));
     renderMake();
     setStatus(result ? 'Done. The result is also saved to your Pro Studio history.' : '', '');
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
@@ -390,28 +385,24 @@
   }
 
   // A video item's formats, as its Pro Studio block offers them.
-  var RATIOS = [{ id: '16:9', label: 'Wide' }, { id: '1:1', label: 'Square' }, { id: '9:16', label: 'Vertical' }];
+  var RATIOS = [{ id: '16:9', get label(){return __svLocaleText("ui.147170e793c6e58f",null,"Wide");} }, { id: '1:1', get label(){return __svLocaleText("ui.c11092bc0861591e",null,"Square");} }, { id: '9:16', get label(){return __svLocaleText("wf.vertical",null,"Vertical");} }];
 
   // The upload area of the catalog block, and smaller ones for an item's
   // extra pictures (a profile photo, a player cover).
   function slotHtml(key, label, photo, main) {
     var cls = main ? 'sx-media-upload' : 'sx-media-extra';
     if (photo) {
-      return '<div class="' + cls + ' has-file' + (photo.url ? '' : ' is-uploading') + '">'
-        + '<img src="' + esc(photo.preview) + '" alt="">'
-        + (main ? '' : '<b>' + esc(label) + '</b>')
-        + '<button type="button" class="sx-media-slot-x" data-media-remove="' + esc(key) + '" aria-label="Remove">×</button></div>';
+      return ("<div class=\""+(cls)+" has-file"+(photo.url ? '' : ' is-uploading')+"\"><img src=\""+(esc(photo.preview))+"\" alt=\"\">"+(main ? '' : '<b>' + esc(label) + '</b>')+"<button type=\"button\" class=\"sx-media-slot-x\" data-media-remove=\""+(esc(key))+"\" aria-label=\"Remove\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;flow.remove&quot;}\">×</button></div>");
     }
     return main
-      ? '<button type="button" class="sx-media-upload" data-media-add="main"><span class="sx-media-upload-icon" aria-hidden="true">▧</span><b>Upload image</b><small>PNG, JPG or paste from clipboard</small></button>'
-      : '<button type="button" class="sx-media-extra" data-media-add="' + esc(key) + '"><span aria-hidden="true">＋</span><b>' + esc(label) + '</b></button>';
+      ? "<button type=\"button\" class=\"sx-media-upload\" data-media-add=\"main\"><span class=\"sx-media-upload-icon\" aria-hidden=\"true\">▧</span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;att_image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Upload image</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b5af5430809dfa3c&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">PNG, JPG or paste from clipboard</small></button>"
+      : ("<button type=\"button\" class=\"sx-media-extra\" data-media-add=\""+(esc(key))+"\"><span aria-hidden=\"true\">＋</span><b>"+(esc(label))+"</b></button>");
   }
 
   function ratiosHtml(make, sourceFraming) {
-    return '<div class="sx-media-ratios">' + RATIOS.map(function (ratio) {
-      return '<button type="button" data-media-ratio="' + ratio.id + '"' + (sourceFraming ? ' disabled' : '') + ' class="' + (make.ratio === ratio.id ? 'active' : '') + '">'
-        + '<span class="sx-media-ratio-icon" data-ratio="' + ratio.id + '"></span><span><b>' + ratio.id + '</b><small>' + ratio.label + '</small></span></button>';
-    }).join('') + '</div>';
+    return ("<div class=\"sx-media-ratios\">"+(RATIOS.map(function (ratio) {
+      return ("<button type=\"button\" data-media-ratio=\""+(ratio.id)+"\""+(sourceFraming ? ' disabled' : '')+" class=\""+(make.ratio === ratio.id ? 'active' : '')+"\"><span class=\"sx-media-ratio-icon\" data-ratio=\""+(ratio.id)+"\"></span><span><b>"+(ratio.id)+"</b><small>"+(ratio.label)+"</small></span></button>");
+    }).join(''))+"</div>");
   }
 
   function renderMake() {
@@ -429,14 +420,13 @@
     var texts = fields.filter(function (field) { return field.type !== 'image'; });
     host.hidden = false;
     host.innerHTML = slotHtml('main', 'Upload image', make.photos.main, true)
-      + (/^video_/.test(MEDIA.generationKind(current)) ? '<div class="sx-media-subjects"><button type="button" data-media-subject="character">Choose character</button><button type="button" data-media-subject="object">Choose object</button></div>' : '')
+      + (/^video_/.test(MEDIA.generationKind(current)) ? "<div class=\"sx-media-subjects\"><button type=\"button\" data-media-subject=\"character\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.choose_character&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Choose character</button><button type=\"button\" data-media-subject=\"object\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.choose_object&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Choose object</button></div>" : '')
       + (images.length ? '<div class="sx-media-extras">' + images.map(function (field) { return slotHtml(field.key, field.label, make.photos[field.key], false); }).join('') + '</div>' : '')
       + (/^video_/.test(MEDIA.generationKind(current)) ? ratiosHtml(make, MEDIA.generationKind(current) === 'video_template') : '')
-      + (/^video_/.test(MEDIA.generationKind(current)) && MEDIA.generationKind(current) !== 'video_effect' ? '<label class="sx-media-resolution">Resolution <select data-media-resolution><option value="720p"' + (make.resolution !== '1080p' ? ' selected' : '') + '>720p</option><option value="1080p"' + (make.resolution === '1080p' ? ' selected' : '') + '>1080p</option></select></label><small>Character replacement keeps the source video framing and full length.</small>' : '')
-      + (texts.length ? '<div class="sx-media-fields">' + texts.map(function (field) {
-        return '<label class="sx-media-field"><span>' + esc(field.label) + '</span>'
-          + '<input type="text" data-media-field="' + esc(field.key) + '" value="' + esc(make.fields[field.key] || '') + '" placeholder="' + esc(field.label) + '"></label>';
-      }).join('') + '</div>' : '');
+      + (/^video_/.test(MEDIA.generationKind(current)) && MEDIA.generationKind(current) !== 'video_effect' ? ("<label class=\"sx-media-resolution\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;resolution&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}\">Resolution <select data-media-resolution><option value=\"720p\""+(make.resolution !== '1080p' ? ' selected' : '')+" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.9c450588dc2c41be&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">720p</option><option value=\"1080p\""+(make.resolution === '1080p' ? ' selected' : '')+" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.39614a476f396d03&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">1080p</option></select></label><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b8e0588b4ab70d86&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Character replacement keeps the source video framing and full length.</small>") : '')
+      + (texts.length ? ("<div class=\"sx-media-fields\">"+(texts.map(function (field) {
+        return ("<label class=\"sx-media-field\"><span>"+(esc(field.label))+"</span><input type=\"text\" data-media-field=\""+(esc(field.key))+"\" value=\""+(esc(make.fields[field.key] || ''))+"\" placeholder=\""+(esc(field.label))+"\"></label>");
+      }).join(''))+"</div>") : '');
     renderActions();
   }
 
@@ -447,7 +437,7 @@
     var busy = studio.busy === current.id;
     button.hidden = false;
     button.disabled = !main || !main.url || !!studio.busy || Object.keys(makeOf(current).photos).some(function (key) { return !makeOf(current).photos[key].url; });
-    button.textContent = busy ? 'Generating…' : 'Generate' + (current.cost > 0 ? ' ⚡ ' + current.cost : '');
+    __svLocaleAssign(button,"textContent",()=>(busy ? __svLocaleText("generating",null,"Generating…") : __svLocaleJoinText("ui.710f32d68024b838",{value0:(''+(current.cost > 0 ? ' ⚡ ' + current.cost : ''))},"Generate{value0}")));
     button.classList.toggle('is-busy', busy);
   }
 

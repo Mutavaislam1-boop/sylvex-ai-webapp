@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /* SYLVEX generation handoff: the short animation that carries a generation
    started outside Pro Studio (Home, the catalogs) into Pro Studio, once the
    server has accepted it - the person's materials → the generation → Pro
@@ -16,8 +18,8 @@
   if (root.SylvexHandoff) return;
 
   var TEXT = {
-    en: { materials: 'Your materials', generation: 'Generation started', studio: 'Pro Studio', studio_note: 'Opening your generation' },
-    ru: { materials: 'Ваши материалы', generation: 'Генерация запущена', studio: 'Pro Studio', studio_note: 'Открываем генерацию' },
+    en: { get materials(){return __svLocaleText("ui.9487c7bf65375d74",null,"Your materials");}, get generation(){return __svLocaleText("ui.1a9331f5de2d9fef",null,"Generation started");}, get studio(){return __svLocaleText("nav_studio",null,"Pro Studio");}, get studio_note(){return __svLocaleText("ui.0f5594232828ccbe",null,"Opening your generation");} },
+    ru: { get materials(){return __svLocaleText("ui.9487c7bf65375d74",null,"Your materials");}, get generation(){return __svLocaleText("ui.1a9331f5de2d9fef",null,"Generation started");}, get studio(){return __svLocaleText("nav_studio",null,"Pro Studio");}, get studio_note(){return __svLocaleText("ui.0f5594232828ccbe",null,"Opening your generation");} },
   };
   var DURATION = 2300;
   var REDUCED = 700;
@@ -51,13 +53,7 @@
     node.setAttribute('role', 'status');
     node.setAttribute('aria-live', 'polite');
     node.innerHTML =
-      '<div class="sxho-row">'
-      + '<div class="sxho-step sxho-materials" style="--d:0"><div class="sxho-stack">' + materialsHtml(options.images, options.video) + '</div><span>' + esc(t.materials) + '</span></div>'
-      + '<div class="sxho-arrow" style="--d:1" aria-hidden="true">→</div>'
-      + '<div class="sxho-step sxho-generation" style="--d:2"><div class="sxho-window"><i></i><i></i><i></i><b class="sxho-spark"></b></div><span>' + esc(t.generation) + '</span></div>'
-      + '<div class="sxho-arrow" style="--d:3" aria-hidden="true">→</div>'
-      + '<div class="sxho-step sxho-studio" style="--d:4"><div class="sxho-window sxho-studio-window"><em>' + esc(t.studio) + '</em><i></i><i></i></div><span>' + esc(t.studio_note) + '</span></div>'
-      + '</div>';
+      ("<div class=\"sxho-row\"><div class=\"sxho-step sxho-materials\" style=\"--d:0\"><div class=\"sxho-stack\">"+(materialsHtml(options.images, options.video))+"</div><span>"+(esc(t.materials))+"</span></div><div class=\"sxho-arrow\" style=\"--d:1\" aria-hidden=\"true\">→</div><div class=\"sxho-step sxho-generation\" style=\"--d:2\"><div class=\"sxho-window\"><i></i><i></i><i></i><b class=\"sxho-spark\"></b></div><span>"+(esc(t.generation))+"</span></div><div class=\"sxho-arrow\" style=\"--d:3\" aria-hidden=\"true\">→</div><div class=\"sxho-step sxho-studio\" style=\"--d:4\"><div class=\"sxho-window sxho-studio-window\"><em>"+(esc(t.studio))+"</em><i></i><i></i></div><span>"+(esc(t.studio_note))+"</span></div></div>");
     document.body.appendChild(node);
     return new Promise(function (resolve) {
       setTimeout(function () {

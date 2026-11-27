@@ -1,3 +1,5 @@
+
+function __svLocaleFormat(value,method,args){var l=globalThis.SylvexLocale;return l&&l.formatValue?l.formatValue(value,method,args):value[method].apply(value,["en"].concat(args.slice(1)));}
 // =====================================================
 // АВТОДОКУМЕНТАЦИЯ SYLVEX: webapp/js/ui.js
 // Файл содержит frontend-логику Mini App.
@@ -216,10 +218,7 @@
     const docsDescriptions = { image:'Руководство по изображениям', text:'Руководство по тексту', voice:'Руководство по озвучке', video:'Руководство по видео', music:'Руководство по музыке', general:'О платформе SYLVEX' };
     const docsImages = { image:'images.png', video:'video.png', music:'music.png', voice:'voice.png', text:'text.png', general:'general.png' };
     const section = docsSections[tt.k] || 'general';
-    return '<div class="tool" onclick="SYLVEX.openKnowledgeWorkspace(\u0027' + section + '\u0027)">'
-      + '<img class="knowledge-card-image" src="assets/knowledge-center/' + docsImages[tt.k] + '" alt="" loading="eager" decoding="async" fetchpriority="high">'
-      + '<div class="knowledge-card-copy"><h4>' + docsLabels[tt.k] + '</h4>'
-      + '<p>' + docsDescriptions[tt.k] + '</p></div></div>';
+    return ("<div class=\"tool\" onclick=\"SYLVEX.openKnowledgeWorkspace('"+(section)+"')\"><img class=\"knowledge-card-image\" src=\"assets/knowledge-center/"+(docsImages[tt.k])+"\" alt=\"\" loading=\"eager\" decoding=\"async\" fetchpriority=\"high\"><div class=\"knowledge-card-copy\"><h4>"+(docsLabels[tt.k])+"</h4><p>"+(docsDescriptions[tt.k])+"</p></div></div>");
   }
 
   function openQuickTool(mode) {
@@ -234,10 +233,7 @@
   // Выполняет часть frontend-логики: читает состояние, меняет интерфейс или связывает UI с backend.
   // =====================================================
   function histCard(h) {
-    return '<div class="hist-item"><div class="thumb">' + h.icon + '</div>'
-      + '<div class="hist-body"><div class="hist-title">' + t(h.tk) + '</div>'
-      + '<div class="hist-sub">' + t(h.sk) + '</div></div>'
-      + '<button class="chip open" onclick="event.stopPropagation();toast(t(\u0027open\u0027)+\u0027 \u2192\u0027)">' + t('open') + '</button></div>';
+    return ("<div class=\"hist-item\"><div class=\"thumb\">"+(h.icon)+"</div><div class=\"hist-body\"><div class=\"hist-title\">"+(t(h.tk))+"</div><div class=\"hist-sub\">"+(t(h.sk))+"</div></div><button class=\"chip open\" onclick=\"event.stopPropagation();toast(t('open')+' →')\">"+(t('open'))+"</button></div>");
   }
 
   // =====================================================
@@ -245,13 +241,7 @@
   // Выполняет часть frontend-логики: читает состояние, меняет интерфейс или связывает UI с backend.
   // =====================================================
   function shopCard(s) {
-    return '<div class="pack ' + (s.pop ? 'pop' : '') + '">'
-      + (s.pop ? '<div class="pop-tag">' + t('popular') + '</div>' : '')
-      + '<div class="pico">' + s.icon + '</div>'
-      + '<div class="pa">' + s.tokens.toLocaleString() + ' ⚡️</div>'
-      + '<div class="pn">' + t('tokens') + '</div>'
-      + '<div class="pp">' + s.price + '</div>'
-      + '<button onclick="toast(\'' + t('buy') + ' ' + s.tokens + ' ⚡️\')">' + t('buy') + '</button></div>';
+    return ("<div class=\"pack "+(s.pop ? 'pop' : '')+"\">"+(s.pop ? '<div class="pop-tag">' + t('popular') + '</div>' : '')+"<div class=\"pico\">"+(s.icon)+"</div><div class=\"pa\">"+(__svLocaleFormat(s.tokens,"toLocaleString",[]))+" ⚡️</div><div class=\"pn\">"+(t('tokens'))+"</div><div class=\"pp\">"+(s.price)+"</div><button onclick=\"toast('"+(t('buy'))+" "+(s.tokens)+" ⚡️')\">"+(t('buy'))+"</button></div>");
   }
 
   // Expose globally.

@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /*
  * Feedback prompt: "How do you like SYLVEX?" - stars (PeekRating: the stars
  * up to the pointer rise, the one under it grows, a tip names the grade, a
@@ -19,20 +21,20 @@
 
   var TEXT = {
     ru: {
-      title: 'Как вам SYLVEX?', sub: 'Оцените проект — это помогает нам становиться лучше.',
-      labels: ['Плохо', 'Так себе', 'Хорошо', 'Отлично', 'Превосходно'], rating: 'Оценка проекта',
-      placeholder: 'Что понравилось или что улучшить? (необязательно)',
-      send: 'Отправить отзыв', later: 'Напомнить позже', never: 'Больше не показывать', close: 'Закрыть',
-      pick: 'Поставьте оценку звёздами', thanks: 'Спасибо за отзыв!', thanksNote: 'Мы читаем каждый отзыв.', failed: 'Не удалось отправить. Попробуйте ещё раз.',
-      of: 'из',
+      get title(){return __svLocaleText("ui.45cde6025db21685",null,"How do you like SYLVEX?");}, get sub(){return __svLocaleText("ui.b2432a81cd040a06",null,"Rate the project — it helps us get better.");},
+      get labels(){return [__svLocaleText("ui.94dfd46d9dae63e6",null,"Poor"),__svLocaleText("ui.f7b19afcde965ea4",null,"Fair"),__svLocaleText("ui.c939327ca16dcf97",null,"Good"),__svLocaleText("copy.great",null,"Great"),__svLocaleText("ui.86474c03f7de4b50",null,"Superb")];}, get rating(){return __svLocaleText("ui.ab824c689b63aa80",null,"Project rating");},
+      get placeholder(){return __svLocaleText("ui.e4a3efe58e4c22bc",null,"What did you like, or what should we improve? (optional)");},
+      get send(){return __svLocaleText("ui.8235980b80addfc7",null,"Send feedback");}, get later(){return __svLocaleText("ui.fec8bf6083ff213e",null,"Remind me later");}, get never(){return __svLocaleText("ui.d16d035f63448e2e",null,"Don't show again");}, get close(){return __svLocaleText("close",null,"Close");},
+      get pick(){return __svLocaleText("ui.b0f664675c9fddaa",null,"Choose a rating with the stars");}, get thanks(){return __svLocaleText("ui.d7ba98aba443141e",null,"Thank you for your feedback!");}, get thanksNote(){return __svLocaleText("ui.d84f3f52e079c46e",null,"We read every review.");}, get failed(){return __svLocaleText("ui.fd9efe6e649343f2",null,"Could not send. Please try again.");},
+      get of(){return __svLocaleText("ui.28391d3bc64ec15c",null,"of");},
     },
     en: {
-      title: 'How do you like SYLVEX?', sub: 'Rate the project — it helps us get better.',
-      labels: ['Poor', 'Fair', 'Good', 'Great', 'Superb'], rating: 'Project rating',
-      placeholder: 'What did you like, or what should we improve? (optional)',
-      send: 'Send feedback', later: 'Remind me later', never: "Don't show again", close: 'Close',
-      pick: 'Choose a rating with the stars', thanks: 'Thank you for your feedback!', thanksNote: 'We read every review.', failed: 'Could not send. Please try again.',
-      of: 'of',
+      get title(){return __svLocaleText("ui.45cde6025db21685",null,"How do you like SYLVEX?");}, get sub(){return __svLocaleText("ui.b2432a81cd040a06",null,"Rate the project — it helps us get better.");},
+      get labels(){return [__svLocaleText("ui.94dfd46d9dae63e6",null,"Poor"),__svLocaleText("ui.f7b19afcde965ea4",null,"Fair"),__svLocaleText("ui.c939327ca16dcf97",null,"Good"),__svLocaleText("copy.great",null,"Great"),__svLocaleText("ui.86474c03f7de4b50",null,"Superb")];}, get rating(){return __svLocaleText("ui.ab824c689b63aa80",null,"Project rating");},
+      get placeholder(){return __svLocaleText("ui.e4a3efe58e4c22bc",null,"What did you like, or what should we improve? (optional)");},
+      get send(){return __svLocaleText("ui.8235980b80addfc7",null,"Send feedback");}, get later(){return __svLocaleText("ui.fec8bf6083ff213e",null,"Remind me later");}, get never(){return __svLocaleText("ui.d16d035f63448e2e",null,"Don't show again");}, get close(){return __svLocaleText("close",null,"Close");},
+      get pick(){return __svLocaleText("ui.b0f664675c9fddaa",null,"Choose a rating with the stars");}, get thanks(){return __svLocaleText("ui.d7ba98aba443141e",null,"Thank you for your feedback!");}, get thanksNote(){return __svLocaleText("ui.d84f3f52e079c46e",null,"We read every review.");}, get failed(){return __svLocaleText("ui.fd9efe6e649343f2",null,"Could not send. Please try again.");},
+      get of(){return __svLocaleText("ui.28391d3bc64ec15c",null,"of");},
     },
   };
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z"/></svg>';
@@ -181,7 +183,7 @@
   function thanks(current) {
     var card = current.root.querySelector('.sxf');
     var from = card.offsetHeight;
-    card.innerHTML = '<div class="sxf-thanks"><span class="sxf-thanks-mark">' + CHECK + '</span><b>' + esc(current.t.thanks) + '</b><small>' + esc(current.t.thanksNote) + '</small></div>';
+    card.innerHTML = ("<div class=\"sxf-thanks\"><span class=\"sxf-thanks-mark\">"+(CHECK)+"</span><b>"+(esc(current.t.thanks))+"</b><small>"+(esc(current.t.thanksNote))+"</small></div>");
     if (!reduce()) {
       card.animate([{ height: from + 'px' }, { height: card.offsetHeight + 'px' }], { duration: 420, easing: EASE_OUT });
       var path = card.querySelector('path');
@@ -199,19 +201,9 @@
     root.className = 'sxf-dock ' + (o.theme === 'light' ? 'light' : 'dark');
     var stars = '';
     for (var i = 0; i < COUNT; i += 1) {
-      stars += '<button type="button" class="sxf-star" role="radio" aria-checked="false" tabindex="' + (i === 0 ? 0 : -1) + '" aria-label="' + (i + 1) + ' ' + esc(t.of) + ' ' + COUNT + ', ' + esc(t.labels[i]) + '">'
-        + '<span class="sxf-lift"><span class="sxf-glyph" data-lit="false">' + STAR + '</span></span></button>';
+      stars += ("<button type=\"button\" class=\"sxf-star\" role=\"radio\" aria-checked=\"false\" tabindex=\""+(i === 0 ? 0 : -1)+"\" aria-label=\""+(i + 1)+" "+(esc(t.of))+" "+(COUNT)+", "+(esc(t.labels[i]))+"\"><span class=\"sxf-lift\"><span class=\"sxf-glyph\" data-lit=\"false\">"+(STAR)+"</span></span></button>");
     }
-    root.innerHTML = '<section class="sxf" role="dialog" aria-label="' + esc(t.title) + '">'
-      + '<button type="button" class="sxf-x" data-sxf-close aria-label="' + esc(t.close) + '">' + CLOSE + '</button>'
-      + '<h3>' + esc(t.title) + '</h3><p class="sxf-sub">' + esc(t.sub) + '</p>'
-      + '<div class="sxf-rating" role="radiogroup" aria-label="' + esc(t.rating) + '"><div class="sxf-row"><span class="sxf-tip" aria-hidden="true"></span>' + stars + '</div><span class="sxf-grade"></span></div>'
-      + '<textarea rows="3" maxlength="1500" placeholder="' + esc(t.placeholder) + '"></textarea>'
-      + '<p class="sxf-error" role="alert" hidden></p>'
-      + '<div class="sxf-actions"><button type="button" class="sxf-later" data-sxf-later>' + esc(t.later) + '</button>'
-      + '<button type="button" class="sxf-send" data-sxf-send>' + esc(t.send) + '</button></div>'
-      + '<button type="button" class="sxf-never" data-sxf-never>' + esc(t.never) + '</button>'
-      + '</section>';
+    root.innerHTML = ("<section class=\"sxf\" role=\"dialog\" aria-label=\""+(esc(t.title))+"\"><button type=\"button\" class=\"sxf-x\" data-sxf-close aria-label=\""+(esc(t.close))+"\">"+(CLOSE)+"</button><h3>"+(esc(t.title))+"</h3><p class=\"sxf-sub\">"+(esc(t.sub))+"</p><div class=\"sxf-rating\" role=\"radiogroup\" aria-label=\""+(esc(t.rating))+"\"><div class=\"sxf-row\"><span class=\"sxf-tip\" aria-hidden=\"true\"></span>"+(stars)+"</div><span class=\"sxf-grade\"></span></div><textarea rows=\"3\" maxlength=\"1500\" placeholder=\""+(esc(t.placeholder))+"\"></textarea><p class=\"sxf-error\" role=\"alert\" hidden></p><div class=\"sxf-actions\"><button type=\"button\" class=\"sxf-later\" data-sxf-later>"+(esc(t.later))+"</button><button type=\"button\" class=\"sxf-send\" data-sxf-send>"+(esc(t.send))+"</button></div><button type=\"button\" class=\"sxf-never\" data-sxf-never>"+(esc(t.never))+"</button></section>");
     doc.body.appendChild(root);
     var row = root.querySelector('.sxf-row');
     state = {

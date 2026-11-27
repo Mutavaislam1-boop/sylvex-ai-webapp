@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /*
  * SYLVEX Media — one browsing layer over the media catalogs that already
  * exist in SYLVEX. Nothing here is a copy of a catalog: every item comes
@@ -22,14 +24,14 @@
   'use strict';
 
   var CATEGORIES = [
-    { id: 'video_styles', label: 'Video Styles', mode: 'video' },
-    { id: 'image_styles', label: 'Image Styles', mode: 'image' },
-    { id: 'photo_references', label: 'Photo References', mode: 'image' },
-    { id: 'video_references', label: 'Video References', mode: 'video' },
-    { id: 'video_effects', label: 'Video Effects', mode: 'video' },
-    { id: 'catalog_photos', label: 'Catalog Photos', mode: 'image' },
-    { id: 'references', label: 'References', mode: 'image' },
-    { id: 'tool_examples', label: 'Tool Examples', mode: 'image' },
+    { id: 'video_styles', get label(){return __svLocaleText("ui.df4aa61d7691a844",null,"Video Styles");}, mode: 'video' },
+    { id: 'image_styles', get label(){return __svLocaleText("ui.c7873284884264a2",null,"Image Styles");}, mode: 'image' },
+    { id: 'photo_references', get label(){return __svLocaleText("ui.23b7c36ea24d65ee",null,"Photo References");}, mode: 'image' },
+    { id: 'video_references', get label(){return __svLocaleText("ui.f8513c3f6bd1cf5d",null,"Video References");}, mode: 'video' },
+    { id: 'video_effects', get label(){return __svLocaleText("ui.f480932f7e5efe92",null,"Video Effects");}, mode: 'video' },
+    { id: 'catalog_photos', get label(){return __svLocaleText("ui.34504b6cd7051132",null,"Catalog Photos");}, mode: 'image' },
+    { id: 'references', get label(){return __svLocaleText("tools.references",null,"References");}, mode: 'image' },
+    { id: 'tool_examples', get label(){return __svLocaleText("ui.9c5375884b0e17e5",null,"Tool Examples");}, mode: 'image' },
   ];
   var EXCLUDED = /^(characters?|objects?|персонаж\w*|объект\w*)$/i;
   var FEATURED = /^(featured|trending|viral|reels|tiktok)$/i;
@@ -183,14 +185,14 @@
   // The extra inputs some styles take, as Pro Studio's catalog block asks
   // for them (quickImageStyleFields in studio/js/website-studio.js).
   var STYLE_FIELDS = {
-    photo_09: [{ key: 'artist', label: 'Artist name' }, { key: 'song', label: 'Song title' }, { key: 'album_cover', label: 'Player cover', type: 'image' }],
-    photo_37: [{ key: 'artist', label: 'Artist name' }, { key: 'song', label: 'Song title' }, { key: 'album_cover', label: 'Player cover', type: 'image' }],
-    photo_29: [{ key: 'beanie_color', label: 'Beanie colour' }, { key: 'beanie_stickers', label: 'Stickers: smileys, flag or badges' }],
+    photo_09: [{ key: 'artist', get label(){return __svLocaleText("ui.23a7821563737107",null,"Artist name");} }, { key: 'song', get label(){return __svLocaleText("ui.9472d0eeb8d9a84e",null,"Song title");} }, { key: 'album_cover', get label(){return __svLocaleText("ui.1982c1cae1060c39",null,"Player cover");}, type: 'image' }],
+    photo_37: [{ key: 'artist', get label(){return __svLocaleText("ui.23a7821563737107",null,"Artist name");} }, { key: 'song', get label(){return __svLocaleText("ui.9472d0eeb8d9a84e",null,"Song title");} }, { key: 'album_cover', get label(){return __svLocaleText("ui.1982c1cae1060c39",null,"Player cover");}, type: 'image' }],
+    photo_29: [{ key: 'beanie_color', get label(){return __svLocaleText("ui.45cc7bbb68aacbbe",null,"Beanie colour");} }, { key: 'beanie_stickers', get label(){return __svLocaleText("ui.8f636cc1c07fcc0d",null,"Stickers: smileys, flag or badges");} }],
     photo_32: [
-      { key: 'instagram_profile_image', label: 'Profile photo', type: 'image' },
-      { key: 'instagram_username', label: 'Username' }, { key: 'instagram_display_name', label: 'Display name' },
-      { key: 'instagram_caption', label: 'Caption' }, { key: 'instagram_likes', label: 'Likes' },
-      { key: 'instagram_location', label: 'Location' },
+      { key: 'instagram_profile_image', get label(){return __svLocaleText("ui.ac8a73189fe33c72",null,"Profile photo");}, type: 'image' },
+      { key: 'instagram_username', get label(){return __svLocaleText("step.username",null,"Username");} }, { key: 'instagram_display_name', get label(){return __svLocaleText("auth.display_name",null,"Display name");} },
+      { key: 'instagram_caption', get label(){return __svLocaleText("ui.87d296ec94898c86",null,"Caption");} }, { key: 'instagram_likes', get label(){return __svLocaleText("ui.cca0662f9dddbc70",null,"Likes");} },
+      { key: 'instagram_location', get label(){return __svLocaleText("ui.15b61974b2707a7b",null,"Location");} },
     ],
   };
   function styleFields(entry) {

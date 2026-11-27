@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /*
  * SYLVEX Media blocks — the user side of the Admin Console's Media
  * constructor (services/media_blocks.py). One file for the website and both
@@ -28,28 +30,28 @@
 
   var TEXT = {
     en: {
-      generate: 'Generate', generating: 'Generating…', photo: 'Photo', video: 'Video', remove: 'Remove',
-      uploadImage: 'Upload image', uploadVideo: 'Upload video', hintImage: 'PNG, JPG or paste from clipboard', hintVideo: 'MP4 or MOV',
-      close: 'Close', done: 'Done. The result is also saved to your Pro Studio history.',
-      waitImage: 'Creating your image…', waitVideo: 'Creating your video. This can take a few minutes.',
-      failed: 'The generation did not go through. Please try again.', uploadFailed: 'The file could not be uploaded. Please try again.',
-      missing: 'Add the files marked as required.', balance: 'Not enough credits for this generation.', topUp: 'Top up',
-      signIn: 'Sign in to upload files and generate.', signInAction: 'Sign in', subscription: 'Generation is available with a subscription.', plans: 'See plans', unavailable: 'This block is not available any more.', wrongType: 'This field takes a {kind}.',
-      download: 'Open result', again: 'Generate again', modelOff: 'This block is temporarily unavailable: its AI model is turned off.',
-      blockPaused: 'This block is temporarily unavailable: its AI model cannot generate right now.',
-      modelUnavailable: 'This block is temporarily unavailable: its AI model cannot generate right now. Nothing was charged.',
+      get generate(){return __svLocaleText("generate_btn",null,"Generate");}, get generating(){return __svLocaleText("generating",null,"Generating…");}, get photo(){return __svLocaleText("pill_photo",null,"Photo");}, get video(){return __svLocaleText("pill_video",null,"Video");}, get remove(){return __svLocaleText("flow.remove",null,"Remove");},
+      get uploadImage(){return __svLocaleText("att_image",null,"Upload image");}, get uploadVideo(){return __svLocaleText("att_video",null,"Upload video");}, get hintImage(){return __svLocaleText("ui.b5af5430809dfa3c",null,"PNG, JPG or paste from clipboard");}, get hintVideo(){return __svLocaleText("ui.8a3b4e9eebc953ca",null,"MP4 or MOV");},
+      get close(){return __svLocaleText("close",null,"Close");}, get done(){return __svLocaleText("ui.9f88e7a7142d7380",null,"Done. The result is also saved to your Pro Studio history.");},
+      get waitImage(){return __svLocaleText("ui.11eda5f261395bb3",null,"Creating your image…");}, get waitVideo(){return __svLocaleText("ui.cfde04fa7ec7bf05",null,"Creating your video. This can take a few minutes.");},
+      get failed(){return __svLocaleText("ui.d8da921cd1449674",null,"The generation did not go through. Please try again.");}, get uploadFailed(){return __svLocaleText("ui.f745841a4086e5ad",null,"The file could not be uploaded. Please try again.");},
+      get missing(){return __svLocaleText("ui.08920259d9931dc6",null,"Add the files marked as required.");}, get balance(){return __svLocaleText("ui.8fddeec045dcd2d1",null,"Not enough credits for this generation.");}, get topUp(){return __svLocaleText("topup",null,"Top up");},
+      get signIn(){return __svLocaleText("ui.23647c3856296f65",null,"Sign in to upload files and generate.");}, get signInAction(){return __svLocaleText("common.sign_in",null,"Sign in");}, get subscription(){return __svLocaleText("ui.e448336b8834ea4b",null,"Generation is available with a subscription.");}, get plans(){return __svLocaleText("payment.plans",null,"See plans");}, get unavailable(){return __svLocaleText("ui.41223c5de73ee9b4",null,"This block is not available any more.");}, get wrongType(){return __svLocaleText("ui.46f1e1c1c914472c",null,"This field takes a {kind}.");},
+      get download(){return __svLocaleText("ui.3e74fe245f58710e",null,"Open result");}, get again(){return __svLocaleText("ui.b93b72246a76169a",null,"Generate again");}, get modelOff(){return __svLocaleText("ui.17caa6f698bdad9b",null,"This block is temporarily unavailable: its AI model is turned off.");},
+      get blockPaused(){return __svLocaleText("ui.202f9a33637f438a",null,"This block is temporarily unavailable: its AI model cannot generate right now.");},
+      get modelUnavailable(){return __svLocaleText("ui.ad53746a90e3d985",null,"This block is temporarily unavailable: its AI model cannot generate right now. Nothing was charged.");},
     },
     ru: {
-      generate: 'Сгенерировать', generating: 'Генерация…', photo: 'Фото', video: 'Видео', remove: 'Убрать',
-      uploadImage: 'Загрузить изображение', uploadVideo: 'Загрузить видео', hintImage: 'PNG, JPG или вставьте из буфера обмена', hintVideo: 'MP4 или MOV',
-      close: 'Закрыть', done: 'Готово. Результат также сохранён в истории Pro Studio.',
-      waitImage: 'Создаём изображение…', waitVideo: 'Создаём видео. Это может занять несколько минут.',
-      failed: 'Генерация не прошла. Попробуйте ещё раз.', uploadFailed: 'Не удалось загрузить файл. Попробуйте ещё раз.',
-      missing: 'Добавьте обязательные файлы.', balance: 'Недостаточно токенов для генерации.', topUp: 'Пополнить',
-      signIn: 'Войдите, чтобы загружать файлы и генерировать.', signInAction: 'Войти', subscription: 'Генерация доступна с подпиской.', plans: 'Тарифы', unavailable: 'Этот блок больше недоступен.', wrongType: 'В это поле нужно {kind}.',
-      download: 'Открыть результат', again: 'Сгенерировать ещё', modelOff: 'Блок временно недоступен: его AI-модель отключена.',
-      blockPaused: 'Блок временно недоступен: его AI-модель сейчас не может генерировать.',
-      modelUnavailable: 'Блок временно недоступен: его AI-модель сейчас не может генерировать. Токены не списаны.',
+      get generate(){return __svLocaleText("generate_btn",null,"Generate");}, get generating(){return __svLocaleText("generating",null,"Generating…");}, get photo(){return __svLocaleText("pill_photo",null,"Photo");}, get video(){return __svLocaleText("pill_video",null,"Video");}, get remove(){return __svLocaleText("flow.remove",null,"Remove");},
+      get uploadImage(){return __svLocaleText("att_image",null,"Upload image");}, get uploadVideo(){return __svLocaleText("att_video",null,"Upload video");}, get hintImage(){return __svLocaleText("ui.b5af5430809dfa3c",null,"PNG, JPG or paste from clipboard");}, get hintVideo(){return __svLocaleText("ui.8a3b4e9eebc953ca",null,"MP4 or MOV");},
+      get close(){return __svLocaleText("close",null,"Close");}, get done(){return __svLocaleText("ui.9f88e7a7142d7380",null,"Done. The result is also saved to your Pro Studio history.");},
+      get waitImage(){return __svLocaleText("ui.11eda5f261395bb3",null,"Creating your image…");}, get waitVideo(){return __svLocaleText("ui.cfde04fa7ec7bf05",null,"Creating your video. This can take a few minutes.");},
+      get failed(){return __svLocaleText("ui.d8da921cd1449674",null,"The generation did not go through. Please try again.");}, get uploadFailed(){return __svLocaleText("ui.f745841a4086e5ad",null,"The file could not be uploaded. Please try again.");},
+      get missing(){return __svLocaleText("ui.08920259d9931dc6",null,"Add the files marked as required.");}, get balance(){return __svLocaleText("ui.8fddeec045dcd2d1",null,"Not enough credits for this generation.");}, get topUp(){return __svLocaleText("topup",null,"Top up");},
+      get signIn(){return __svLocaleText("ui.23647c3856296f65",null,"Sign in to upload files and generate.");}, get signInAction(){return __svLocaleText("common.sign_in",null,"Sign in");}, get subscription(){return __svLocaleText("ui.e448336b8834ea4b",null,"Generation is available with a subscription.");}, get plans(){return __svLocaleText("payment.plans",null,"See plans");}, get unavailable(){return __svLocaleText("ui.41223c5de73ee9b4",null,"This block is not available any more.");}, get wrongType(){return __svLocaleText("ui.46f1e1c1c914472c",null,"This field takes a {kind}.");},
+      get download(){return __svLocaleText("ui.3e74fe245f58710e",null,"Open result");}, get again(){return __svLocaleText("ui.b93b72246a76169a",null,"Generate again");}, get modelOff(){return __svLocaleText("ui.17caa6f698bdad9b",null,"This block is temporarily unavailable: its AI model is turned off.");},
+      get blockPaused(){return __svLocaleText("ui.202f9a33637f438a",null,"This block is temporarily unavailable: its AI model cannot generate right now.");},
+      get modelUnavailable(){return __svLocaleText("ui.ad53746a90e3d985",null,"This block is temporarily unavailable: its AI model cannot generate right now. Nothing was charged.");},
     },
   };
   var VIDEO_URL = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -109,11 +111,7 @@
     if (!host) return;
     var opts = options || {};
     host.innerHTML = (blocks || []).map(function (block) {
-      return '<button type="button" class="sxmb-tile" data-sxmb-open="' + esc(block.id) + '">'
-        + '<span class="sxmb-tile-media">' + (block.preview_url ? '<img src="' + esc(absolute(opts.base, block.preview_url)) + '" alt="" loading="lazy">' : '') + '</span>'
-        + '<span class="sxmb-tile-name">' + esc(block.name) + '</span>'
-        + (block.description ? '<span class="sxmb-tile-desc">' + esc(block.description) + '</span>' : '')
-        + '</button>';
+      return ("<button type=\"button\" class=\"sxmb-tile\" data-sxmb-open=\""+(esc(block.id))+"\"><span class=\"sxmb-tile-media\">"+(block.preview_url ? '<img src="' + esc(absolute(opts.base, block.preview_url)) + '" alt="" loading="lazy">' : '')+"</span><span class=\"sxmb-tile-name\">"+(esc(block.name))+"</span>"+(block.description ? '<span class="sxmb-tile-desc">' + esc(block.description) + '</span>' : '')+"</button>");
     }).join('');
     host.hidden = !(blocks || []).length;
     host.onclick = function (event) {
@@ -190,7 +188,7 @@
     node.className = 'sxmb-layer';
     node.hidden = true;
     node.innerHTML = '<div class="sxmb-sheet" role="dialog" aria-modal="true" aria-labelledby="sxmbTitle">'
-      + '<button type="button" class="sxmb-close" data-sxmb-close aria-label="Close">×</button>'
+      + "<button type=\"button\" class=\"sxmb-close\" data-sxmb-close aria-label=\"Close\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button>"
       + '<div class="sxmb-media" id="sxmbMedia"></div>'
       + '<div class="sxmb-body"><h3 id="sxmbTitle"></h3><p id="sxmbText"></p>'
       + '<div class="sxmb-fields" id="sxmbFields"></div>'
@@ -266,14 +264,11 @@
     var label = esc(field.label || (video ? say('video') : say('photo'))) + (field.required ? ' <i>*</i>' : '');
     if (file) {
       var preview = video ? '<video src="' + esc(file.preview || file.url) + '" muted playsinline></video>' : '<img src="' + esc(file.preview || file.url) + '" alt="">';
-      return '<div class="' + cls + ' has-file' + (file.url ? '' : ' is-uploading') + '">' + preview
-        + (main ? '' : '<b>' + label + '</b>')
-        + '<button type="button" class="sxmb-x" data-sxmb-remove="' + esc(field.key) + '" aria-label="' + esc(say('remove')) + '">×</button></div>';
+      return ("<div class=\""+(cls)+" has-file"+(file.url ? '' : ' is-uploading')+"\">"+(preview)+""+(main ? '' : '<b>' + label + '</b>')+"<button type=\"button\" class=\"sxmb-x\" data-sxmb-remove=\""+(esc(field.key))+"\" aria-label=\""+(esc(say('remove')))+"\">×</button></div>");
     }
     return main
-      ? '<button type="button" class="sxmb-upload" data-sxmb-field="' + esc(field.key) + '"><span class="sxmb-upload-icon" aria-hidden="true">▧</span>'
-        + '<b>' + esc(video ? say('uploadVideo') : say('uploadImage')) + '</b><small>' + esc(video ? say('hintVideo') : say('hintImage')) + '</small></button>'
-      : '<button type="button" class="sxmb-extra" data-sxmb-field="' + esc(field.key) + '"><span aria-hidden="true">＋</span><b>' + label + '</b></button>';
+      ? ("<button type=\"button\" class=\"sxmb-upload\" data-sxmb-field=\""+(esc(field.key))+"\"><span class=\"sxmb-upload-icon\" aria-hidden=\"true\">▧</span><b>"+(esc(video ? say('uploadVideo') : say('uploadImage')))+"</b><small>"+(esc(video ? say('hintVideo') : say('hintImage')))+"</small></button>")
+      : ("<button type=\"button\" class=\"sxmb-extra\" data-sxmb-field=\""+(esc(field.key))+"\"><span aria-hidden=\"true\">＋</span><b>"+(label)+"</b></button>");
   }
 
   function renderFields() {

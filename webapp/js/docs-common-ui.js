@@ -1,9 +1,13 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleAttr(node,name,read){var l=globalThis.SylvexLocale;if(l&&l.attribute)return l.attribute(node,name,read);node.setAttribute(name,read());}
 (() => {
   'use strict';
   const close = document.querySelector('.mobile-back');
   if (close) {
     close.textContent = '×';
-    close.setAttribute('aria-label', 'Закрыть документацию');
+    __svLocaleAttr(close,"aria-label",()=>(__svLocaleText("guide.close_docs",null,"Закрыть документацию")));
     close.setAttribute('href', 'index.html');
   }
 
@@ -55,6 +59,6 @@
   if (pricing && pricingCopy) {
     const [heading, copy, provider] = pricingCopy;
     const url = `docs-pricing.html?embed=1${provider ? `&provider=${encodeURIComponent(provider)}` : ''}`;
-    pricing.innerHTML = `<span class="section-no">${pricing.querySelector('.section-no')?.textContent || ''}</span><h2>${heading}</h2><p>${copy}</p><p><a class="text-link" href="${url}">Полный прайс по провайдерам →</a></p>`;
+    pricing.innerHTML = `<span class="section-no">${pricing.querySelector('.section-no')?.textContent || ''}</span><h2>${heading}</h2><p>${copy}</p><p><a class="text-link" href="${url}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.96897dacc3b726f9&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Полный прайс по провайдерам →</a></p>`;
   }
 })();

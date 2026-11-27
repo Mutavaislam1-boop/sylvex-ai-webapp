@@ -1,3 +1,9 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
+
+function __svLocaleAttr(node,name,read){var l=globalThis.SylvexLocale;if(l&&l.attribute)return l.attribute(node,name,read);node.setAttribute(name,read());}
 // =====================================================
 // АВТОДОКУМЕНТАЦИЯ SYLVEX: webapp/js/account-auth.js
 // Identity UI for the standalone Browser Mini App. It authenticates with a
@@ -66,7 +72,7 @@
     const opts = options || {};
     const overlay = el(
       '<div class="sylvexAuth-overlay" role="dialog" aria-modal="true">' +
-        '<div class="sylvexAuth-card"><button type="button" class="sylvexAuth-close" aria-label="Close">×</button>' +
+        "<div class=\"sylvexAuth-card\"><button type=\"button\" class=\"sylvexAuth-close\" aria-label=\"Close\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button>" +
         '<div class="sylvexAuth-body"></div></div></div>'
     );
     overlay.querySelector('.sylvexAuth-body').innerHTML = bodyHtml;
@@ -171,9 +177,9 @@
   // either one returns a credential.
   async function signInWithGoogle(fallbackHost) {
     const clientId = metaContent('sylvex-google-client-id');
-    if (!clientId) { toast('Google sign-in is not configured yet'); return null; }
+    if (!clientId) { toast(__svLocaleText("ui.2c58356e4e1ee1b7",null,"Google sign-in is not configured yet")); return null; }
     const ok = await loadGoogleSdk();
-    if (!ok) { toast('Could not load Google sign-in'); return null; }
+    if (!ok) { toast(__svLocaleText("auth.google_failed",null,"Could not load Google sign-in")); return null; }
     return new Promise((resolve) => {
       window.google.accounts.id.initialize({
         client_id: clientId,
@@ -194,9 +200,9 @@
   async function signInWithApple() {
     const clientId = metaContent('sylvex-apple-client-id');
     const redirectUri = metaContent('sylvex-apple-redirect-uri');
-    if (!clientId || !redirectUri) { toast('Sign in with Apple is not configured yet'); return null; }
+    if (!clientId || !redirectUri) { toast(__svLocaleText("account.apple_unconfigured",null,"Sign in with Apple is not configured yet")); return null; }
     const ok = await loadAppleSdk();
-    if (!ok) { toast('Could not load Sign in with Apple'); return null; }
+    if (!ok) { toast(__svLocaleText("auth.apple_failed",null,"Could not load Sign in with Apple")); return null; }
     try {
       window.AppleID.auth.init({ clientId, scope: 'name email', redirectURI: redirectUri, usePopup: true });
       const result = await window.AppleID.auth.signIn();
@@ -250,19 +256,19 @@
       const hasGoogle = !!metaContent('sylvex-google-client-id');
       const hasApple = !!(metaContent('sylvex-apple-client-id') && metaContent('sylvex-apple-redirect-uri'));
       setBody(overlay,
-        `<div class="sylvexAuth-title">${isLogin ? 'Sign in to SYLVEX' : 'Create your SYLVEX account'}</div>
-         <div class="sylvexAuth-sub">${isLogin ? 'Use your SYLVEX account from sylvex.ai.' : 'One SYLVEX account for sylvex.ai and the SYLVEX browser app.'}</div>
+        `<div class="sylvexAuth-title" data-i18n-lookup="[0]">${isLogin ? __svLocaleText("ui.9e8b879a28d58cff",null,"Sign in to SYLVEX") : __svLocaleText("ui.988b27ecc90ecd0d",null,"Create your SYLVEX account")}</div>
+         <div class="sylvexAuth-sub" data-i18n-lookup="[0]">${isLogin ? __svLocaleText("ui.6df4897bbc3249f4",null,"Use your SYLVEX account from sylvex.ai.") : __svLocaleText("ui.71f66d1e3e05fa06",null,"One SYLVEX account for sylvex.ai and the SYLVEX browser app.")}</div>
          <div class="sylvexAuth-error" id="saErr"></div>
-         ${isLogin ? '' : '<input class="sylvexAuth-field" type="text" id="saName" placeholder="Display name" autocomplete="name">'}
-         <input class="sylvexAuth-field" type="email" id="saEmail" placeholder="Email" autocomplete="email">
-         <input class="sylvexAuth-field" type="password" id="saPass" placeholder="Password" autocomplete="${isLogin ? 'current-password' : 'new-password'}">
-         ${isLogin ? '' : '<input class="sylvexAuth-field" type="password" id="saConfirm" placeholder="Confirm password" autocomplete="new-password">'}
-         <button class="sylvexAuth-btn" id="saSubmit">${isLogin ? 'Sign in' : 'Create Account'}</button>
-         ${hasGoogle ? '<button class="sylvexAuth-btn secondary" id="saGoogle">Continue with Google</button><div class="sylvexAuth-gbtn" id="saGoogleHost"></div>' : ''}
-         ${hasApple ? '<button class="sylvexAuth-btn secondary" id="saApple">Sign in with Apple</button>' : ''}
-         <div class="sylvexAuth-link" id="saToggle">${isLogin ? 'New to SYLVEX? Create an account' : 'Already have an account? Sign in'}</div>
-         ${isLogin ? '<div class="sylvexAuth-link" id="saForgot">Forgot password?</div>' : ''}
-         <div class="sylvexAuth-link sylvexAuth-guest" id="saGuest">Continue as guest</div>`
+         ${isLogin ? '' : "<input class=\"sylvexAuth-field\" type=\"text\" id=\"saName\" placeholder=\"Display name\" autocomplete=\"name\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;auth.display_name&quot;}\">"}
+         <input class="sylvexAuth-field" type="email" id="saEmail" placeholder="Email" autocomplete="email" data-i18n-attrs="{&quot;placeholder&quot;:&quot;copy.email&quot;}">
+         <input class="sylvexAuth-field" type="password" id="saPass" placeholder="Password" autocomplete="${isLogin ? 'current-password' : 'new-password'}" data-i18n-attrs="{&quot;placeholder&quot;:&quot;auth.password&quot;}">
+         ${isLogin ? '' : "<input class=\"sylvexAuth-field\" type=\"password\" id=\"saConfirm\" placeholder=\"Confirm password\" autocomplete=\"new-password\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;auth.confirm_password&quot;}\">"}
+         <button class="sylvexAuth-btn" id="saSubmit" data-i18n-lookup="[0]">${isLogin ? __svLocaleText("common.sign_in",null,"Sign in") : __svLocaleText("ui.0dffe234b44793b6",null,"Create Account")}</button>
+         ${hasGoogle ? "<button class=\"sylvexAuth-btn secondary\" id=\"saGoogle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;auth.continue_google&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Continue with Google</button><div class=\"sylvexAuth-gbtn\" id=\"saGoogleHost\"></div>" : ''}
+         ${hasApple ? "<button class=\"sylvexAuth-btn secondary\" id=\"saApple\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;account.apple&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Sign in with Apple</button>" : ''}
+         <div class="sylvexAuth-link" id="saToggle" data-i18n-lookup="[0]">${isLogin ? __svLocaleText("ui.de46fecb9df9ae5d",null,"New to SYLVEX? Create an account") : __svLocaleText("ui.0f5b1d1f5fc821b5",null,"Already have an account? Sign in")}</div>
+         ${isLogin ? "<div class=\"sylvexAuth-link\" id=\"saForgot\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.30c1d8d3e9128893&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Forgot password?</div>" : ''}
+         <div class="sylvexAuth-link sylvexAuth-guest" id="saGuest" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.guest&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Continue as guest</div>`
       );
       q(overlay, '#saGuest').onclick = () => q(overlay, '.sylvexAuth-close').click();
       q(overlay, '#saToggle').onclick = () => { mode = isLogin ? 'register' : 'login'; render(); };
@@ -306,12 +312,12 @@
     // Creating an account: the 6-digit code emailed by register/start.
     function renderCode(pending) {
       setBody(overlay,
-        `<div class="sylvexAuth-title">Check your email</div>
-         <div class="sylvexAuth-sub">We sent a 6-digit code to <b>${esc(pending.email)}</b>. Enter it to finish creating your account.</div>
+        `<div class="sylvexAuth-title" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.check_email&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Check your email</div>
+         <div class="sylvexAuth-sub" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e1bb527efffc74b7&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;},&quot;2&quot;:{&quot;key&quot;:&quot;ui.764083f6f84370af&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">We sent a 6-digit code to <b>${esc(pending.email)}</b>. Enter it to finish creating your account.</div>
          <div class="sylvexAuth-code" id="saCode"></div>
          <div class="sylvexAuth-error" id="saErr"></div>
-         <div class="sylvexAuth-link" id="saResend">Resend code</div>
-         <div class="sylvexAuth-link" id="saBack">Use a different email</div>`
+         <div class="sylvexAuth-link" id="saResend" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.resend_code&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Resend code</div>
+         <div class="sylvexAuth-link" id="saBack" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.other_email&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Use a different email</div>`
       );
       const slots = mountCodeEntry(q(overlay, '#saCode'), {
         light: document.documentElement.getAttribute('data-theme') === 'light',
@@ -453,7 +459,7 @@
     const year = new Date().getFullYear();
     const root = el(
       `<div class="sxAuth" role="dialog" aria-modal="true" aria-labelledby="sxaTitle">
-        <button type="button" class="sxAuth-close" id="sxaClose" aria-label="Close">
+        <button type="button" class="sxAuth-close" id="sxaClose" aria-label="Close" data-i18n-attrs="{&quot;aria-label&quot;:&quot;close&quot;}">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
         <div class="sxAuth-scroll">
@@ -467,21 +473,21 @@
             <div class="sxAuth-head" id="sxaHead"></div>
             <div class="sxAuth-social" id="sxaSocial">
               <div class="sxAuth-google" id="sxaGoogle">
-                <button type="button" class="sxAuth-btn sxAuth-gbtn" id="sxaGoogleBtn">${GOOGLE_ICON}<span>Continue with Google</span></button>
+                <button type="button" class="sxAuth-btn sxAuth-gbtn" id="sxaGoogleBtn">${GOOGLE_ICON}<span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.continue_google&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Continue with Google</span></button>
                 <div class="sxAuth-gis" id="sxaGis"></div>
               </div>
               <div id="sxaApple"></div>
-              <div class="sxAuth-or"><span>or</span></div>
+              <div class="sxAuth-or"><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;copy.or&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">or</span></div>
             </div>
             <div class="sxAuth-body" id="sxaBody"></div>
           </main>
           <footer class="sxAuth-footer">
-            <nav aria-label="Legal">
-              <a href="${WEBSITE_URL}/legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
-              <a href="${WEBSITE_URL}/legal/terms.html" target="_blank" rel="noopener">Terms of Use</a>
-              <a href="${WEBSITE_URL}/" target="_blank" rel="noopener">About Us</a>
+            <nav aria-label="Legal" data-i18n-attrs="{&quot;aria-label&quot;:&quot;copy.legal&quot;}">
+              <a href="${WEBSITE_URL}/legal/privacy.html" target="_blank" rel="noopener" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;privacy&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Privacy Policy</a>
+              <a href="${WEBSITE_URL}/legal/terms.html" target="_blank" rel="noopener" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.12a0015fa3221777&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Terms of Use</a>
+              <a href="${WEBSITE_URL}/" target="_blank" rel="noopener" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.about_us&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">About Us</a>
             </nav>
-            <p>© ${year} SYLVEX. All rights reserved.</p>
+            <p data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.2b037fa9ac9a0406&quot;,&quot;source&quot;:&quot;© {value4} SYLVEX. All rights reserved.&quot;,&quot;variable&quot;:&quot;value4&quot;}}">© ${year} SYLVEX. All rights reserved.</p>
           </footer>
         </div>
       </div>`
@@ -562,7 +568,7 @@
     mountGoogle();
 
     if (metaContent('sylvex-apple-client-id') && metaContent('sylvex-apple-redirect-uri')) {
-      $('#sxaApple').innerHTML = `<button type="button" class="sxAuth-btn sxAuth-gbtn" id="sxaAppleBtn">${APPLE_ICON}<span>Continue with Apple</span></button>`;
+      $('#sxaApple').innerHTML = `<button type="button" class="sxAuth-btn sxAuth-gbtn" id="sxaAppleBtn">${APPLE_ICON}<span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.continue_apple&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Continue with Apple</span></button>`;
       $('#sxaAppleBtn').onclick = async () => {
         showErr('');
         const idToken = await signInWithApple();
@@ -590,26 +596,26 @@
     function passwordField(id, placeholder, autocomplete) {
       return `<div class="sxAuth-pass">
           <input class="sxAuth-input" type="password" id="${id}" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="${autocomplete}" minlength="8" required>
-          <button type="button" class="sxAuth-eye" data-eye="${id}" aria-label="Show password">${EYE_ICON}</button>
+          <button type="button" class="sxAuth-eye" data-eye="${id}" aria-label="Show password" data-i18n-attrs="{&quot;aria-label&quot;:&quot;auth.show_password&quot;}">${EYE_ICON}</button>
         </div>`;
     }
 
     function renderCredentials(isLogin) {
       const sub = state.reason ? esc(state.reason) : (isLogin ? 'One account for sylvex.ai and the SYLVEX app.' : 'We’ll email you a code to confirm your address.');
       $('#sxaHead').innerHTML = isLogin
-        ? '<h1 class="sxAuth-title" id="sxaTitle">Log in to SYLVEX</h1><p class="sxAuth-sub">' + sub + '</p>'
-        : '<h1 class="sxAuth-title" id="sxaTitle">Create your SYLVEX account</h1><p class="sxAuth-sub">' + sub + '</p>';
+        ? ("<h1 class=\"sxAuth-title\" id=\"sxaTitle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;auth.login&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Log in to SYLVEX</h1><p class=\"sxAuth-sub\">"+(sub)+"</p>")
+        : ("<h1 class=\"sxAuth-title\" id=\"sxaTitle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.988b27ecc90ecd0d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Create your SYLVEX account</h1><p class=\"sxAuth-sub\">"+(sub)+"</p>");
       $('#sxaBody').innerHTML =
         `<form class="sxAuth-form" id="sxaForm" novalidate>
-          <input class="sxAuth-input" type="email" id="sxaEmail" placeholder="Email" aria-label="Email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required value="${esc(state.email)}" data-autofocus>
+          <input class="sxAuth-input" type="email" id="sxaEmail" placeholder="Email" aria-label="Email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required value="${esc(state.email)}" data-autofocus data-i18n-attrs="{&quot;placeholder&quot;:&quot;copy.email&quot;,&quot;aria-label&quot;:&quot;copy.email&quot;}">
           ${passwordField('sxaPass', 'Password', isLogin ? 'current-password' : 'new-password')}
           ${isLogin ? '' : passwordField('sxaConfirm', 'Confirm password', 'new-password')}
-          ${isLogin ? '' : '<p class="sxAuth-hint">At least 8 characters.</p>'}
+          ${isLogin ? '' : "<p class=\"sxAuth-hint\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;account.at_least_eight&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">At least 8 characters.</p>"}
           <p class="sxAuth-error" id="sxaErr" role="alert" aria-live="polite"></p>
-          <button type="submit" class="sxAuth-btn sxAuth-primary" id="sxaSubmit"><span>${isLogin ? 'Log in' : 'Continue'}</span></button>
+          <button type="submit" class="sxAuth-btn sxAuth-primary" id="sxaSubmit"><span data-i18n-lookup="[0]">${isLogin ? __svLocaleText("copy.log_in",null,"Log in") : __svLocaleText("common.continue",null,"Continue")}</span></button>
         </form>
-        ${isLogin ? '<button type="button" class="sxAuth-link" id="sxaForgot">Forgot password?</button>' : ''}
-        <p class="sxAuth-switch">${isLogin ? 'New to SYLVEX?' : 'Already have an account?'} <button type="button" class="sxAuth-link is-strong" id="sxaSwitch">${isLogin ? 'Create account' : 'Log in'}</button></p>
+        ${isLogin ? "<button type=\"button\" class=\"sxAuth-link\" id=\"sxaForgot\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.30c1d8d3e9128893&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Forgot password?</button>" : ''}
+        <p class="sxAuth-switch" data-i18n-lookup="[0]">${isLogin ? __svLocaleText("auth.new_to_sylvex",null,"New to SYLVEX?") : __svLocaleText("auth.already_account",null,"Already have an account?")} <button type="button" class="sxAuth-link is-strong" id="sxaSwitch" data-i18n-lookup="[0]">${isLogin ? __svLocaleText("common.register",null,"Create account") : __svLocaleText("copy.log_in",null,"Log in")}</button></p>
 `;
       $('#sxaEmail').addEventListener('input', (e) => { state.email = e.target.value.trim(); });
       root.querySelectorAll('[data-eye]').forEach((btn) => {
@@ -617,7 +623,7 @@
           const input = $('#' + btn.dataset.eye);
           const show = input.type === 'password';
           input.type = show ? 'text' : 'password';
-          btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+          __svLocaleAttr(btn,"aria-label",()=>(show ? __svLocaleText("auth.hide_password",null,"Hide password") : __svLocaleText("auth.show_password",null,"Show password")));
           btn.classList.toggle('is-on', show);
         };
       });
@@ -635,10 +641,10 @@
       if (!EMAIL_RE.test(email)) { showErr('Enter a valid email address.'); return; }
       if (!password) { showErr('Enter your password.'); return; }
       const btn = $('#sxaSubmit');
-      setBusy(btn, true, 'Logging in…');
+      setBusy(btn, true, __svLocaleText("ui.3b14744b9c25dcbf",null,"Logging in…"));
       const res = await apiFetch('/api/web/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       if (!root.isConnected) return;
-      setBusy(btn, false, 'Log in');
+      setBusy(btn, false, __svLocaleText("copy.log_in",null,"Log in"));
       if (!res.ok) { showErr(friendlyAuthError(res.json.error, res.status)); return; }
       await finish();
     }
@@ -651,10 +657,10 @@
       if (password.length < 8) { showErr('Password must be at least 8 characters.'); return; }
       if (password !== $('#sxaConfirm').value) { showErr('Passwords do not match.'); return; }
       const btn = $('#sxaSubmit');
-      setBusy(btn, true, 'Sending code…');
+      setBusy(btn, true, __svLocaleText("ui.e6ddec3d9dee454e",null,"Sending code…"));
       const res = await apiFetch('/api/web/auth/register/start', { method: 'POST', body: JSON.stringify({ email, password }) });
       if (!root.isConnected) return;
-      setBusy(btn, false, 'Continue');
+      setBusy(btn, false, __svLocaleText("common.continue",null,"Continue"));
       if (!res.ok) {
         const previous = readPendingRegistration();
         // A code for this email went out moments ago from this tab: go on
@@ -693,16 +699,16 @@
       const p = state.pending;
       if (!p) { state.mode = 'register'; render(); return; }
       $('#sxaHead').innerHTML =
-        `<h1 class="sxAuth-title" id="sxaTitle">Check your email</h1>
-         <p class="sxAuth-sub">We sent a 6-digit code to <b>${esc(p.email)}</b>. Enter it to finish creating your account.</p>`;
+        `<h1 class="sxAuth-title" id="sxaTitle" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.check_email&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Check your email</h1>
+         <p class="sxAuth-sub" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e1bb527efffc74b7&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;},&quot;2&quot;:{&quot;key&quot;:&quot;ui.764083f6f84370af&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">We sent a 6-digit code to <b>${esc(p.email)}</b>. Enter it to finish creating your account.</p>`;
       $('#sxaBody').innerHTML =
         `<div class="sxAuth-form">
           <div class="sxAuth-codehost" id="sxaCode"></div>
           <p class="sxAuth-meta" id="sxaExpiry"></p>
           <p class="sxAuth-error" id="sxaErr" role="alert" aria-live="polite"></p>
         </div>
-        <p class="sxAuth-switch">Didn’t get it? <button type="button" class="sxAuth-link is-strong" id="sxaResend"></button></p>
-        <button type="button" class="sxAuth-link" id="sxaBack">Use a different email</button>`;
+        <p class="sxAuth-switch" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.no_code&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}">Didn’t get it? <button type="button" class="sxAuth-link is-strong" id="sxaResend"></button></p>
+        <button type="button" class="sxAuth-link" id="sxaBack" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.other_email&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Use a different email</button>`;
       codeSlots = mountCodeEntry($('#sxaCode'), { light: true, onCode: (code) => { if (!state.busy) submitCode(code); } });
       $('#sxaResend').onclick = () => resendCode();
       $('#sxaBack').onclick = () => { writePendingRegistration(null); state.pending = null; state.mode = 'register'; render(); };
@@ -717,11 +723,11 @@
       if (!p || !expiry || !resend) return;
       const now = Date.now();
       const left = (p.expiresAt || 0) - now;
-      expiry.textContent = left > 0 ? `Code expires in ${clock(left)}` : 'This code has expired. Request a new one below.';
+      __svLocaleAssign(expiry,"textContent",()=>(left > 0 ? __svLocaleText("ui.65cdf5d9ba6c1999",{value0:(clock(left))},"Code expires in {value0}") : __svLocaleText("auth.expired_code",null,"This code has expired. Request a new one below.")));
       expiry.classList.toggle('is-expired', left <= 0);
       const wait = (p.resendAt || 0) - now;
       resend.disabled = wait > 0;
-      resend.textContent = wait > 0 ? `Resend code in ${clock(wait)}` : 'Resend code';
+      __svLocaleAssign(resend,"textContent",()=>(wait > 0 ? __svLocaleText("ui.474e70c82ae598b8",{value0:(clock(wait))},"Resend code in {value0}") : __svLocaleText("auth.resend_code",null,"Resend code")));
     }
 
     async function submitCode(code) {
@@ -761,7 +767,7 @@
       showErr('');
       const btn = $('#sxaResend');
       btn.disabled = true;
-      btn.textContent = 'Sending…';
+      __svLocaleAssign(btn,"textContent",()=>(__svLocaleText("auth.sending",null,"Sending…")));
       const res = await apiFetch('/api/web/auth/register/resend', {
         method: 'POST', body: JSON.stringify({ email: p.email, registration_token: p.token }),
       });
@@ -790,14 +796,14 @@
 
     function renderForgot() {
       $('#sxaHead').innerHTML =
-        '<h1 class="sxAuth-title" id="sxaTitle">Reset your password</h1><p class="sxAuth-sub">Enter your account email and we’ll send you a reset link.</p>';
+        "<h1 class=\"sxAuth-title\" id=\"sxaTitle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;auth.reset_password&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Reset your password</h1><p class=\"sxAuth-sub\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.58b62e1eb9d5728b&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Enter your account email and we’ll send you a reset link.</p>";
       $('#sxaBody').innerHTML =
         `<form class="sxAuth-form" id="sxaForm" novalidate>
-          <input class="sxAuth-input" type="email" id="sxaEmail" placeholder="Email" aria-label="Email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(state.email)}" data-autofocus>
+          <input class="sxAuth-input" type="email" id="sxaEmail" placeholder="Email" aria-label="Email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(state.email)}" data-autofocus data-i18n-attrs="{&quot;placeholder&quot;:&quot;copy.email&quot;,&quot;aria-label&quot;:&quot;copy.email&quot;}">
           <p class="sxAuth-error" id="sxaErr" role="alert" aria-live="polite"></p>
-          <button type="submit" class="sxAuth-btn sxAuth-primary" id="sxaSubmit"><span>Send reset link</span></button>
+          <button type="submit" class="sxAuth-btn sxAuth-primary" id="sxaSubmit"><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.send_reset_link&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Send reset link</span></button>
         </form>
-        <button type="button" class="sxAuth-link" id="sxaBack">Back to log in</button>`;
+        <button type="button" class="sxAuth-link" id="sxaBack" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.back_login&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Back to log in</button>`;
       $('#sxaBack').onclick = () => { state.mode = 'login'; render(); };
       $('#sxaForm').onsubmit = async (e) => {
         e.preventDefault();
@@ -805,12 +811,12 @@
         if (!EMAIL_RE.test(email)) { showErr('Enter a valid email address.'); return; }
         state.email = email;
         const btn = $('#sxaSubmit');
-        setBusy(btn, true, 'Sending…');
+        setBusy(btn, true, __svLocaleText("auth.sending",null,"Sending…"));
         await apiFetch('/api/web/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
         if (!root.isConnected) return;
-        setBusy(btn, false, 'Send reset link');
-        $('#sxaHead').innerHTML = `<h1 class="sxAuth-title" id="sxaTitle">Check your email</h1><p class="sxAuth-sub">If ${esc(email)} has a SYLVEX account, a password reset link is on its way.</p>`;
-        $('#sxaBody').innerHTML = '<button type="button" class="sxAuth-btn sxAuth-primary" id="sxaBack"><span>Back to log in</span></button>';
+        setBusy(btn, false, __svLocaleText("auth.send_reset_link",null,"Send reset link"));
+        $('#sxaHead').innerHTML = `<h1 class="sxAuth-title" id="sxaTitle" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.check_email&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Check your email</h1><p class="sxAuth-sub" data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;account.reset_sent&quot;,&quot;source&quot;:&quot;If {value0} has a SYLVEX account, a password reset link is on its way.&quot;,&quot;variable&quot;:&quot;value0&quot;}}">If ${esc(email)} has a SYLVEX account, a password reset link is on its way.</p>`;
+        $('#sxaBody').innerHTML = "<button type=\"button\" class=\"sxAuth-btn sxAuth-primary\" id=\"sxaBack\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;auth.back_login&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Back to log in</span></button>";
         $('#sxaBack').onclick = () => { state.mode = 'login'; render(); };
       };
     }
@@ -852,17 +858,17 @@
 
   function openForgotPassword(parentOverlay) {
     const overlay = openOverlay(
-      `<div class="sylvexAuth-title">Reset your password</div>
+      `<div class="sylvexAuth-title" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.reset_password&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Reset your password</div>
        <div class="sylvexAuth-error" id="fpErr"></div>
-       <input class="sylvexAuth-field" type="email" id="fpEmail" placeholder="Email" autocomplete="email">
-       <button class="sylvexAuth-btn" id="fpSubmit">Send reset link</button>`,
+       <input class="sylvexAuth-field" type="email" id="fpEmail" placeholder="Email" autocomplete="email" data-i18n-attrs="{&quot;placeholder&quot;:&quot;copy.email&quot;}">
+       <button class="sylvexAuth-btn" id="fpSubmit" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;auth.send_reset_link&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Send reset link</button>`,
       { onClose: () => {} }
     );
     q(overlay, '#fpSubmit').onclick = async () => {
       const email = q(overlay, '#fpEmail').value.trim();
       if (!email) return;
       await apiFetch('/api/web/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
-      setBody(overlay, '<div class="sylvexAuth-title">Check your email</div><div class="sylvexAuth-sub">If that email has a SYLVEX account, a reset link is on its way.</div>');
+      setBody(overlay, "<div class=\"sylvexAuth-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;auth.check_email&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Check your email</div><div class=\"sylvexAuth-sub\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0c91fa840765868d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">If that email has a SYLVEX account, a reset link is on its way.</div>");
     };
   }
 
@@ -875,12 +881,12 @@
     const badge = document.getElementById('profileLinkedStatus');
     if (!badge) return;
     if (S.hasTelegramContext && S.hasTelegramContext()) {
-      badge.textContent = 'Telegram account';
+      __svLocaleAssign(badge,"textContent",()=>(__svLocaleText("auth.telegram_account",null,"Telegram account")));
       return;
     }
     try {
       const res = await apiFetch('/api/web/session/me');
-      badge.textContent = res.json && res.json.authenticated ? 'SYLVEX account' : 'Sign in';
+      __svLocaleAssign(badge,"textContent",()=>(res.json && res.json.authenticated ? __svLocaleText("auth.account",null,"SYLVEX account") : __svLocaleText("common.sign_in",null,"Sign in")));
     } catch {
       badge.textContent = '-';
     }
@@ -891,9 +897,9 @@
     if (S.hasTelegramContext && S.hasTelegramContext()) {
       const overlay = openOverlay('');
       setBody(overlay,
-        '<div class="sylvexAuth-title">Account</div>' +
-        '<div class="sylvexAuth-row"><span>Sign-in method</span><span class="v">Telegram</span></div>' +
-        '<div class="sylvexAuth-perm">This Telegram account is independent from Website and Browser Mini App accounts.</div>'
+        "<div class=\"sylvexAuth-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;account&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Account</div>" +
+        "<div class=\"sylvexAuth-row\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;auth.method&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Sign-in method</span><span class=\"v\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.acdd1e734125f341&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Telegram</span></div>" +
+        "<div class=\"sylvexAuth-perm\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.968062a122eea447&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">This Telegram account is independent from Website and Browser Mini App accounts.</div>"
       );
       return;
     }
@@ -905,17 +911,7 @@
       const session = res.json;
       const overlay = openOverlay('');
       setBody(overlay,
-        '<div class="sylvexAuth-title">Sign-in methods</div>' +
-        '<div class="sylvexAuth-row"><span>Email</span><span class="v">' +
-          (session.email ? S.escapeHtml(session.email_verified ? session.email : session.email + ' (unverified)') : 'Not set') +
-        '</span></div>' +
-        '<div class="sylvexAuth-row"><span>Google</span><span class="v">' +
-          (session.oauth && session.oauth.google ? 'Connected' : 'Not connected') +
-        '</span></div>' +
-        '<div class="sylvexAuth-row"><span>Apple</span><span class="v">' +
-          (session.oauth && session.oauth.apple ? 'Connected' : 'Not connected') +
-        '</span></div>' +
-        '<div class="sylvexAuth-perm">Your SYLVEX web account is independent from Telegram.</div>'
+        ("<div class=\"sylvexAuth-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;auth.methods&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Sign-in methods</div><div class=\"sylvexAuth-row\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.email&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Email</span><span class=\"v\">"+(session.email ? S.escapeHtml(session.email_verified ? session.email : session.email + ' (unverified)') : __svLocaleText("ui.4895f73177ab5d67",null,"Not set"))+"</span></div><div class=\"sylvexAuth-row\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ce770667e5f9b0d8&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Google</span><span class=\"v\" data-i18n-lookup=\"[0]\">"+(session.oauth && session.oauth.google ? __svLocaleText("edit.connected",null,"Connected") : __svLocaleText("edit.not_connected",null,"Not connected"))+"</span></div><div class=\"sylvexAuth-row\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.f223faa96f229162&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Apple</span><span class=\"v\" data-i18n-lookup=\"[0]\">"+(session.oauth && session.oauth.apple ? __svLocaleText("edit.connected",null,"Connected") : __svLocaleText("edit.not_connected",null,"Not connected"))+"</span></div><div class=\"sylvexAuth-perm\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ec41c0c5f018dc62&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Your SYLVEX web account is independent from Telegram.</div>")
       );
     });
   }

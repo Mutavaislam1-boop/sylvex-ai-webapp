@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 // SYLVEX action layer of the video editor.
 //
 //   UI  →  these actions  →  SYLVEX services (uploads, AI, storage)
@@ -130,7 +132,7 @@ export function createEditorActions({ editor, services, onState } = {}) {
       }
       const result = await services.generateVideo(input, { onStatus });
       const meta = await measured(result.url, 'video');
-      return editor.addGeneratedClip({ kind: 'video', url: result.url, name: 'AI-видео', origin: 'generate_video', label: 'Generate Video', duration: meta.duration, width: meta.width, height: meta.height, hasAudio: meta.hasAudio }, { index });
+      return editor.addGeneratedClip({ kind: 'video', url: result.url, name: 'AI-видео', origin: 'generate_video', get label(){return __svLocaleText("ui.2fd59b9cdec1c5b6",null,"Generate Video");}, duration: meta.duration, width: meta.width, height: meta.height, hasAudio: meta.hasAudio }, { index });
     });
   }
 
@@ -143,7 +145,7 @@ export function createEditorActions({ editor, services, onState } = {}) {
       const imageUrl = await durableUrl(media.id);
       const result = await services.animatePhoto({ imageUrl, prompt }, { onStatus });
       const meta = await measured(result.url, 'video');
-      return editor.addGeneratedClip({ kind: 'video', url: result.url, name: 'Ожившее фото', origin: 'animate_photo', label: 'Animate Photo', duration: meta.duration, width: meta.width, height: meta.height, hasAudio: meta.hasAudio }, { index: clipIndex(clip.id) + 1 });
+      return editor.addGeneratedClip({ kind: 'video', url: result.url, name: 'Ожившее фото', origin: 'animate_photo', get label(){return __svLocaleText("ui.cf203b7f53f19ee3",null,"Animate Photo");}, duration: meta.duration, width: meta.width, height: meta.height, hasAudio: meta.hasAudio }, { index: clipIndex(clip.id) + 1 });
     });
   }
 
@@ -152,7 +154,7 @@ export function createEditorActions({ editor, services, onState } = {}) {
     return runJob('Generate Music', async (onStatus) => {
       const result = await services.generateMusic({ prompt, vocal }, { onStatus });
       const meta = await measured(result.url, 'audio');
-      return editor.addGeneratedAudio({ url: result.url, name: result.title || 'AI-музыка', origin: 'generate_music', label: 'Generate Music', duration: meta.duration }, { start: start || 0, role: 'music' });
+      return editor.addGeneratedAudio({ url: result.url, name: result.title || 'AI-музыка', origin: 'generate_music', get label(){return __svLocaleText("ui.e8560af702dbeafe",null,"Generate Music");}, duration: meta.duration }, { start: start || 0, role: 'music' });
     });
   }
 
@@ -161,7 +163,7 @@ export function createEditorActions({ editor, services, onState } = {}) {
     return runJob('Voice-over', async (onStatus) => {
       const result = await services.voiceOver({ text, voiceId, voiceName }, { onStatus });
       const meta = await measured(result.url, 'audio');
-      return editor.addGeneratedAudio({ url: result.url, name: 'Озвучка · ' + (voiceName || 'голос'), origin: 'voice_over', label: 'Voice-over', duration: meta.duration }, { start: start || 0, role: 'voice' });
+      return editor.addGeneratedAudio({ url: result.url, name: 'Озвучка · ' + (voiceName || 'голос'), origin: 'voice_over', get label(){return __svLocaleText("ui.8e4c3b27e1808c74",null,"Voice-over");}, duration: meta.duration }, { start: start || 0, role: 'voice' });
     });
   }
 
@@ -177,7 +179,7 @@ export function createEditorActions({ editor, services, onState } = {}) {
       const result = await services.enhanceVideo({ url, level, start: clip.sourceStart, end: clip.sourceEnd }, { onStatus });
       const meta = await measured(result.url, 'video');
       const item = {
-        kind: 'video', url: result.url, name: media.name + ' · улучшено', origin: 'enhance_video', label: 'Enhance Video',
+        kind: 'video', url: result.url, name: media.name + ' · улучшено', origin: 'enhance_video', get label(){return __svLocaleText("ui.e5cbf0bf7e0b8427",null,"Enhance Video");},
         duration: meta.duration || clipDuration(clip), width: meta.width, height: meta.height, hasAudio: meta.hasAudio,
         derivedFrom: { mediaId: media.id, sourceStart: clip.sourceStart, sourceEnd: clip.sourceEnd, level },
       };

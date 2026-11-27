@@ -7,7 +7,7 @@
     var safe = String(value == null ? 0 : value).replace(/[<>&"]/g, function (character) {
       return {'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;'}[character];
     });
-    return '<span class="sx-credit-amount notranslate" translate="no">' + icon + '<span>' + safe + '</span></span>';
+    return ("<span class=\"sx-credit-amount notranslate\" translate=\"no\">"+(icon)+"<span>"+(safe)+"</span></span>");
   }
 
   root.SYLVEX_CREDIT = {icon: icon, amount: amount};

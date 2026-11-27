@@ -6,12 +6,16 @@ HTML-страница Mini App. Комментарии подписывают э
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" data-lang="en">
 <head>
+  <script src="/js/locale-catalog.js?v=i18n14-a33150ecea56"></script>
+  <script src="/js/locale.js?v=i18n14-a33150ecea56"></script>
+  <link rel="stylesheet" href="/css/locale.css?v=i18n14-a33150ecea56">
+
   <script src="/js/api-auth.js?v=account-separation-v1-20261019"></script>
   <script src="js/animated-content.js?v=animated-content-20261027"></script>
 <script>console.log("SYLVEX_INDEX_HTML_LOADED");</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
-<title>SYLVEX</title>
+<title data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4aab61e2b8a7b57a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">SYLVEX</title>
 <!-- Standalone Browser Mini App uses the SYLVEX web account directly.
      Telegram authentication is provided only by the Telegram WebApp SDK
      when this same client is genuinely opened inside Telegram. -->
@@ -58,7 +62,7 @@ HTML-ЭЛЕМЕНТ: элемент
 </script>
 <link rel="stylesheet" href="css/catalog-chain.css?v=handoff-20261031">
 <link rel="stylesheet" href="css/generation-handoff.css?v=handoff-20261031">
-<script src="js/generation-handoff.js?v=handoff-20261031"></script>
+<script src="js/generation-handoff.js?v=i18n14-9e5952a631b6"></script>
 <link rel="stylesheet" href="css/media.css?v=one-viewer-20261106">
 </head>
 <body>
@@ -67,29 +71,29 @@ HTML-ЭЛЕМЕНТ: элемент
 
 <script src="js/telegram.js"></script>
 <script src="js/device.js"></script>
-<script src="js/language.js?v=admin-b-20261029"></script>
-<script src="js/data.js"></script>
+<script src="js/language.js?v=i18n14-cfcedc00f185"></script>
+<script src="js/data.js?v=i18n14-3be454975fb8"></script>
 <script src="js/analytics.js?v=admin-d-20261030"></script>
 <script src="js/ui.js?v=community-removed-20261113"></script>
-<script src="js/user.js?v=community-removed-20261113"></script>
-<script src="js/code-slots.js?v=email-code-20261028"></script>
-<script src="js/hold-button.js?v=email-code-20261028"></script>
-<script src="js/account-auth.js?v=email-code-20261028"></script>
-<script src="js/store-cards.js?v=stars-subscriptions-final-20261012"></script>
-<script src="js/store-lanyard.js?v=store-lanyard-shared-20261018"></script>
+<script src="js/user.js?v=i18n14-d266964e5067"></script>
+<script src="js/code-slots.js?v=i18n14-81ece3839084"></script>
+<script src="js/hold-button.js?v=i18n14-b321320c0b89"></script>
+<script src="js/account-auth.js?v=i18n14-8e597f82a675"></script>
+<script src="js/store-cards.js?v=i18n14-884848d46444"></script>
+<script src="js/store-lanyard.js?v=i18n14-eb2499c41196"></script>
 <script src="js/store-glow.js?v=store-glow-static-20261019"></script>
-<script src="js/edit-sketch.js?v=edit-sketch-photo-20261014"></script>
-<script src="js/paywall.js?v=handoff-20261031"></script>
-<script src="js/media-blocks.js?v=one-viewer-20261106"></script>
-<script src="js/credit-icon.js?v=usage-wallet-20261106"></script>
-<script src="js/cabinet.js?v=tool-images-20261121"></script>
+<script src="js/edit-sketch.js?v=i18n14-f235802fb5b5"></script>
+<script src="js/paywall.js?v=i18n14-b6307c8f42ce"></script>
+<script src="js/media-blocks.js?v=i18n14-7131bbf2e3f0"></script>
+<script src="js/credit-icon.js?v=i18n14-ddad2b9c5972"></script>
+<script src="js/cabinet.js?v=i18n14-f3ee3c3508f5"></script>
 <script src="js/glide-select.js?v=glide-20261027"></script>
-<script src="js/reference-panel.js?v=ref-panel-20261027"></script>
-<script src="js/sales-request.js?v=tz1-20261028"></script>
+<script src="js/reference-panel.js?v=i18n14-ddf1a150837d"></script>
+<script src="js/sales-request.js?v=i18n14-a5a2cc459d28"></script>
 <script src="js/plan-badge.js?v=tz1-20261028"></script>
-<script src="js/feedback-prompt.js?v=reviews-20261028"></script>
-<script src="js/account-notice.js?v=admin-a-20261029"></script>
-<script src="js/standard-studio.js?v=layers-20261104"></script>
+<script src="js/feedback-prompt.js?v=i18n14-afa758eb1492"></script>
+<script src="js/account-notice.js?v=i18n14-87c40ea0de75"></script>
+<script src="js/standard-studio.js?v=i18n14-e9e797a52907"></script>
 <script src="js/keyboard-debug.js?v=layers-20261104"></script>
 <script>
   // Load the cabinet markup, then boot the app.
@@ -111,7 +115,7 @@ HTML-ЭЛЕМЕНТ: элемент
     })
     .catch(error => {
       console.error(error);
-      document.getElementById('app-root').innerHTML = '<div style="padding:24px;color:#fff;font-family:system-ui">Failed to load SYLVEX. Please reopen the app.</div>';
+      document.getElementById('app-root').innerHTML = "<div style=\"padding:24px;color:#fff;font-family:system-ui\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;feedback.load_app&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Failed to load SYLVEX. Please reopen the app.</div>";
     });
 </script>
 </body>

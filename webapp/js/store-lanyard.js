@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /* SYLVEX Store: the selected subscription as a 3D card on a lanyard.
 
    Shown before card payment in the browser Mini App (pay screen) and on
@@ -71,19 +73,19 @@
   // not have yet (its EN table is the fallback for the rest).
   var EN = {
     store_per_year: '/ year',
-    store_card_subscription: 'Subscription',
-    store_card_details: 'Plan details',
-    store_card_period: 'Billing period',
-    store_card_price: 'Price',
-    store_card_saving: 'You save',
-    store_card_credits: 'Credits',
-    store_card_rate: 'Rate',
-    store_card_flip: 'Tap the card to see all terms on the back',
-    store_card_flip_back: 'Tap the card again to flip it back',
-    store_card_renews_month: 'Renews automatically every month until you turn renewal off. ⚡ credits are added after each payment.',
-    store_card_renews_year: 'Renews automatically every year until you turn renewal off. ⚡ credits are added after each payment.',
-    store_card_one_month: 'One payment for one month, no auto-renewal. ⚡ credits are added right after payment.',
-    store_card_one_year: 'One payment for 12 months, no auto-renewal. ⚡ credits are added right after payment.',
+    get store_card_subscription(){return __svLocaleText("subscription",null,"Subscription");},
+    get store_card_details(){return __svLocaleText("store_card_details",null,"Plan details");},
+    get store_card_period(){return __svLocaleText("store_billing_period",null,"Billing period");},
+    get store_card_price(){return __svLocaleText("store_card_price",null,"Price");},
+    get store_card_saving(){return __svLocaleText("store_card_saving",null,"You save");},
+    get store_card_credits(){return __svLocaleText("tokens",null,"Credits");},
+    get store_card_rate(){return __svLocaleText("store_card_rate",null,"Rate");},
+    get store_card_flip(){return __svLocaleText("ui.98526195111b1dd5",null,"Tap the card to see all terms on the back");},
+    get store_card_flip_back(){return __svLocaleText("ui.7e1b1be935bca4a2",null,"Tap the card again to flip it back");},
+    get store_card_renews_month(){return __svLocaleText("store_card_renews_month",null,"Renews automatically every month until you turn renewal off. ⚡ credits are added after each payment.");},
+    get store_card_renews_year(){return __svLocaleText("store_card_renews_year",null,"Renews automatically every year until you turn renewal off. ⚡ credits are added after each payment.");},
+    get store_card_one_month(){return __svLocaleText("store_card_one_month",null,"One payment for one month, no auto-renewal. ⚡ credits are added right after payment.");},
+    get store_card_one_year(){return __svLocaleText("store_card_one_year",null,"One payment for 12 months, no auto-renewal. ⚡ credits are added right after payment.");},
   };
 
   function makeT(t) {
@@ -100,8 +102,8 @@
   }
 
   function makeFormat(locale) {
-    var number = new Intl.NumberFormat(locale || 'en', { maximumFractionDigits: 0 });
-    var decimal = new Intl.NumberFormat(locale || 'en', { maximumFractionDigits: 4 });
+    var number = new Intl.NumberFormat((globalThis.SylvexLocale ? globalThis.SylvexLocale.get() : 'en'), { maximumFractionDigits: 0 });
+    var decimal = new Intl.NumberFormat((globalThis.SylvexLocale ? globalThis.SylvexLocale.get() : 'en'), { maximumFractionDigits: 4 });
     return {
       number: function (n) { return number.format(n); },
       decimal: function (n) { return n == null ? '—' : decimal.format(n); },

@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /* SYLVEX Pro Studio — mobile "Standard" interface.
    One file for the Mini App and the website - keep it byte-identical in
    sylvex-ai-webapp/webapp/js/standard-studio.js and
@@ -25,16 +27,16 @@
   var TABS = [['history', 'История'], ['character', 'Персонажи'], ['object', 'Объекты'], ['style', 'Стили']];
   // The Mini App's Pro Studio speaks Russian, the website's English.
   var EN = document.documentElement.classList.contains('website-studio') ? {
-    'Фото': 'Image', 'Видео': 'Video', 'Музыка': 'Music', 'Озвучка': 'Voice', 'Текст': 'Text',
-    'История': 'History', 'Персонажи': 'Characters', 'Объекты': 'Objects', 'Стили': 'Styles',
-    'Параметры': 'Parameters', 'Соотношение сторон': 'Aspect ratio', 'Разрешение': 'Resolution', 'Количество': 'Count',
-    'Продолжительность': 'Duration', 'Звук видео': 'Video sound', 'Стиль': 'Style', 'Длительность': 'Duration',
-    'Минуты': 'Minutes', 'Секунды': 'Seconds', 'Сохранить': 'Save', 'максимум': 'max', 'для': 'for', 'модели': 'the model',
-    'Начальное изображение': 'Start image', 'Конечный образ': 'End frame', 'Вокал': 'Vocals',
-    'Референс': 'Reference', 'Объект': 'Object', 'Персонаж': 'Character', 'Начало': 'Start', 'Конец': 'End', 'Файл': 'File',
-    'Меню': 'Menu', 'Домой': 'Home', 'Тема': 'Theme', 'Добавить': 'Add', 'Закрыть': 'Close', 'Назад': 'Back', 'Убрать': 'Remove',
-    'Модель': 'Model', 'Голосовой ввод': 'Voice input', 'Отправить': 'Send', 'Список голосов': 'Voice list',
-    'Настройки музыки': 'Music settings', 'Меньше': 'Less', 'Больше': 'More', 'Режим': 'Mode', 'Интерфейс': 'Interface',
+    get 'Фото'(){return __svLocaleText("common.image",null,"Image");}, get 'Видео'(){return __svLocaleText("pill_video",null,"Video");}, get 'Музыка'(){return __svLocaleText("tool_music",null,"Music");}, get 'Озвучка'(){return __svLocaleText("pill_voice",null,"Voice");}, get 'Текст'(){return __svLocaleText("pill_text",null,"Text");},
+    get 'История'(){return __svLocaleText("nav_history",null,"History");}, get 'Персонажи'(){return __svLocaleText("v.characters",null,"Characters");}, get 'Объекты'(){return __svLocaleText("tools.objects",null,"Objects");}, get 'Стили'(){return __svLocaleText("tools.styles",null,"Styles");},
+    get 'Параметры'(){return __svLocaleText("ui.e68b36b17cbd9908",null,"Parameters");}, get 'Соотношение сторон'(){return __svLocaleText("tools.aspect_ratio",null,"Aspect ratio");}, get 'Разрешение'(){return __svLocaleText("resolution",null,"Resolution");}, get 'Количество'(){return __svLocaleText("tools.count",null,"Count");},
+    get 'Продолжительность'(){return __svLocaleText("common.duration",null,"Duration");}, get 'Звук видео'(){return __svLocaleText("nav.video_audio",null,"Video sound");}, get 'Стиль'(){return __svLocaleText("tools.style",null,"Style");}, get 'Длительность'(){return __svLocaleText("common.duration",null,"Duration");},
+    get 'Минуты'(){return __svLocaleText("v.minutes",null,"Minutes");}, get 'Секунды'(){return __svLocaleText("v.seconds",null,"Seconds");}, get 'Сохранить'(){return __svLocaleText("common.save",null,"Save");}, get 'максимум'(){return __svLocaleText("ui.9baf3a40312f3984",null,"max");}, get 'для'(){return __svLocaleText("ui.10c22bcf4c768b51",null,"for");}, get 'модели'(){return __svLocaleText("ui.36cc7e3d6f620075",null,"the model");},
+    get 'Начальное изображение'(){return __svLocaleText("detail.start_image",null,"Start image");}, get 'Конечный образ'(){return __svLocaleText("tools.end_frame",null,"End frame");}, get 'Вокал'(){return __svLocaleText("copy.vocals",null,"Vocals");},
+    get 'Референс'(){return __svLocaleText("tools.reference",null,"Reference");}, get 'Объект'(){return __svLocaleText("tools.object",null,"Object");}, get 'Персонаж'(){return __svLocaleText("tools.character",null,"Character");}, get 'Начало'(){return __svLocaleText("copy.start",null,"Start");}, get 'Конец'(){return __svLocaleText("copy.end",null,"End");}, get 'Файл'(){return __svLocaleText("copy.file",null,"File");},
+    get 'Меню'(){return __svLocaleText("ui.99af6606ff9d6cd5",null,"Menu");}, get 'Домой'(){return __svLocaleText("nav_home",null,"Home");}, get 'Тема'(){return __svLocaleText("copy.theme",null,"Theme");}, get 'Добавить'(){return __svLocaleText("copy.add",null,"Add");}, get 'Закрыть'(){return __svLocaleText("close",null,"Close");}, get 'Назад'(){return __svLocaleText("common.back",null,"Back");}, get 'Убрать'(){return __svLocaleText("flow.remove",null,"Remove");},
+    get 'Модель'(){return __svLocaleText("common.model",null,"Model");}, get 'Голосовой ввод'(){return __svLocaleText("edit.voice_input",null,"Voice input");}, get 'Отправить'(){return __svLocaleText("send",null,"Send");}, get 'Список голосов'(){return __svLocaleText("ui.ac3f62313ae1eba0",null,"Voice list");},
+    get 'Настройки музыки'(){return __svLocaleText("editor.music_settings",null,"Music settings");}, get 'Меньше'(){return __svLocaleText("ui.ae5239ec63f28cd4",null,"Less");}, get 'Больше'(){return __svLocaleText("ui.d47d7cb0e4f8fd2b",null,"More");}, get 'Режим'(){return __svLocaleText("tools.mode",null,"Mode");}, get 'Интерфейс'(){return __svLocaleText("ui.c26b3ed4ce70e202",null,"Interface");},
   } : null;
   function t(text) {
     if (!EN) return text;
@@ -140,9 +142,7 @@
     // bar, the small Standard/Pro switch, home.
     el.hdr = document.createElement('header');
     el.hdr.className = 'sxs-hdr';
-    el.hdr.innerHTML = '<button type="button" class="sxs-ib" data-sxs="menu" aria-label="' + t('Меню') + '">' + svg('menu') + '</button>'
-      + '<div class="sxs-hdr-mid"><span class="sxs-brand">SYLVEX Pro</span>' + segHtml() + '</div>'
-      + '<button type="button" class="sxs-ib" data-sxs="home" aria-label="' + t('Домой') + '">' + svg('home') + '</button>';
+    el.hdr.innerHTML = ("<button type=\"button\" class=\"sxs-ib\" data-sxs=\"menu\" aria-label=\""+(t('Меню'))+"\">"+(svg('menu'))+"</button><div class=\"sxs-hdr-mid\"><span class=\"sxs-brand\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.dc006aac19f1f79e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">SYLVEX Pro</span>"+(segHtml())+"</div><button type=\"button\" class=\"sxs-ib\" data-sxs=\"home\" aria-label=\""+(t('Домой'))+"\">"+(svg('home'))+"</button>");
     studio.insertBefore(el.hdr, studio.firstChild);
 
     // Pro on a phone: the same switch takes the place of «Обычный | Сетка».
@@ -157,12 +157,7 @@
     // Above the composer: the parameters panel and the mode row.
     el.top = document.createElement('section');
     el.top.className = 'sxs-top';
-    el.top.innerHTML = '<div class="sxs-params" role="dialog" aria-label="' + t('Параметры') + '"></div>'
-      + '<div class="sxs-modes"><div class="sxs-seg-modes" role="tablist" aria-label="' + t('Режим') + '"></div><div class="sxs-chips"></div></div>'
-      // The composer: one block - attachments, prompt, bottom bar.
-      + '<div class="sxs-composer"><div class="sxs-atts" hidden></div><div class="sxs-dialog"></div><div class="sxs-addons"></div>'
-      + '<div class="sxs-field"><textarea class="sxs-input" rows="2" enterkeyhint="enter"></textarea><span class="sxs-est" hidden></span></div>'
-      + '<div class="sxs-bar"></div></div>';
+    el.top.innerHTML = ("<div class=\"sxs-params\" role=\"dialog\" aria-label=\""+(t('Параметры'))+"\"></div><div class=\"sxs-modes\"><div class=\"sxs-seg-modes\" role=\"tablist\" aria-label=\""+(t('Режим'))+"\"></div><div class=\"sxs-chips\"></div></div><div class=\"sxs-composer\"><div class=\"sxs-atts\" hidden></div><div class=\"sxs-dialog\"></div><div class=\"sxs-addons\"></div><div class=\"sxs-field\"><textarea class=\"sxs-input\" rows=\"2\" enterkeyhint=\"enter\"></textarea><span class=\"sxs-est\" hidden></span></div><div class=\"sxs-bar\"></div></div>");
     composer.parentNode.insertBefore(el.top, composer);
     el.params = $('.sxs-params', el.top);
     el.segModes = $('.sxs-seg-modes', el.top);
@@ -180,12 +175,7 @@
     el.sheet = document.createElement('div');
     el.sheet.className = 'sxs-sheet-wrap';
     el.sheet.hidden = true;
-    el.sheet.innerHTML = '<div class="sxs-sheet" role="dialog" aria-label="' + t('Добавить') + '" onclick="event.stopPropagation()">'
-      + '<div class="sxs-sheet-top"><div class="sxs-tabs" role="tablist"></div>'
-      + '<button type="button" class="sxs-close" data-sxs="sheet-close" aria-label="' + t('Закрыть') + '">' + svg('close') + '</button></div>'
-      + '<div class="sxs-sheet-content"></div>'
-      + '<div class="sxs-sheet-upload"><div class="sxs-frames"></div><div class="sxs-upload-slot"></div></div>'
-      + '</div>';
+    el.sheet.innerHTML = ("<div class=\"sxs-sheet\" role=\"dialog\" aria-label=\""+(t('Добавить'))+"\" onclick=\"event.stopPropagation()\"><div class=\"sxs-sheet-top\"><div class=\"sxs-tabs\" role=\"tablist\"></div><button type=\"button\" class=\"sxs-close\" data-sxs=\"sheet-close\" aria-label=\""+(t('Закрыть'))+"\">"+(svg('close'))+"</button></div><div class=\"sxs-sheet-content\"></div><div class=\"sxs-sheet-upload\"><div class=\"sxs-frames\"></div><div class=\"sxs-upload-slot\"></div></div></div>");
     document.body.appendChild(el.sheet);
 
     // Theme switch: in Standard it lives in the side menu, on the user card.
@@ -217,7 +207,7 @@
   // The Standard/Pro switch: a small toggle without labels (off = Standard,
   // on = Pro), the same in both interfaces.
   function segHtml() {
-    return '<button type="button" class="sxs-switch" role="switch" data-sxs-ui="toggle" aria-checked="false" aria-label="Standard / Pro"><i aria-hidden="true"></i></button>';
+    return "<button type=\"button\" class=\"sxs-switch\" role=\"switch\" data-sxs-ui=\"toggle\" aria-checked=\"false\" aria-label=\"Standard / Pro\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.9209abd3cfac0993&quot;}\"><i aria-hidden=\"true\"></i></button>";
   }
 
   // ---------------------------------------------------------------- apply
@@ -522,7 +512,7 @@
         + (m === mode ? ' aria-selected="true"' : '') + '>' + svg(m) + '</button>';
     }).join('');
     el.chips.innerHTML = chips.map(function (c, i) {
-      return '<button type="button" class="sxs-chip' + (c.active ? ' on' : '') + '" data-sxs-chip="' + i + '">' + c.icon + '<span>' + esc(c.label) + '</span></button>';
+      return ("<button type=\"button\" class=\"sxs-chip"+(c.active ? ' on' : '')+"\" data-sxs-chip=\""+(i)+"\">"+(c.icon)+"<span>"+(esc(c.label))+"</span></button>");
     }).join('');
     el.chipNodes = chips.map(function (c) { return c.node; });
   }
@@ -536,9 +526,7 @@
         : (a.type === 'image' || a.group === 'visual' || /\.(png|jpe?g|webp|gif|heic)(\?|$)|^(blob:|data:image)/i.test(a.url || '')) && a.url
           ? '<img src="' + esc(a.url) + '" alt="" loading="lazy" decoding="async">'
           : '<span class="sxs-att-media is-file">' + svg('file') + '</span>';
-      return '<div class="sxs-att">' + media
-        + '<button type="button" class="sxs-att-x" data-sxs-remove="' + esc(a.id) + '" aria-label="' + t('Убрать') + '">×</button>'
-        + '<span class="sxs-att-lbl">' + esc(t(a.label)) + '</span></div>';
+      return ("<div class=\"sxs-att\">"+(media)+"<button type=\"button\" class=\"sxs-att-x\" data-sxs-remove=\""+(esc(a.id))+"\" aria-label=\""+(t('Убрать'))+"\">×</button><span class=\"sxs-att-lbl\">"+(esc(t(a.label)))+"</span></div>");
     }
     el.atts.innerHTML = refs.map(tile).join('') + (refs.length && visuals.length ? '<span class="sxs-att-sep" aria-hidden="true"></span>' : '') + visuals.map(tile).join('');
     el.atts.hidden = !atts.length;
@@ -548,16 +536,10 @@
     var settingsIcon = mode === 'voice' ? 'list' : 'sliders';
     var settings = '<button type="button" class="sxs-ib sxs-settings' + (state.params ? ' on' : '') + '" data-sxs="settings" aria-label="'
       + t(mode === 'voice' ? 'Список голосов' : 'Параметры') + '" aria-expanded="' + (state.params ? 'true' : 'false') + '">' + svg(settingsIcon) + '</button>';
-    var model = '<button type="button" class="sxs-model" data-sxs="model" aria-label="' + t('Модель') + '">'
-      + '<span class="sxs-model-icon">' + modelIcon + '</span><span class="sxs-model-name">' + esc(modelName) + '</span>' + svg('chev', 'sxs-chev') + '</button>';
+    var model = ("<button type=\"button\" class=\"sxs-model\" data-sxs=\"model\" aria-label=\""+(t('Модель'))+"\"><span class=\"sxs-model-icon\">"+(modelIcon)+"</span><span class=\"sxs-model-name\">"+(esc(modelName))+"</span>"+(svg('chev', 'sxs-chev'))+"</button>");
     var vocalBtn = mode === 'music' && $('#musicVocalButton')
-      ? '<button type="button" class="sxs-vocal" data-sxs="vocal">' + svg('vocal') + '<span>' + esc(vocal || t('Вокал')) + '</span></button>' : '';
-    el.bar.innerHTML = '<button type="button" class="sxs-ib" data-sxs="plus" aria-label="' + t('Добавить') + '">' + svg('plus') + '</button>'
-      + model + vocalBtn + (mode === 'text' ? settings : '')
-      + '<span class="sxs-spacer"></span>'
-      + (mode === 'text' ? '' : settings)
-      + (pro.mic ? '<button type="button" class="sxs-ib" data-sxs="mic" aria-label="' + t('Голосовой ввод') + '">' + svg('mic') + '</button>' : '')
-      + '<button type="button" class="sxs-send" data-sxs="send" aria-label="' + t('Отправить') + '">' + svg('up') + '</button>';
+      ? ("<button type=\"button\" class=\"sxs-vocal\" data-sxs=\"vocal\">"+(svg('vocal'))+"<span>"+(esc(vocal || t('Вокал')))+"</span></button>") : '';
+    el.bar.innerHTML = ("<button type=\"button\" class=\"sxs-ib\" data-sxs=\"plus\" aria-label=\""+(t('Добавить'))+"\">"+(svg('plus'))+"</button>"+(model)+""+(vocalBtn)+""+(mode === 'text' ? settings : '')+"<span class=\"sxs-spacer\"></span>"+(mode === 'text' ? '' : settings)+""+(pro.mic ? '<button type="button" class="sxs-ib" data-sxs="mic" aria-label="' + t('Голосовой ввод') + '">' + svg('mic') + '</button>' : '')+"<button type=\"button\" class=\"sxs-send\" data-sxs=\"send\" aria-label=\""+(t('Отправить'))+"\">"+(svg('up'))+"</button>");
     el.bar.classList.toggle('is-music', mode === 'music');
     // A brand logo that cannot load leaves the name alone, as in Pro.
     $$('.sxs-model-icon img', el.bar).forEach(function (img) {
@@ -572,20 +554,20 @@
   // button's current value and opens that button's own list.
   var ROWS = {
     image: [
-      { label: 'Соотношение сторон', sel: '#imageSizeBtn', icon: 'ratio' },
-      { label: 'Разрешение', sel: '#imageQualityBtn', icon: 'gem' },
-      { label: 'Количество', count: true },
-      { label: 'Seed', sel: '.studio-control-row .image-settings-pill.image-only', icon: 'sliders', iconOnly: true },
+      { get label(){return __svLocaleText("tools.aspect_ratio",null,"Соотношение сторон");}, sel: '#imageSizeBtn', icon: 'ratio' },
+      { get label(){return __svLocaleText("resolution",null,"Разрешение");}, sel: '#imageQualityBtn', icon: 'gem' },
+      { get label(){return __svLocaleText("tools.count",null,"Количество");}, count: true },
+      { get label(){return __svLocaleText("detail.seed",null,"Seed");}, sel: '.studio-control-row .image-settings-pill.image-only', icon: 'sliders', iconOnly: true },
     ],
     video: [
-      { label: 'Соотношение сторон', sel: '#imageSizeBtn', icon: 'ratio' },
-      { label: 'Продолжительность', sel: '.studio-control-row [onclick*="\'duration\'"]', icon: 'clock' },
-      { label: 'Разрешение', sel: '.studio-control-row [onclick*="\'resolution\'"]', icon: 'gem' },
-      { label: 'Звук видео', sel: '.studio-control-row [onclick*="\'sound\'"]', icon: 'speaker' },
+      { get label(){return __svLocaleText("tools.aspect_ratio",null,"Соотношение сторон");}, sel: '#imageSizeBtn', icon: 'ratio' },
+      { get label(){return __svLocaleText("ui.e7092fdcfce98225",null,"Продолжительность");}, sel: '.studio-control-row [onclick*="\'duration\'"]', icon: 'clock' },
+      { get label(){return __svLocaleText("resolution",null,"Разрешение");}, sel: '.studio-control-row [onclick*="\'resolution\'"]', icon: 'gem' },
+      { get label(){return __svLocaleText("nav.video_audio",null,"Звук видео");}, sel: '.studio-control-row [onclick*="\'sound\'"]', icon: 'speaker' },
     ],
     music: [
-      { label: 'Стиль', sel: '.studio-control-row [onclick*="\'genre\'"]', icon: 'style' },
-      { label: 'Продолжительность', sel: '#musicDurationButton', icon: 'clock', duration: true },
+      { get label(){return __svLocaleText("tools.style",null,"Стиль");}, sel: '.studio-control-row [onclick*="\'genre\'"]', icon: 'style' },
+      { get label(){return __svLocaleText("ui.e7092fdcfce98225",null,"Продолжительность");}, sel: '#musicDurationButton', icon: 'clock', duration: true },
     ],
   };
   function rowButton(row) { return row.sel ? $(row.sel, pro.composer) : null; }
@@ -615,30 +597,22 @@
       if (n <= 1) sel = 0;
       var pos = function (i) { var f = n <= 1 ? 1 : i / (n - 1); return 'calc(14px + (100% - 28px) * ' + f + ')'; };
       var frac = n <= 1 ? 1 : sel / (n - 1);
-      el.params.innerHTML = '<div class="sxs-ver"><div class="sxs-ver-title">' + esc(v.family) + '</div>'
-        + '<div class="sxs-ver-slider' + (n <= 1 ? ' is-one' : '') + '" data-sxs-slider="1">'
-        + '<div class="sxs-ver-label" style="left:' + pos(sel) + ';transform:translateX(' + (-frac * 100) + '%)">' + esc(n ? v.items[sel].label : '') + '</div>'
-        + '<div class="sxs-ver-track">' + v.items.map(function (item, i) { return '<i style="left:' + pos(i) + '"></i>'; }).join('')
-        + '<span class="sxs-ver-thumb" style="left:' + pos(sel) + '"></span></div></div></div>';
+      el.params.innerHTML = ("<div class=\"sxs-ver\"><div class=\"sxs-ver-title\">"+(esc(v.family))+"</div><div class=\"sxs-ver-slider"+(n <= 1 ? ' is-one' : '')+"\" data-sxs-slider=\"1\"><div class=\"sxs-ver-label\" style=\"left:"+(pos(sel))+";transform:translateX("+(-frac * 100)+"%)\">"+(esc(n ? v.items[sel].label : ''))+"</div><div class=\"sxs-ver-track\">"+(v.items.map(function (item, i) { return '<i style="left:' + pos(i) + '"></i>'; }).join(''))+"<span class=\"sxs-ver-thumb\" style=\"left:"+(pos(sel))+"\"></span></div></div></div>");
       return;
     }
     if (state.list === 'duration') return renderDuration();
     if (state.list) return; // an existing list is open inside the panel
     var rows = rowsFor(mode);
-    el.params.innerHTML = '<h3 class="sxs-params-title">' + t('Параметры') + '</h3>' + rows.map(function (row, i) {
+    el.params.innerHTML = ("<h3 class=\"sxs-params-title\">"+(t('Параметры'))+"</h3>"+(rows.map(function (row, i) {
       if (row.count) {
         var count = b.imageCount();
-        return '<div class="sxs-prow"><span>' + t(row.label) + '</span><span class="sxs-stepper">'
-          + '<button type="button" data-sxs-step="-1" aria-label="' + t('Меньше') + '"' + (count <= 1 ? ' disabled' : '') + '>−</button><b>' + count + '</b>'
-          + '<button type="button" data-sxs-step="1" aria-label="' + t('Больше') + '"' + (count >= 4 ? ' disabled' : '') + '>+</button></span></div>';
+        return ("<div class=\"sxs-prow\"><span>"+(t(row.label))+"</span><span class=\"sxs-stepper\"><button type=\"button\" data-sxs-step=\"-1\" aria-label=\""+(t('Меньше'))+"\""+(count <= 1 ? ' disabled' : '')+">−</button><b>"+(count)+"</b><button type=\"button\" data-sxs-step=\"1\" aria-label=\""+(t('Больше'))+"\""+(count >= 4 ? ' disabled' : '')+">+</button></span></div>");
       }
       var btn = rowButton(row);
       var value = row.iconOnly ? '' : '<span>' + esc(textOf(btn)) + '</span>';
-      return '<button type="button" class="sxs-prow" data-sxs-row="' + i + '"' + (btn.disabled ? ' aria-disabled="true"' : '') + '><span>' + t(row.label) + '</span>'
-        + '<span class="sxs-pval">' + svg(row.icon) + value + '</span></button>';
-    }).join('')
-      + (mode === 'music' && $('.studio-control-row .image-settings-pill.music-only', pro.composer)
-        ? '<div class="sxs-pfoot"><button type="button" class="sxs-ib" data-sxs="music-settings" aria-label="' + t('Настройки музыки') + '">' + svg('sliders') + '</button></div>' : '');
+      return ("<button type=\"button\" class=\"sxs-prow\" data-sxs-row=\""+(i)+"\""+(btn.disabled ? ' aria-disabled="true"' : '')+"><span>"+(t(row.label))+"</span><span class=\"sxs-pval\">"+(svg(row.icon))+""+(value)+"</span></button>");
+    }).join(''))+""+(mode === 'music' && $('.studio-control-row .image-settings-pill.music-only', pro.composer)
+        ? '<div class="sxs-pfoot"><button type="button" class="sxs-ib" data-sxs="music-settings" aria-label="' + t('Настройки музыки') + '">' + svg('sliders') + '</button></div>' : '')+"");
     el.rows = rows;
   }
 
@@ -652,16 +626,7 @@
       for (var v = 0; v <= max; v += step) html += '<span style="left:' + (v / scale * 100) + '%">' + v + '</span>';
       return html;
     };
-    el.params.innerHTML = '<div class="sxs-list-head"><button type="button" class="sxs-ib" data-sxs="list-back" aria-label="' + t('Назад') + '">' + svg('back') + '</button>'
-      + '<span>' + t('Длительность') + '</span><b class="sxs-dur-val">' + (value ? mm + ':' + String(ss).padStart(2, '0') : 'Auto') + '</b></div>'
-      + '<div class="sxs-dur"><div class="sxs-dur-lbl"><span>' + t('Минуты') + '</span><b>' + mm + '</b></div>'
-      + '<input type="range" min="0" max="' + d.maxMinutes + '" step="1" value="' + mm + '" data-sxs-dur="m" aria-label="' + t('Минуты') + '">'
-      + '<div class="sxs-ticks">' + ticks(d.maxMinutes, 1, d.maxMinutes) + '</div></div>'
-      + '<div class="sxs-dur"><div class="sxs-dur-lbl"><span>' + t('Секунды') + '</span><b>' + String(ss).padStart(2, '0') + '</b></div>'
-      + '<input type="range" min="0" max="59" step="1" value="' + ss + '" data-sxs-dur="s" aria-label="' + t('Секунды') + '"' + (mm >= d.maxMinutes ? ' disabled' : '') + '>'
-      + '<div class="sxs-ticks">' + ticks(50, 10, 59) + '</div></div>'
-      + '<p class="sxs-dur-hint">0:00 = Auto · ' + t('максимум') + ' ' + d.maxMinutes + ':00 ' + t('для') + ' ' + esc(d.model || t('модели')) + '</p>'
-      + '<button type="button" class="sxs-save" data-sxs="dur-save">' + t('Сохранить') + '</button>';
+    el.params.innerHTML = ("<div class=\"sxs-list-head\"><button type=\"button\" class=\"sxs-ib\" data-sxs=\"list-back\" aria-label=\""+(t('Назад'))+"\">"+(svg('back'))+"</button><span>"+(t('Длительность'))+"</span><b class=\"sxs-dur-val\">"+(value ? mm + ':' + String(ss).padStart(2, '0') : __svLocaleText("copy.auto",null,"Auto"))+"</b></div><div class=\"sxs-dur\"><div class=\"sxs-dur-lbl\"><span>"+(t('Минуты'))+"</span><b>"+(mm)+"</b></div><input type=\"range\" min=\"0\" max=\""+(d.maxMinutes)+"\" step=\"1\" value=\""+(mm)+"\" data-sxs-dur=\"m\" aria-label=\""+(t('Минуты'))+"\"><div class=\"sxs-ticks\">"+(ticks(d.maxMinutes, 1, d.maxMinutes))+"</div></div><div class=\"sxs-dur\"><div class=\"sxs-dur-lbl\"><span>"+(t('Секунды'))+"</span><b>"+(String(ss).padStart(2, '0'))+"</b></div><input type=\"range\" min=\"0\" max=\"59\" step=\"1\" value=\""+(ss)+"\" data-sxs-dur=\"s\" aria-label=\""+(t('Секунды'))+"\""+(mm >= d.maxMinutes ? ' disabled' : '')+"><div class=\"sxs-ticks\">"+(ticks(50, 10, 59))+"</div></div><p class=\"sxs-dur-hint\">0:00 = Auto · "+(t('максимум'))+" "+(d.maxMinutes)+":00 "+(t('для'))+" "+(esc(d.model || t('модели')))+"</p><button type=\"button\" class=\"sxs-save\" data-sxs=\"dur-save\">"+(t('Сохранить'))+"</button>");
   }
 
   function openParams() {
@@ -799,8 +764,7 @@
     renderIf('frames', [video, target, has('start'), has('end')].join('|'), function () {
       var frames = $('.sxs-frames', el.sheet);
       frames.innerHTML = video
-        ? '<button type="button" class="sxs-frame' + (target === 'video_start' ? ' on' : '') + (has('start') ? ' has' : '') + '" data-sxs-frame="video_start">' + svg('frameStart') + '<span>' + t('Начальное изображение') + '</span></button>'
-          + '<button type="button" class="sxs-frame' + (target === 'video_end' ? ' on' : '') + (has('end') ? ' has' : '') + '" data-sxs-frame="video_end">' + svg('frameEnd') + '<span>' + t('Конечный образ') + '</span></button>'
+        ? ("<button type=\"button\" class=\"sxs-frame"+(target === 'video_start' ? ' on' : '')+""+(has('start') ? ' has' : '')+"\" data-sxs-frame=\"video_start\">"+(svg('frameStart'))+"<span>"+(t('Начальное изображение'))+"</span></button><button type=\"button\" class=\"sxs-frame"+(target === 'video_end' ? ' on' : '')+""+(has('end') ? ' has' : '')+"\" data-sxs-frame=\"video_end\">"+(svg('frameEnd'))+"<span>"+(t('Конечный образ'))+"</span></button>")
         : '';
       frames.hidden = !video;
     });

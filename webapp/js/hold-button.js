@@ -33,12 +33,8 @@
     if (o.textColor) vars['--hb-text'] = o.textColor;
     if (o.fillTextColor) vars['--hb-fill-text'] = o.fillTextColor;
     Object.keys(vars).forEach(function (k) { button.style.setProperty(k, vars[k]); });
-    var labels = '<span class="hold-button__idle">' + esc(o.label || 'Hold to delete') + '</span><span class="hold-button__done" aria-hidden="true">' + esc(o.doneLabel || 'Deleted') + '</span>';
-    button.innerHTML = '<span class="hold-button__pulse" aria-hidden="true"></span>'
-      + '<span class="hold-button__label">' + labels + '</span>'
-      + '<span class="hold-button__clip" aria-hidden="true"><span class="hold-button__fill"><span class="hold-button__label hold-button__label--fill">' + labels + '</span></span>'
-      + '<span class="hold-button__crest"><span class="hold-button__label hold-button__label--fill">' + labels + '</span></span></span>'
-      + '<span class="hold-button__sr">' + esc(o.hint || ('Press and hold for ' + Math.round(holdTime / 100) / 10 + ' seconds to confirm')) + '</span>';
+    var labels = ("<span class=\"hold-button__idle\">"+(esc(o.label || 'Hold to delete'))+"</span><span class=\"hold-button__done\" aria-hidden=\"true\">"+(esc(o.doneLabel || 'Deleted'))+"</span>");
+    button.innerHTML = ("<span class=\"hold-button__pulse\" aria-hidden=\"true\"></span><span class=\"hold-button__label\">"+(labels)+"</span><span class=\"hold-button__clip\" aria-hidden=\"true\"><span class=\"hold-button__fill\"><span class=\"hold-button__label hold-button__label--fill\">"+(labels)+"</span></span><span class=\"hold-button__crest\"><span class=\"hold-button__label hold-button__label--fill\">"+(labels)+"</span></span></span><span class=\"hold-button__sr\">"+(esc(o.hint || ('Press and hold for ' + Math.round(holdTime / 100) / 10 + ' seconds to confirm')))+"</span>");
 
     var phase = 'idle', input = null, pointerId = null, start = 0, rect = null;
     var timers = { complete: 0, reset: 0 };

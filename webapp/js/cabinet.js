@@ -1,3 +1,17 @@
+
+function __svLocaleFormat(value,method,args){var l=globalThis.SylvexLocale;return l&&l.formatValue?l.formatValue(value,method,args):value[method].apply(value,["en"].concat(args.slice(1)));}
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleJoinText(key,values,source){return __svLocaleText(key,values,source);}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
+
+function __svLocaleAttr(node,name,read){var l=globalThis.SylvexLocale;if(l&&l.attribute)return l.attribute(node,name,read);node.setAttribute(name,read());}
+
+function __svLocaleError(value){var l=globalThis.SylvexLocale;return l?l.error(value):value;}
+
+function __svLocalePhrase(value){var l=globalThis.SylvexLocale;return l?l.staticCopy(value):value;}
 // =====================================================
 // АВТОДОКУМЕНТАЦИЯ SYLVEX: webapp/js/cabinet.js
 // Файл содержит frontend-логику Mini App.
@@ -16,18 +30,18 @@
 
   const PROMPT_PLACEHOLDER_ANIMATIONS = {
     ru: {
-      image: { brand:'SYLVEX генерация фото', base:'Опиши свое фото', variants:['для рекламы','как профессиональный портрет','как киноафишу','как обложку журнала','как продуктовую фотографию','как рекламный баннер','как концепт-арт','в кинематографическом стиле','для социальных сетей'] },
-      video: { brand:'SYLVEX генерация видео', base:'Опиши свое видео', variants:['как рекламный ролик','кинематографично','с плавным движением камеры','в замедленной съемке','для TikTok','для YouTube Shorts','как трейлер фильма','с динамичной камерой','как fashion video'] },
-      music: { brand:'SYLVEX генерация музыки', base:'Опиши свою музыку', variants:['в стиле Pop','в стиле EDM','для фильма','для игры','эпичную','романтическую','атмосферную','с мужским вокалом','с женским вокалом'] },
-      voice: { brand:'SYLVEX озвучка', base:'Введите текст для озвучки', variants:['для рекламного ролика','для трейлера фильма','спокойным голосом','эмоциональным голосом','голосом диктора','для персонажа','для презентации'] },
-      text: { brand:'SYLVEX генерация текста', base:'Опиши свой запрос', variants:['напиши статью','напиши сценарий','напиши рекламный текст','напиши описание товара','напиши пост','напиши письмо','напиши историю','придумай идею','составь план'] },
+      image: { get brand(){return __svLocaleText("platform.image",null,"SYLVEX image generation");}, get base(){return __svLocaleText("studio.describe_image",null,"Describe your image");}, get variants(){return [__svLocaleText("surface.for_ad",null,"for an ad"),__svLocaleText("ui.1b3f2c6d536bfe09",null,"as a professional portrait"),__svLocaleText("surface.movie_poster",null,"as a movie poster"),__svLocaleText("example.magazine_cover",null,"as a magazine cover"),__svLocaleText("example.product_photo",null,"as product photography"),__svLocaleText("ui.ce67422be6e14b3c",null,"as an advertising banner"),__svLocaleText("surface.as_concept",null,"as concept art"),__svLocaleText("example.cinematic_style",null,"in a cinematic style"),__svLocaleText("surface.for_social",null,"for social media")];} },
+      video: { get brand(){return __svLocaleText("platform.video",null,"SYLVEX video generation");}, get base(){return __svLocaleText("studio.describe_video",null,"Describe your video");}, get variants(){return [__svLocaleText("surface.as_commercial",null,"as a commercial"),__svLocaleText("example.cinematic_look",null,"with a cinematic look"),__svLocaleText("ui.059dc6b458a5df5a",null,"with smooth camera movement"),__svLocaleText("surface.slow_motion",null,"in slow motion"),__svLocaleText("surface.for_tiktok",null,"for TikTok"),__svLocaleText("surface.for_shorts",null,"for YouTube Shorts"),__svLocaleText("surface.movie_trailer",null,"as a movie trailer"),__svLocaleText("example.dynamic_camera",null,"with a dynamic camera"),__svLocaleText("surface.fashion_video",null,"as a fashion video")];} },
+      music: { get brand(){return __svLocaleText("platform.music",null,"SYLVEX music generation");}, get base(){return __svLocaleText("studio.describe_music",null,"Describe your music");}, get variants(){return [__svLocaleText("surface.pop_style",null,"in a Pop style"),__svLocaleText("surface.edm_style",null,"in an EDM style"),__svLocaleText("surface.for_film",null,"for a film"),__svLocaleText("surface.for_game",null,"for a game"),__svLocaleText("ui.49a70bd1e731c8cd",null,"epic"),__svLocaleText("ui.525cfa64347a5079",null,"romantic"),__svLocaleText("editor.atmospheric",null,"atmospheric"),__svLocaleText("surface.male_vocals",null,"with male vocals"),__svLocaleText("surface.female_vocals",null,"with female vocals")];} },
+      voice: { get brand(){return __svLocaleText("public.voiceover",null,"SYLVEX voiceover");}, get base(){return __svLocaleText("ui.dcf9a6f772f2f9f4",null,"Enter text for voiceover");}, get variants(){return [__svLocaleText("surface.for_commercial",null,"for a commercial"),__svLocaleText("ui.60d2e7ef6b4cda13",null,"for a movie trailer"),__svLocaleText("surface.calm_voice",null,"in a calm voice"),__svLocaleText("example.emotional_voice",null,"in an emotional voice"),__svLocaleText("example.narrator_voice",null,"with a narrator voice"),__svLocaleText("surface.for_character",null,"for a character"),__svLocaleText("surface.for_presentation",null,"for a presentation")];} },
+      text: { get brand(){return __svLocaleText("platform.text",null,"SYLVEX text generation");}, get base(){return __svLocaleText("help.describe_request",null,"Describe your request");}, get variants(){return [__svLocaleText("label.write_article",null,"write an article"),__svLocaleText("label.write_script",null,"write a script"),__svLocaleText("example.ad_copy",null,"write advertising copy"),__svLocaleText("ui.92a514322a0ab0c6",null,"write a product description"),__svLocaleText("label.write_post",null,"write a post"),__svLocaleText("label.write_letter",null,"write a letter"),__svLocaleText("label.write_story",null,"write a story"),__svLocaleText("label.suggest_idea",null,"suggest an idea"),__svLocaleText("label.create_plan",null,"create a plan")];} },
     },
     en: {
-      image: { brand:'SYLVEX image generation', base:'Describe your image', variants:['for an ad','as a professional portrait','as a movie poster','as a magazine cover','as product photography','as an advertising banner','as concept art','in a cinematic style','for social media'] },
-      video: { brand:'SYLVEX video generation', base:'Describe your video', variants:['as a commercial','with a cinematic look','with smooth camera movement','in slow motion','for TikTok','for YouTube Shorts','as a movie trailer','with a dynamic camera','as a fashion video'] },
-      music: { brand:'SYLVEX music generation', base:'Describe your music', variants:['in a Pop style','in an EDM style','for a film','for a game','epic','romantic','atmospheric','with male vocals','with female vocals'] },
-      voice: { brand:'SYLVEX voiceover', base:'Enter text for voiceover', variants:['for a commercial','for a movie trailer','in a calm voice','in an emotional voice','with a narrator voice','for a character','for a presentation'] },
-      text: { brand:'SYLVEX text generation', base:'Describe your request', variants:['write an article','write a script','write advertising copy','write a product description','write a post','write a letter','write a story','suggest an idea','create a plan'] },
+      image: { get brand(){return __svLocaleText("platform.image",null,"SYLVEX image generation");}, get base(){return __svLocaleText("studio.describe_image",null,"Describe your image");}, get variants(){return [__svLocaleText("surface.for_ad",null,"for an ad"),__svLocaleText("ui.1b3f2c6d536bfe09",null,"as a professional portrait"),__svLocaleText("surface.movie_poster",null,"as a movie poster"),__svLocaleText("example.magazine_cover",null,"as a magazine cover"),__svLocaleText("example.product_photo",null,"as product photography"),__svLocaleText("ui.ce67422be6e14b3c",null,"as an advertising banner"),__svLocaleText("surface.as_concept",null,"as concept art"),__svLocaleText("example.cinematic_style",null,"in a cinematic style"),__svLocaleText("surface.for_social",null,"for social media")];} },
+      video: { get brand(){return __svLocaleText("platform.video",null,"SYLVEX video generation");}, get base(){return __svLocaleText("studio.describe_video",null,"Describe your video");}, get variants(){return [__svLocaleText("surface.as_commercial",null,"as a commercial"),__svLocaleText("example.cinematic_look",null,"with a cinematic look"),__svLocaleText("ui.059dc6b458a5df5a",null,"with smooth camera movement"),__svLocaleText("surface.slow_motion",null,"in slow motion"),__svLocaleText("surface.for_tiktok",null,"for TikTok"),__svLocaleText("surface.for_shorts",null,"for YouTube Shorts"),__svLocaleText("surface.movie_trailer",null,"as a movie trailer"),__svLocaleText("example.dynamic_camera",null,"with a dynamic camera"),__svLocaleText("surface.fashion_video",null,"as a fashion video")];} },
+      music: { get brand(){return __svLocaleText("platform.music",null,"SYLVEX music generation");}, get base(){return __svLocaleText("studio.describe_music",null,"Describe your music");}, get variants(){return [__svLocaleText("surface.pop_style",null,"in a Pop style"),__svLocaleText("surface.edm_style",null,"in an EDM style"),__svLocaleText("surface.for_film",null,"for a film"),__svLocaleText("surface.for_game",null,"for a game"),__svLocaleText("ui.49a70bd1e731c8cd",null,"epic"),__svLocaleText("ui.525cfa64347a5079",null,"romantic"),__svLocaleText("editor.atmospheric",null,"atmospheric"),__svLocaleText("surface.male_vocals",null,"with male vocals"),__svLocaleText("surface.female_vocals",null,"with female vocals")];} },
+      voice: { get brand(){return __svLocaleText("public.voiceover",null,"SYLVEX voiceover");}, get base(){return __svLocaleText("ui.dcf9a6f772f2f9f4",null,"Enter text for voiceover");}, get variants(){return [__svLocaleText("surface.for_commercial",null,"for a commercial"),__svLocaleText("ui.60d2e7ef6b4cda13",null,"for a movie trailer"),__svLocaleText("surface.calm_voice",null,"in a calm voice"),__svLocaleText("example.emotional_voice",null,"in an emotional voice"),__svLocaleText("example.narrator_voice",null,"with a narrator voice"),__svLocaleText("surface.for_character",null,"for a character"),__svLocaleText("surface.for_presentation",null,"for a presentation")];} },
+      text: { get brand(){return __svLocaleText("platform.text",null,"SYLVEX text generation");}, get base(){return __svLocaleText("help.describe_request",null,"Describe your request");}, get variants(){return [__svLocaleText("label.write_article",null,"write an article"),__svLocaleText("label.write_script",null,"write a script"),__svLocaleText("example.ad_copy",null,"write advertising copy"),__svLocaleText("ui.92a514322a0ab0c6",null,"write a product description"),__svLocaleText("label.write_post",null,"write a post"),__svLocaleText("label.write_letter",null,"write a letter"),__svLocaleText("label.write_story",null,"write a story"),__svLocaleText("label.suggest_idea",null,"suggest an idea"),__svLocaleText("label.create_plan",null,"create a plan")];} },
     },
   };
 
@@ -134,6 +148,14 @@
       const settings = copy();
       element.placeholder = settings.base;
       element.setAttribute('aria-label', settings.base);
+      // Keep the static hint annotations aligned with the active tool.
+      const locale = window.SylvexLocale, key = locale && locale.keyFor(settings.base);
+      if (key) {
+        let attrs = {}; try { attrs = JSON.parse(element.getAttribute('data-i18n-attrs') || '{}'); } catch (_) {}
+        attrs.placeholder = key; attrs['aria-label'] = key;
+        element.setAttribute('data-i18n-attrs', JSON.stringify(attrs));
+        if (element.hasAttribute('data-i18n-ph')) element.setAttribute('data-i18n-ph', key);
+      }
       temporaryText = '';
       start();
     };
@@ -292,16 +314,16 @@ let imageState = {
 const PHOTO_TOOL_CONFIG = {
   try_on: {
     preview: '/webapp/assets/tool-icons/tool-01.png',
-    title: 'Виртуальная примерка',
-    shortTitle: 'Try‑On',
-    description: 'Выберите персонажа, фото из медиа или загрузите своё, затем добавьте от одной до трёх фотографий одежды.',
+    get title(){return __svLocaleText("edit.virtual_tryon",null,"Виртуальная примерка");},
+    get shortTitle(){return __svLocaleText("ui.3882fcfd2b801e74",null,"Try‑On");},
+    get description(){return __svLocaleText("ui.af9aacb8fba9f86e",null,"Выберите персонажа, фото из медиа или загрузите своё, затем добавьте от одной до трёх фотографий одежды.");},
     demo: '/webapp/assets/photo-tools/try-on/demo.mp4',
   },
   remove_bg: {
     preview: '/webapp/assets/tool-icons/tool-02.png',
-    title: 'Удаление фона',
-    shortTitle: 'Удаление фона',
-    description: 'Загрузите одно изображение. Объект останется без исходного фона.',
+    get title(){return __svLocaleText("edit.remove_background",null,"Удаление фона");},
+    get shortTitle(){return __svLocaleText("edit.remove_background",null,"Удаление фона");},
+    get description(){return __svLocaleText("ui.cd274a8d335c3332",null,"Загрузите одно изображение. Объект останется без исходного фона.");},
     min: 1,
     max: 1,
     labels: ['Исходное фото'],
@@ -309,30 +331,30 @@ const PHOTO_TOOL_CONFIG = {
   },
   replace_character: {
     preview: '/webapp/assets/tool-icons/tool-03.png',
-    title: 'Замена персонажа',
-    shortTitle: 'Замена персонажа',
-    description: 'Загрузите основное фото, затем выберите персонажа, фото из истории или загрузите новое лицо для замены.',
+    get title(){return __svLocaleText("edit.replace_character",null,"Замена персонажа");},
+    get shortTitle(){return __svLocaleText("edit.replace_character",null,"Замена персонажа");},
+    get description(){return __svLocaleText("ui.e2366e4eb4d50177",null,"Загрузите основное фото, затем выберите персонажа, фото из истории или загрузите новое лицо для замены.");},
     demo: '/webapp/assets/photo-tools/replace-character/demo.mp4',
   },
   enhance: {
     preview: '/webapp/assets/tool-icons/tool-04.png',
-    title: 'Enhance Photo',
-    shortTitle: 'Enhance Photo',
-    description: 'Enhance image quality automatically with Topaz.',
+    get title(){return __svLocaleText("ui.f1b43215b4306aa9",null,"Enhance Photo");},
+    get shortTitle(){return __svLocaleText("ui.f1b43215b4306aa9",null,"Enhance Photo");},
+    get description(){return __svLocaleText("ui.fac35cda7b78c9ff",null,"Enhance image quality automatically with Topaz.");},
     min: 1,
     max: 1,
     labels: ['Source image'],
     demo: '/webapp/assets/photo-tools/enhance/demo.mp4',
   },
-  animate_photo: { preview:'/webapp/assets/tool-icons/tool-05.png', title:'Оживление фото', shortTitle:'Оживление фото', description:'Загрузите фото и по желанию опишите движение (до 250 символов). Без описания фото оживёт само.', min:1, max:1, labels:['Исходное фото'], demo:'/webapp/assets/photo-tools/animate-photo/demo.mp4' },
-  tattoo: { title:'Тату', shortTitle:'Тату', description:'Выберите референс тату или опишите свой дизайн, загрузите фото и примените его.', min:1, max:1, labels:['Ваше фото'], demo:'/webapp/assets/photo-tools/tattoo/demo.mp4', preview:'/webapp/assets/tool-icons/tool-06.png' },
-  logo: { title:'Лого', shortTitle:'Лого', description:'Загрузите изображение, опишите логотип и при желании выберите визуальный референс.', min:0, max:1, labels:['Загрузить своё изображение'], preview:'/webapp/assets/tool-icons/tool-07.png' },
-  remove_object: { title:'Удаление предмета', shortTitle:'Удалить предмет', description:'Загрузите фото, нажмите на него и отметьте предмет, который нужно удалить.', min:1, max:1, labels:['Исходное фото'], preview:'/webapp/assets/tool-icons/tool-08.png' },
-  watermark_removal: { title:'Удаление водяных знаков', shortTitle:'Удалить водяной знак', description:'Загрузите фото — водяные знаки, логотипы и надписи будут удалены, а изображение восстановлено.', min:1, max:1, labels:['Исходное фото'], preview:'/webapp/assets/tool-icons/tool-09.png' },
-  replace_object: { title:'Замена предмета', shortTitle:'Заменить предмет', description:'Загрузите фото и предмет для замены, затем нажмите на фото и отметьте область.', min:2, max:2, labels:['Основное фото','Предмет для замены'], preview:'/webapp/assets/tool-icons/tool-10.png' },
-  hair_beard: { title:'Причёска и борода', shortTitle:'Причёска и борода', description:'Загрузите портрет и выберите форму причёски или растительности на лице.', min:1, max:1, labels:['Портрет'], preview:'/webapp/assets/tool-icons/tool-11.png' },
-  face_retouch: { title:'Ретушь лица', shortTitle:'Ретушь лица', description:'Естественно улучшите кожу и лицо без изменения личности.', min:1, max:1, labels:['Портрет'], preview:'/webapp/assets/tool-icons/tool-12.png' },
-  edit_workspace: { title:'Edit', shortTitle:'Edit', description:'Полноэкранный редактор изображения с настройками камеры и света.', min:1, max:1, labels:['Исходное изображение'], preview:'assets/quick-tools/enhance-photo.jpg' },
+  animate_photo: { preview:'/webapp/assets/tool-icons/tool-05.png', get title(){return __svLocaleText("edit.animate",null,"Оживление фото");}, get shortTitle(){return __svLocaleText("edit.animate",null,"Оживление фото");}, get description(){return __svLocaleText("ui.528045dbc3e86b44",null,"Загрузите фото и по желанию опишите движение (до 250 символов). Без описания фото оживёт само.");}, min:1, max:1, labels:['Исходное фото'], demo:'/webapp/assets/photo-tools/animate-photo/demo.mp4' },
+  tattoo: { get title(){return __svLocaleText("edit.tattoo",null,"Тату");}, get shortTitle(){return __svLocaleText("edit.tattoo",null,"Тату");}, get description(){return __svLocaleText("ui.e0a99a6388cb347d",null,"Выберите референс тату или опишите свой дизайн, загрузите фото и примените его.");}, min:1, max:1, labels:['Ваше фото'], demo:'/webapp/assets/photo-tools/tattoo/demo.mp4', preview:'/webapp/assets/tool-icons/tool-06.png' },
+  logo: { get title(){return __svLocaleText("edit.logo",null,"Лого");}, get shortTitle(){return __svLocaleText("edit.logo",null,"Лого");}, get description(){return __svLocaleText("ui.cbd1c3413182098a",null,"Загрузите изображение, опишите логотип и при желании выберите визуальный референс.");}, min:0, max:1, labels:['Загрузить своё изображение'], preview:'/webapp/assets/tool-icons/tool-07.png' },
+  remove_object: { get title(){return __svLocaleText("edit.remove_object",null,"Удаление предмета");}, get shortTitle(){return __svLocaleText("ui.6d97b181e24d2a47",null,"Удалить предмет");}, get description(){return __svLocaleText("ui.682cab09ba067685",null,"Загрузите фото, нажмите на него и отметьте предмет, который нужно удалить.");}, min:1, max:1, labels:['Исходное фото'], preview:'/webapp/assets/tool-icons/tool-08.png' },
+  watermark_removal: { get title(){return __svLocaleText("edit.remove_watermark",null,"Удаление водяных знаков");}, get shortTitle(){return __svLocaleText("ui.e1b47e4a3d040b16",null,"Удалить водяной знак");}, get description(){return __svLocaleText("ui.3d86e182be14f67c",null,"Загрузите фото — водяные знаки, логотипы и надписи будут удалены, а изображение восстановлено.");}, min:1, max:1, labels:['Исходное фото'], preview:'/webapp/assets/tool-icons/tool-09.png' },
+  replace_object: { get title(){return __svLocaleText("edit.replace_object",null,"Замена предмета");}, get shortTitle(){return __svLocaleText("ui.bfc7b67eb5c8da7f",null,"Заменить предмет");}, get description(){return __svLocaleText("ui.cfd7c7b61393d5ed",null,"Загрузите фото и предмет для замены, затем нажмите на фото и отметьте область.");}, min:2, max:2, labels:['Основное фото','Предмет для замены'], preview:'/webapp/assets/tool-icons/tool-10.png' },
+  hair_beard: { get title(){return __svLocaleText("edit.hair_beard",null,"Причёска и борода");}, get shortTitle(){return __svLocaleText("edit.hair_beard",null,"Причёска и борода");}, get description(){return __svLocaleText("ui.f9d2f6045414b62e",null,"Загрузите портрет и выберите форму причёски или растительности на лице.");}, min:1, max:1, labels:['Портрет'], preview:'/webapp/assets/tool-icons/tool-11.png' },
+  face_retouch: { get title(){return __svLocaleText("edit.face_retouch",null,"Ретушь лица");}, get shortTitle(){return __svLocaleText("edit.face_retouch",null,"Ретушь лица");}, get description(){return __svLocaleText("ui.32a053e572a1b2ea",null,"Естественно улучшите кожу и лицо без изменения личности.");}, min:1, max:1, labels:['Портрет'], preview:'/webapp/assets/tool-icons/tool-12.png' },
+  edit_workspace: { get title(){return __svLocaleText("tools.edit",null,"Edit");}, get shortTitle(){return __svLocaleText("tools.edit",null,"Edit");}, get description(){return __svLocaleText("ui.320e7e611f978efa",null,"Полноэкранный редактор изображения с настройками камеры и света.");}, min:1, max:1, labels:['Исходное изображение'], preview:'assets/quick-tools/enhance-photo.jpg' },
 };
 const photoToolState = Object.fromEntries(Object.keys(PHOTO_TOOL_CONFIG).map((key) => [key, { files: [], generating: false }]));
 // Logo owns an isolated prompt/reference/output state. The selected visual
@@ -344,18 +366,18 @@ const logoState = { selectedReferenceId:null, prompt:'', generating:false, resul
 // writes into imageState.
 const replaceObjectState = { selectedObjectId:null };
 const EDIT_WORKSPACE_IMAGE_MODELS = [
-  {id:'gpt_image_2_5_sunburst',label:'GPT Image 2.5 Sunburst',provider:'OpenAI'},
-  {id:'gpt_image_2',label:'GPT Image 2',provider:'OpenAI'},
-  {id:'seedream_5_0_pro',label:'Seedream 5.0 Pro',provider:'ByteDance'},
-  {id:'seedream_4_5',label:'Seedream 4.5',provider:'ByteDance'},
-  {id:'flux_2',label:'FLUX.2',provider:'Black Forest Labs'},
-  {id:'flux_pro_kontext',label:'FLUX Pro Kontext',provider:'Black Forest Labs'},
-  {id:'qwen_image_2_pro',label:'Qwen Image 2 Pro',provider:'Qwen'},
-  {id:'qwen_image_2',label:'Qwen Image 2',provider:'Qwen'},
-  {id:'nano_banana_pro',label:'Nano Banana Pro',provider:'Google'},
-  {id:'nano_banana_2',label:'Nano Banana 2',provider:'Google'},
-  {id:'grok_pro',label:'Grok Pro',provider:'xAI'},
-  {id:'grok',label:'Grok',provider:'xAI'},
+  {id:'gpt_image_2_5_sunburst',get label(){return __svLocaleText("ui.58dbd06329484885",null,"GPT Image 2.5 Sunburst");},provider:'OpenAI'},
+  {id:'gpt_image_2',get label(){return __svLocaleText("ui.3b2583e4e04f833b",null,"GPT Image 2");},provider:'OpenAI'},
+  {id:'seedream_5_0_pro',get label(){return __svLocaleText("ui.49d28dc4b1f7f387",null,"Seedream 5.0 Pro");},provider:'ByteDance'},
+  {id:'seedream_4_5',get label(){return __svLocaleText("ui.68c5840915f72078",null,"Seedream 4.5");},provider:'ByteDance'},
+  {id:'flux_2',get label(){return __svLocaleText("ui.a74a92f665eab29a",null,"FLUX.2");},provider:'Black Forest Labs'},
+  {id:'flux_pro_kontext',get label(){return __svLocaleText("ui.9b0b36af88077194",null,"FLUX Pro Kontext");},provider:'Black Forest Labs'},
+  {id:'qwen_image_2_pro',get label(){return __svLocaleText("ui.045e3fef909be676",null,"Qwen Image 2 Pro");},provider:'Qwen'},
+  {id:'qwen_image_2',get label(){return __svLocaleText("ui.0441b6831834c6e3",null,"Qwen Image 2");},provider:'Qwen'},
+  {id:'nano_banana_pro',get label(){return __svLocaleText("ui.d5d494007dacf5f6",null,"Nano Banana Pro");},provider:'Google'},
+  {id:'nano_banana_2',get label(){return __svLocaleText("ui.106c9b152aad4f12",null,"Nano Banana 2");},provider:'Google'},
+  {id:'grok_pro',get label(){return __svLocaleText("ui.67ac2115c807b8f6",null,"Grok Pro");},provider:'xAI'},
+  {id:'grok',get label(){return __svLocaleText("ui.dca61d32363b091b",null,"Grok");},provider:'xAI'},
 ];
 const EDIT_WORKSPACE_DEFAULT_IMAGE_MODEL = EDIT_WORKSPACE_IMAGE_MODELS[0].id;
 const editWorkspaceState = createEditWorkspaceState();
@@ -765,21 +787,21 @@ const GOOGLE_IMAGE_SIZES = [
   { id:'2:1', label:'2:1', ratio:'2:1' },
   { id:'20:9', label:'20:9', ratio:'20:9' },
   { id:'9:20', label:'9:20', ratio:'9:20' },
-  { id:'auto', label:'Auto', ratio:'auto' }
+  { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' }
 ];
 
 const IMAGE_MODEL_LIST = [
   {
     id:'seedream_5_0_lite',
-    label:'Seedream 5.0 Lite',
-    desc:'ByteDance Seedream 5.0 Lite image model',
+    get label(){return __svLocaleText("ui.34b310e03698a03d",null,"Seedream 5.0 Lite");},
+    get desc(){return __svLocaleText("ui.f0608fb0217c6843",null,"ByteDance Seedream 5.0 Lite image model");},
     icon:'seedream',
     providerModel:'seedream-5-0-260128',
     seed:true,
     costUsd:0.0525,
     costCredits:6,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -789,8 +811,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'ideogram_3_0',
-    label:'Ideogram 3.0',
-    desc:'Ideogram 3.0 Turbo image model',
+    get label(){return __svLocaleText("ui.488a69a090add4e8",null,"Ideogram 3.0");},
+    get desc(){return __svLocaleText("ui.8350ac261d386026",null,"Ideogram 3.0 Turbo image model");},
     icon:'ideogram',
     providerModel:'ideogram-v3',
     renderingSpeed:'TURBO',
@@ -798,9 +820,9 @@ const IMAGE_MODEL_LIST = [
     costUsd:0.045,
     costCredits:5,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
-      { id:'1:1 HD', label:'1:1 HD', ratio:'1:1' },
+      { id:'1:1 HD', get label(){return __svLocaleText("ui.cf462400f95a5330",null,"1:1 HD");}, ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
       { id:'16:9', label:'16:9', ratio:'16:9' },
@@ -809,8 +831,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'ideogram_4_0',
-    label:'Ideogram 4.0',
-    desc:'Ideogram 4.0 Turbo image model',
+    get label(){return __svLocaleText("ui.4237233ef44978f9",null,"Ideogram 4.0");},
+    get desc(){return __svLocaleText("ui.0e1f413bddfcf019",null,"Ideogram 4.0 Turbo image model");},
     icon:'ideogram',
     providerModel:'ideogram-v4',
     renderingSpeed:'TURBO',
@@ -818,7 +840,7 @@ const IMAGE_MODEL_LIST = [
     costUsd:0.045,
     costCredits:5,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -829,15 +851,15 @@ const IMAGE_MODEL_LIST = [
 
   {
     id:'recraft_v4_1',
-    label:'Recraft V4.1',
-    desc:'Recraft V4.1 raster generation',
+    get label(){return __svLocaleText("ui.f05346f07738e819",null,"Recraft V4.1");},
+    get desc(){return __svLocaleText("ui.6f2915904af72abd",null,"Recraft V4.1 raster generation");},
     icon:'recraft',
     providerModel:'recraftv4_1',
     seed:true,
     costUsd:0.0525,
     costCredits:6,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'16:9', label:'16:9', ratio:'16:9' },
       { id:'9:16', label:'9:16', ratio:'9:16' },
@@ -845,20 +867,20 @@ const IMAGE_MODEL_LIST = [
       { id:'4:3', label:'4:3', ratio:'4:3' }
     ],
     recraftTools:[
-      { id:'image_to_image', label:'Изображение → Изображение', costCredits:6 }
+      { id:'image_to_image', get label(){return __svLocaleText("ui.8d845f6dff97d8a8",null,"Изображение → Изображение");}, costCredits:6 }
     ]
   },
   {
     id:'recraft_v3',
-    label:'Recraft V3',
-    desc:'Recraft V3 raster generation',
+    get label(){return __svLocaleText("ui.4842ba3e724821a6",null,"Recraft V3");},
+    get desc(){return __svLocaleText("ui.3cd53e6a558351f5",null,"Recraft V3 raster generation");},
     icon:'recraft',
     providerModel:'recraftv3',
     seed:true,
     costUsd:0.06,
     costCredits:6,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'16:9', label:'16:9', ratio:'16:9' },
       { id:'9:16', label:'9:16', ratio:'9:16' },
@@ -866,29 +888,29 @@ const IMAGE_MODEL_LIST = [
       { id:'4:3', label:'4:3', ratio:'4:3' }
     ],
     recraftTools:[
-      { id:'image_to_image', label:'Изображение → Изображение', costCredits:6 },
-      { id:'outpaint', label:'Дорисовка изображения', costCredits:6 },
-      { id:'replace_background', label:'Замена фона', costCredits:6 },
-      { id:'generate_background', label:'Генерация фона', costCredits:6 },
-      { id:'create_style', label:'Генерация стиля', costCredits:6 },
-      { id:'vectorize', label:'Векторизация', costCredits:2 },
-      { id:'remove_background', label:'Удаление фона', costCredits:2 },
-      { id:'crisp_upscale', label:'Увеличение разрешения', costCredits:1 },
-      { id:'creative_upscale', label:'Повышение качества', costCredits:38 },
-      { id:'erase_region', label:'Стирание области', costCredits:1 }
+      { id:'image_to_image', get label(){return __svLocaleText("ui.8d845f6dff97d8a8",null,"Изображение → Изображение");}, costCredits:6 },
+      { id:'outpaint', get label(){return __svLocaleText("ui.77b225f8dd00694a",null,"Дорисовка изображения");}, costCredits:6 },
+      { id:'replace_background', get label(){return __svLocaleText("ui.cf31a621790cf96b",null,"Замена фона");}, costCredits:6 },
+      { id:'generate_background', get label(){return __svLocaleText("ui.306a18988cdf762b",null,"Генерация фона");}, costCredits:6 },
+      { id:'create_style', get label(){return __svLocaleText("ui.4d04285ef5c03653",null,"Генерация стиля");}, costCredits:6 },
+      { id:'vectorize', get label(){return __svLocaleText("ui.385a9dd9f8547304",null,"Векторизация");}, costCredits:2 },
+      { id:'remove_background', get label(){return __svLocaleText("edit.remove_background",null,"Удаление фона");}, costCredits:2 },
+      { id:'crisp_upscale', get label(){return __svLocaleText("tool_up",null,"Увеличение разрешения");}, costCredits:1 },
+      { id:'creative_upscale', get label(){return __svLocaleText("ui.36a37603877dda32",null,"Повышение качества");}, costCredits:38 },
+      { id:'erase_region', get label(){return __svLocaleText("ui.7f6457bdc42c581c",null,"Стирание области");}, costCredits:1 }
     ]
   },
   {
     id:'recraft_v4_1_pro',
-    label:'Recraft V4.1 Pro',
-    desc:'Recraft V4.1 Pro raster generation',
+    get label(){return __svLocaleText("ui.f46b9603d9b4d5ec",null,"Recraft V4.1 Pro");},
+    get desc(){return __svLocaleText("ui.0e2527cb2a8c42d1",null,"Recraft V4.1 Pro raster generation");},
     icon:'recraft',
     providerModel:'recraftv4_1_pro',
     seed:false,
     costUsd:0.315,
     costCredits:32,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'16:9', label:'16:9', ratio:'16:9' },
       { id:'9:16', label:'9:16', ratio:'9:16' },
@@ -896,14 +918,14 @@ const IMAGE_MODEL_LIST = [
       { id:'4:3', label:'4:3', ratio:'4:3' }
     ],
     recraftTools:[
-      { id:'image_to_image', label:'Изображение → Изображение', costCredits:6 }
+      { id:'image_to_image', get label(){return __svLocaleText("ui.8d845f6dff97d8a8",null,"Изображение → Изображение");}, costCredits:6 }
     ]
   },
 
   {
     id:'seedream_4_5',
-    label:'Seedream 4.5',
-    desc:'ByteDance Seedream image model',
+    get label(){return __svLocaleText("ui.68c5840915f72078",null,"Seedream 4.5");},
+    get desc(){return __svLocaleText("ui.d164dba1628feffe",null,"ByteDance Seedream image model");},
     icon:'seedream',
     badge:'TRENDING',
     providerModel:'seedream-4-5-251128',
@@ -911,7 +933,7 @@ const IMAGE_MODEL_LIST = [
     costUsd:0.06,
     costCredits:6,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -921,8 +943,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'seedream_5_0_pro',
-    label:'Seedream 5.0 Pro',
-    desc:'ByteDance Seedream Pro image model',
+    get label(){return __svLocaleText("ui.49d28dc4b1f7f387",null,"Seedream 5.0 Pro");},
+    get desc(){return __svLocaleText("ui.d7a7fdba4889566e",null,"ByteDance Seedream Pro image model");},
     icon:'seedream',
     providerModel:'dola-seedream-5-0-pro-260628',
     seed:true,
@@ -937,11 +959,11 @@ const IMAGE_MODEL_LIST = [
     // resolutions:['720p','1080p'] - no invented "Standard"/"High" wording,
     // and price never appears in the option itself (see estimate_generation_cost).
     qualityOptions:[
-      { id:'1.5K', label:'1.5K' },
-      { id:'2K', label:'2K' }
+      { id:'1.5K', get label(){return __svLocaleText("ui.bdb902b01b339451",null,"1.5K");} },
+      { id:'2K', get label(){return __svLocaleText("ui.b1bd7eac624b0cc4",null,"2K");} }
     ],
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -951,15 +973,15 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'seedream_4_0',
-    label:'Seedream 4.0',
-    desc:'ByteDance Seedream image model',
+    get label(){return __svLocaleText("ui.89e2755565a27c3a",null,"Seedream 4.0");},
+    get desc(){return __svLocaleText("ui.d164dba1628feffe",null,"ByteDance Seedream image model");},
     icon:'seedream',
     providerModel:'seedream-4-0-250828',
     seed:true,
     costUsd:0.045,
     costCredits:5,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -969,8 +991,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'gpt_image_1',
-    label:'GPT Image 1',
-    desc:'OpenAI image generation',
+    get label(){return __svLocaleText("ui.3c7d5df51145ac47",null,"GPT Image 1");},
+    get desc(){return __svLocaleText("ui.1fcdbaf38e0c9c12",null,"OpenAI image generation");},
     icon:'gptImage',
     seed:false,
     quality:'medium',
@@ -984,8 +1006,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'gpt_image_2',
-    label:'GPT Image 2',
-    desc:'OpenAI image generation',
+    get label(){return __svLocaleText("ui.3b2583e4e04f833b",null,"GPT Image 2");},
+    get desc(){return __svLocaleText("ui.1fcdbaf38e0c9c12",null,"OpenAI image generation");},
     icon:'gptImage',
     badge:'FEATURED',
     seed:false,
@@ -1007,8 +1029,8 @@ const IMAGE_MODEL_LIST = [
 
   {
     id:'flux_pro_kontext',
-    label:'FLUX Pro Text',
-    desc:'Black Forest Labs FLUX.1 Kontext Pro text image model',
+    get label(){return __svLocaleText("ui.df6932a6658d1f0e",null,"FLUX Pro Text");},
+    get desc(){return __svLocaleText("ui.088cca1f3523f138",null,"Black Forest Labs FLUX.1 Kontext Pro text image model");},
     icon:'flux',
     providerModel:'flux-kontext-pro',
     seed:false,
@@ -1024,15 +1046,15 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'flux_2',
-    label:'FLUX.2',
-    desc:'Black Forest Labs FLUX.2 image model',
+    get label(){return __svLocaleText("ui.a74a92f665eab29a",null,"FLUX.2");},
+    get desc(){return __svLocaleText("ui.7e59724a962977fb",null,"Black Forest Labs FLUX.2 image model");},
     icon:'flux',
     providerModel:'flux-2-pro',
     seed:false,
     costUsd:0.045,
     costCredits:5,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -1042,8 +1064,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'flux_2_turbo',
-    label:'FLUX.2 Turbo',
-    desc:'Black Forest Labs FLUX.2 fast image model',
+    get label(){return __svLocaleText("ui.d2a8011b948786d9",null,"FLUX.2 Turbo");},
+    get desc(){return __svLocaleText("ui.6dec1156ca7d475b",null,"Black Forest Labs FLUX.2 fast image model");},
     icon:'flux',
     providerModel:'flux-2-flex',
     seed:false,
@@ -1051,7 +1073,7 @@ const IMAGE_MODEL_LIST = [
     costCredits:8,
     badges:['FAST','LOW COST'],
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -1062,14 +1084,14 @@ const IMAGE_MODEL_LIST = [
 
   {
     id:'qwen_image',
-    label:'Qwen Image',
-    desc:'Qwen image model',
+    get label(){return __svLocaleText("ui.727d8de399722504",null,"Qwen Image");},
+    get desc(){return __svLocaleText("ui.8fdcdf87afa9e9fd",null,"Qwen image model");},
     icon:'qwen',
     seed:false,
     costUsd:0.0675,
     costCredits:7,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -1079,14 +1101,14 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'qwen_image_2_pro',
-    label:'Qwen Image 2 Pro',
-    desc:'Qwen image generation',
+    get label(){return __svLocaleText("ui.045e3fef909be676",null,"Qwen Image 2 Pro");},
+    get desc(){return __svLocaleText("ui.0ce3ddbce57e7f20",null,"Qwen image generation");},
     icon:'qwen',
     seed:true,
     costUsd:0.1125,
     costCredits:12,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -1096,14 +1118,14 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'qwen_image_2',
-    label:'Qwen Image 2',
-    desc:'Qwen image generation',
+    get label(){return __svLocaleText("ui.0441b6831834c6e3",null,"Qwen Image 2");},
+    get desc(){return __svLocaleText("ui.0ce3ddbce57e7f20",null,"Qwen image generation");},
     icon:'qwen',
     seed:true,
     costUsd:0.0525,
     costCredits:6,
     sizes:[
-      { id:'auto', label:'Auto', ratio:'auto' },
+      { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' },
       { id:'1:1', label:'1:1', ratio:'1:1' },
       { id:'4:3', label:'4:3', ratio:'4:3' },
       { id:'3:4', label:'3:4', ratio:'3:4' },
@@ -1114,8 +1136,8 @@ const IMAGE_MODEL_LIST = [
 
   {
     id:'nano_banana_2',
-    label:'Nano Banana 2',
-    desc:'Google Gemini 3.1 Flash Image',
+    get label(){return __svLocaleText("ui.106c9b152aad4f12",null,"Nano Banana 2");},
+    get desc(){return __svLocaleText("ui.a9b6f2c7cb63f8df",null,"Google Gemini 3.1 Flash Image");},
     icon:'nanoBanana',
     badge:'FAST',
     providerModel:'gemini-3.1-flash-image',
@@ -1125,8 +1147,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'nano_banana_2_lite',
-    label:'Nano Banana 2 Lite',
-    desc:'Google Gemini 3.1 Flash Lite Image',
+    get label(){return __svLocaleText("ui.48f853569f33d767",null,"Nano Banana 2 Lite");},
+    get desc(){return __svLocaleText("ui.37a877385831a7c6",null,"Google Gemini 3.1 Flash Lite Image");},
     icon:'nanoBanana',
     badge:'FAST',
     providerModel:'gemini-3.1-flash-lite-image',
@@ -1136,8 +1158,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'nano_banana_pro',
-    label:'Nano Banana Pro',
-    desc:'Google Gemini 3 Pro Image',
+    get label(){return __svLocaleText("ui.d5d494007dacf5f6",null,"Nano Banana Pro");},
+    get desc(){return __svLocaleText("ui.61c3edc809930410",null,"Google Gemini 3 Pro Image");},
     icon:'nanoBanana',
     badge:'DISCOUNT',
     providerModel:'gemini-3-pro-image',
@@ -1147,8 +1169,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'grok_pro',
-    label:'Grok Pro',
-    desc:'xAI Grok image quality model',
+    get label(){return __svLocaleText("ui.67ac2115c807b8f6",null,"Grok Pro");},
+    get desc(){return __svLocaleText("ui.848bfc93933f1130",null,"xAI Grok image quality model");},
     icon:'grok',
     badge:'HOT',
     providerModel:'grok-imagine-image-quality',
@@ -1160,8 +1182,8 @@ const IMAGE_MODEL_LIST = [
   },
   {
     id:'grok',
-    label:'Grok',
-    desc:'xAI Grok image model',
+    get label(){return __svLocaleText("ui.dca61d32363b091b",null,"Grok");},
+    get desc(){return __svLocaleText("ui.a24d276ad4a6faec",null,"xAI Grok image model");},
     icon:'grok',
     providerModel:'grok-imagine-image',
     seed:false,
@@ -1558,66 +1580,66 @@ async function loadPresetCatalog(force) {
 void loadPresetCatalog(false);
 
 const MUSIC_MODEL_LIST = [
-  { id:'suno_chirp_3_5', label:'Suno Chirp v3.5', providerModel:'chirp-v3-5', desc:'Suno music generation', icon:'suno', durations:[1,2] },
-  { id:'suno_chirp_4_0', label:'Suno Chirp v4.0', providerModel:'chirp-v4-0', desc:'Suno music generation', icon:'suno', durations:[1,2,3,4] },
-  { id:'suno_chirp_4_5', label:'Suno Chirp v4.5', providerModel:'chirp-v4-5', desc:'Suno music generation', icon:'suno', durations:[1,2,3,4] },
-  { id:'suno_chirp_4_5_plus', label:'Suno Chirp v4.5 Plus', providerModel:'chirp-v4-5-plus', desc:'Suno music generation · расширенный стиль', icon:'suno', durations:[1,2,3,4] },
-  { id:'suno_chirp_5', label:'Suno Chirp v5', providerModel:'chirp-v5', desc:'Suno music generation', icon:'suno', durations:[1,2,3,4] },
-  { id:'suno_chirp_5_5', label:'Suno Chirp v5.5', providerModel:'chirp-v5-5', desc:'Suno music generation', icon:'suno', durations:[1,2,3,4] },
-  { id:'suno_chirp_6', label:'Suno Chirp v6', providerModel:'chirp-v6', desc:'Suno music generation', icon:'suno', durations:[1,2,3,4] },
-  { id:'suno_chirp_6_mini', label:'Suno Chirp v6 Mini', providerModel:'chirp-v6-mini', desc:'Suno music generation · быстрее и дешевле', icon:'suno', durations:[1,2,3,4] },
-  { id:'elevenlabs_music', label:'ElevenLabs Music', providerModel:'music_v2_5', desc:'ElevenLabs Music v2.5 · цена по длительности · аудио-референс до 30 сек', icon:'elevenlabs', durations:[0.5,1,2,3,4], referenceAudio:true },
-  { id:'minimax_music_2_5', label:'MiniMax Music 2.5', providerModel:'minimax-music-2.5', desc:'MiniMax text-to-music · отдельный API', icon:'minimax', durations:[1,2,3,4], capabilities:{ duration:false } },
-  { id:'google_lyria_3_clip', label:'Google Lyria 3 Clip', providerModel:'lyria-3-clip-preview', desc:'Фиксированный музыкальный клип · 30 секунд · MP3', icon:'gemini', durations:[0.5], fixedDurationSeconds:30, capabilities:{ duration:false } },
-  { id:'google_lyria_3_pro', label:'Google Lyria 3 Pro', providerModel:'lyria-3-pro-preview', desc:'Полноценные композиции · вокал и тексты · MP3', icon:'gemini', durations:[1,2] },
-  { id:'google_lyria_realtime', label:'Google Lyria RealTime', providerModel:'models/lyria-realtime-exp', desc:'Экспериментальная потоковая инструментальная музыка · WAV', icon:'gemini', durations:[1,2,3,4], vocalModes:['auto','instrumental'] },
+  { id:'suno_chirp_3_5', get label(){return __svLocaleText("ui.2edbe49827296b0b",null,"Suno Chirp v3.5");}, providerModel:'chirp-v3-5', get desc(){return __svLocaleText("ui.b6fb1e0149e0ec44",null,"Suno music generation");}, icon:'suno', durations:[1,2] },
+  { id:'suno_chirp_4_0', get label(){return __svLocaleText("ui.8441b08c1c171c59",null,"Suno Chirp v4.0");}, providerModel:'chirp-v4-0', get desc(){return __svLocaleText("ui.b6fb1e0149e0ec44",null,"Suno music generation");}, icon:'suno', durations:[1,2,3,4] },
+  { id:'suno_chirp_4_5', get label(){return __svLocaleText("ui.20b7a63cdf0aab32",null,"Suno Chirp v4.5");}, providerModel:'chirp-v4-5', get desc(){return __svLocaleText("ui.b6fb1e0149e0ec44",null,"Suno music generation");}, icon:'suno', durations:[1,2,3,4] },
+  { id:'suno_chirp_4_5_plus', get label(){return __svLocaleText("ui.b33e4ba415c689b3",null,"Suno Chirp v4.5 Plus");}, providerModel:'chirp-v4-5-plus', get desc(){return __svLocaleText("ui.bcc0408a790b82e0",null,"Suno music generation · расширенный стиль");}, icon:'suno', durations:[1,2,3,4] },
+  { id:'suno_chirp_5', get label(){return __svLocaleText("ui.6fe5543ef9d55420",null,"Suno Chirp v5");}, providerModel:'chirp-v5', get desc(){return __svLocaleText("ui.b6fb1e0149e0ec44",null,"Suno music generation");}, icon:'suno', durations:[1,2,3,4] },
+  { id:'suno_chirp_5_5', get label(){return __svLocaleText("ui.072e7073552ad529",null,"Suno Chirp v5.5");}, providerModel:'chirp-v5-5', get desc(){return __svLocaleText("ui.b6fb1e0149e0ec44",null,"Suno music generation");}, icon:'suno', durations:[1,2,3,4] },
+  { id:'suno_chirp_6', get label(){return __svLocaleText("ui.3042076882e52f25",null,"Suno Chirp v6");}, providerModel:'chirp-v6', get desc(){return __svLocaleText("ui.b6fb1e0149e0ec44",null,"Suno music generation");}, icon:'suno', durations:[1,2,3,4] },
+  { id:'suno_chirp_6_mini', get label(){return __svLocaleText("ui.b9cf980ea2e14887",null,"Suno Chirp v6 Mini");}, providerModel:'chirp-v6-mini', get desc(){return __svLocaleText("ui.c6e4aa112d159dc5",null,"Suno music generation · быстрее и дешевле");}, icon:'suno', durations:[1,2,3,4] },
+  { id:'elevenlabs_music', get label(){return __svLocaleText("ui.957365e1f935c5d0",null,"ElevenLabs Music");}, providerModel:'music_v2_5', get desc(){return __svLocaleText("ui.69a1abffdd19fe36",null,"ElevenLabs Music v2.5 · цена по длительности · аудио-референс до 30 сек");}, icon:'elevenlabs', durations:[0.5,1,2,3,4], referenceAudio:true },
+  { id:'minimax_music_2_5', get label(){return __svLocaleText("ui.d1fd86639b39ba78",null,"MiniMax Music 2.5");}, providerModel:'minimax-music-2.5', get desc(){return __svLocaleText("ui.528ea3b2b289da71",null,"MiniMax text-to-music · отдельный API");}, icon:'minimax', durations:[1,2,3,4], capabilities:{ duration:false } },
+  { id:'google_lyria_3_clip', get label(){return __svLocaleText("ui.245feaa44431858c",null,"Google Lyria 3 Clip");}, providerModel:'lyria-3-clip-preview', get desc(){return __svLocaleText("ui.d59ceb2245c8faa5",null,"Фиксированный музыкальный клип · 30 секунд · MP3");}, icon:'gemini', durations:[0.5], fixedDurationSeconds:30, capabilities:{ duration:false } },
+  { id:'google_lyria_3_pro', get label(){return __svLocaleText("ui.36b0f981ff8a43d9",null,"Google Lyria 3 Pro");}, providerModel:'lyria-3-pro-preview', get desc(){return __svLocaleText("ui.f77aafd3cee7a27b",null,"Полноценные композиции · вокал и тексты · MP3");}, icon:'gemini', durations:[1,2] },
+  { id:'google_lyria_realtime', get label(){return __svLocaleText("ui.b861b8396260f036",null,"Google Lyria RealTime");}, providerModel:'models/lyria-realtime-exp', get desc(){return __svLocaleText("ui.5e63ecaff14f9c90",null,"Экспериментальная потоковая инструментальная музыка · WAV");}, icon:'gemini', durations:[1,2,3,4], vocalModes:['auto','instrumental'] },
 ];
 
 const VOICE_MODEL_LIST = [
-  { id:'elevenlabs_eleven_v3', label:'ElevenLabs Eleven v3', providerModel:'eleven_v3', desc:'Эмоциональная озвучка и диалоги', icon:'elevenlabs', dialogue:true,
+  { id:'elevenlabs_eleven_v3', get label(){return __svLocaleText("ui.57461705f0751e0f",null,"ElevenLabs Eleven v3");}, providerModel:'eleven_v3', get desc(){return __svLocaleText("ui.4d98dabaaedefbcc",null,"Эмоциональная озвучка и диалоги");}, icon:'elevenlabs', dialogue:true,
     // Eleven v3 audio tags (same list as ELEVENLABS_V3_AUDIO_TAGS on the server).
     audioTags:[['excited','Восторг'],['happy','Радость'],['sad','Грусть'],['angry','Злость'],['calm','Спокойно'],['curious','Любопытство'],['sarcastic','Сарказм'],['whispers','Шёпот'],['laughs','Смех'],['sighs','Вздох'],['crying','Плач'],['thoughtful','Задумчиво'],['surprised','Удивление'],['nervous','Нервно']] },
-  { id:'gemini_3_1_flash_tts_preview', label:'Gemini 3.1 Flash TTS Preview', providerModel:'gemini-3.1-flash-tts-preview', desc:'Один или два диктора', icon:'gemini' },
-  { id:'gemini_2_5_flash_preview_tts', label:'Gemini 2.5 Flash Preview TTS', providerModel:'gemini-2.5-flash-preview-tts', desc:'Быстрая озвучка Gemini', icon:'gemini' },
-  { id:'gemini_2_5_pro_preview_tts', label:'Gemini 2.5 Pro Preview TTS', providerModel:'gemini-2.5-pro-preview-tts', desc:'Выразительная озвучка Gemini Pro', icon:'gemini' },
-  { id:'elevenlabs_multilingual_v2', label:'ElevenLabs Multilingual v2', providerModel:'eleven_multilingual_v2', desc:'Стабильная многоязычная озвучка', icon:'elevenlabs', dialogue:true },
-  { id:'elevenlabs_flash_v2_5', label:'ElevenLabs Flash v2.5', providerModel:'eleven_flash_v2_5', desc:'Быстрая озвучка с низкой задержкой', icon:'elevenlabs', dialogue:true },
-  { id:'elevenlabs_flash_v2', label:'ElevenLabs Flash v2', providerModel:'eleven_flash_v2', desc:'Быстрая озвучка с низкой задержкой', icon:'elevenlabs', dialogue:true },
-  { id:'elevenlabs_turbo_v2_5', label:'ElevenLabs Turbo v2.5', providerModel:'eleven_turbo_v2_5', desc:'Ускоренная генерация речи', icon:'elevenlabs', dialogue:true },
-  { id:'elevenlabs_turbo_v2', label:'ElevenLabs Turbo v2', providerModel:'eleven_turbo_v2', desc:'Ускоренная генерация речи', icon:'elevenlabs', dialogue:true },
-  { id:'elevenlabs_english_sts_v2', label:'ElevenLabs English STS v2', providerModel:'eleven_english_sts_v2', desc:'Изменение английского голоса', icon:'elevenlabs' },
-  { id:'elevenlabs_multilingual_sts_v2', label:'ElevenLabs Multilingual STS v2', providerModel:'eleven_multilingual_sts_v2', desc:'Многоязычное изменение голоса', icon:'elevenlabs' },
-  { id:'runway_eleven_multilingual_v2', label:'Runway Eleven Multilingual v2', providerModel:'eleven_multilingual_v2', desc:'Озвучка текста через Runway', icon:'runway' },
+  { id:'gemini_3_1_flash_tts_preview', get label(){return __svLocaleText("ui.d5ab69478bbea07f",null,"Gemini 3.1 Flash TTS Preview");}, providerModel:'gemini-3.1-flash-tts-preview', get desc(){return __svLocaleText("ui.b2f8b72210e3cff1",null,"Один или два диктора");}, icon:'gemini' },
+  { id:'gemini_2_5_flash_preview_tts', get label(){return __svLocaleText("ui.c90c763f37533d96",null,"Gemini 2.5 Flash Preview TTS");}, providerModel:'gemini-2.5-flash-preview-tts', get desc(){return __svLocaleText("ui.4d06e99b3a83a109",null,"Быстрая озвучка Gemini");}, icon:'gemini' },
+  { id:'gemini_2_5_pro_preview_tts', get label(){return __svLocaleText("ui.394b7af7cdbc9cbb",null,"Gemini 2.5 Pro Preview TTS");}, providerModel:'gemini-2.5-pro-preview-tts', get desc(){return __svLocaleText("ui.0a73a942c7f5e6ba",null,"Выразительная озвучка Gemini Pro");}, icon:'gemini' },
+  { id:'elevenlabs_multilingual_v2', get label(){return __svLocaleText("ui.e3b7f6d0ee6f5a1c",null,"ElevenLabs Multilingual v2");}, providerModel:'eleven_multilingual_v2', get desc(){return __svLocaleText("ui.4f34ad4aeffda05f",null,"Стабильная многоязычная озвучка");}, icon:'elevenlabs', dialogue:true },
+  { id:'elevenlabs_flash_v2_5', get label(){return __svLocaleText("ui.1fac488d70eb7b2a",null,"ElevenLabs Flash v2.5");}, providerModel:'eleven_flash_v2_5', get desc(){return __svLocaleText("ui.752fe062ea3b2c69",null,"Быстрая озвучка с низкой задержкой");}, icon:'elevenlabs', dialogue:true },
+  { id:'elevenlabs_flash_v2', get label(){return __svLocaleText("ui.51885bf7c3d8ba6d",null,"ElevenLabs Flash v2");}, providerModel:'eleven_flash_v2', get desc(){return __svLocaleText("ui.752fe062ea3b2c69",null,"Быстрая озвучка с низкой задержкой");}, icon:'elevenlabs', dialogue:true },
+  { id:'elevenlabs_turbo_v2_5', get label(){return __svLocaleText("ui.0e2cc8690853050b",null,"ElevenLabs Turbo v2.5");}, providerModel:'eleven_turbo_v2_5', get desc(){return __svLocaleText("ui.32c498a3dbdd2fe5",null,"Ускоренная генерация речи");}, icon:'elevenlabs', dialogue:true },
+  { id:'elevenlabs_turbo_v2', get label(){return __svLocaleText("ui.c6ef2e63173cda90",null,"ElevenLabs Turbo v2");}, providerModel:'eleven_turbo_v2', get desc(){return __svLocaleText("ui.32c498a3dbdd2fe5",null,"Ускоренная генерация речи");}, icon:'elevenlabs', dialogue:true },
+  { id:'elevenlabs_english_sts_v2', get label(){return __svLocaleText("ui.639b6221326abe71",null,"ElevenLabs English STS v2");}, providerModel:'eleven_english_sts_v2', get desc(){return __svLocaleText("ui.40c4d8e5195be23b",null,"Изменение английского голоса");}, icon:'elevenlabs' },
+  { id:'elevenlabs_multilingual_sts_v2', get label(){return __svLocaleText("ui.5b7b26cf1190e4bb",null,"ElevenLabs Multilingual STS v2");}, providerModel:'eleven_multilingual_sts_v2', get desc(){return __svLocaleText("ui.e5b9bc78462ab5e0",null,"Многоязычное изменение голоса");}, icon:'elevenlabs' },
+  { id:'runway_eleven_multilingual_v2', get label(){return __svLocaleText("ui.02368fb56d4a06c0",null,"Runway Eleven Multilingual v2");}, providerModel:'eleven_multilingual_v2', get desc(){return __svLocaleText("ui.30c3d803303ffe9e",null,"Озвучка текста через Runway");}, icon:'runway' },
 ];
 
 const TEXT_MODEL_LIST = [
-  { id:'gpt-5.6', label:'GPT-5.6', versionLabel:'5.6', family:'gpt', providerModel:'gpt-5.6', desc:'Новейшая флагманская модель OpenAI', icon:'openai' },
-  { id:'gpt-5.5', label:'GPT-5.5', versionLabel:'5.5', family:'gpt', providerModel:'gpt-5.5', desc:'Модель OpenAI для сложной профессиональной работы', icon:'openai' },
-  { id:'gpt-5', label:'GPT-5', providerModel:'gpt-5', desc:'Флагманская модель для документов, анализа и промптов', icon:'openai' },
-  { id:'gpt-5-mini', label:'GPT-5 mini', providerModel:'gpt-5-mini', desc:'Быстрый текст, документы и структурирование', icon:'openai' },
-  { id:'gpt-4.1', label:'GPT-4.1', providerModel:'gpt-4.1', desc:'Сильная модель для длинных документов и задач', icon:'openai' },
-  { id:'gpt-4.1-mini', label:'GPT-4.1 mini', providerModel:'gpt-4.1-mini', desc:'Быстрая генерация текста и промптов', icon:'openai' },
-  { id:'gpt-4o', label:'GPT-4o', providerModel:'gpt-4o', desc:'Универсальная текстовая модель', icon:'openai' },
-  { id:'gpt-4o-mini', label:'GPT-4o mini', providerModel:'gpt-4o-mini', desc:'Легкая модель для быстрых текстов', icon:'openai' },
-  { id:'gemini_3_1_pro', label:'Gemini 3.1 Pro', providerModel:'gemini-3.1-pro', desc:'Google Gemini для документов, промптов и структурирования', icon:'gemini' },
-  { id:'gemini_3_1_flash', label:'Gemini 3.1 Flash', providerModel:'gemini-3.1-flash', desc:'Быстрая Gemini-модель для текста и диалогов', icon:'gemini' },
-  { id:'gemini_2_5_pro', label:'Gemini 2.5 Pro', providerModel:'gemini-2.5-pro', desc:'Gemini Pro для сложных текстовых задач', icon:'gemini' },
-  { id:'gemini_2_5_flash', label:'Gemini 2.5 Flash', providerModel:'gemini-2.5-flash', desc:'Быстрая Gemini-модель для текстов и конспектов', icon:'gemini' },
-  { id:'grok_4_1', label:'Grok 4.1', providerModel:'grok-4.1', desc:'xAI Grok для текстов, промптов и анализа', icon:'grok' },
-  { id:'grok_4_fast', label:'Grok 4 Fast', providerModel:'grok-4-fast-reasoning', desc:'Быстрый Grok для генерации и структурирования', icon:'grok' },
-  { id:'grok_3', label:'Grok 3', providerModel:'grok-3', desc:'Grok для универсальных текстовых задач', icon:'grok' },
-  { id:'qwen_plus', label:'Qwen Plus', providerModel:'qwen-plus', desc:'Qwen для документов, промптов и диалогов', icon:'qwen' },
-  { id:'qwen_turbo', label:'Qwen Turbo', providerModel:'qwen-turbo', desc:'Быстрый Qwen для текстов и конспектов', icon:'qwen' },
-  { id:'qwen_max', label:'Qwen Max', providerModel:'qwen-max', desc:'Сильная Qwen-модель для длинных задач', icon:'qwen' },
-  { id:'byteplus_seed_2_lite', label:'BytePlus Seed 2.0 Lite', providerModel:'seed-2-0-lite-260228', desc:'ModelArk Chat API для структурирования и генерации текста', icon:'bytedance' },
+  { id:'gpt-5.6', get label(){return __svLocaleText("ui.8ef19aafb19c60d5",null,"GPT-5.6");}, versionLabel:'5.6', family:'gpt', providerModel:'gpt-5.6', get desc(){return __svLocaleText("ui.a417dab8d50d771c",null,"Новейшая флагманская модель OpenAI");}, icon:'openai' },
+  { id:'gpt-5.5', get label(){return __svLocaleText("ui.8f07378d04631b33",null,"GPT-5.5");}, versionLabel:'5.5', family:'gpt', providerModel:'gpt-5.5', get desc(){return __svLocaleText("ui.afad6893188368a2",null,"Модель OpenAI для сложной профессиональной работы");}, icon:'openai' },
+  { id:'gpt-5', get label(){return __svLocaleText("ui.ff2529f856f4d2ed",null,"GPT-5");}, providerModel:'gpt-5', get desc(){return __svLocaleText("ui.c09a48a14a2c4654",null,"Флагманская модель для документов, анализа и промптов");}, icon:'openai' },
+  { id:'gpt-5-mini', get label(){return __svLocaleText("ui.3c3ede7f1533fc78",null,"GPT-5 mini");}, providerModel:'gpt-5-mini', get desc(){return __svLocaleText("ui.dfa1628c247b8778",null,"Быстрый текст, документы и структурирование");}, icon:'openai' },
+  { id:'gpt-4.1', get label(){return __svLocaleText("ui.cab28bc8feb26807",null,"GPT-4.1");}, providerModel:'gpt-4.1', get desc(){return __svLocaleText("ui.e3114e693ba9d517",null,"Сильная модель для длинных документов и задач");}, icon:'openai' },
+  { id:'gpt-4.1-mini', get label(){return __svLocaleText("ui.758431785b770f34",null,"GPT-4.1 mini");}, providerModel:'gpt-4.1-mini', get desc(){return __svLocaleText("ui.ab266884eb07064b",null,"Быстрая генерация текста и промптов");}, icon:'openai' },
+  { id:'gpt-4o', get label(){return __svLocaleText("ui.9b816f4a6295f2b5",null,"GPT-4o");}, providerModel:'gpt-4o', get desc(){return __svLocaleText("ui.4219dc16f3ae40f0",null,"Универсальная текстовая модель");}, icon:'openai' },
+  { id:'gpt-4o-mini', get label(){return __svLocaleText("ui.0ced3491fe96b781",null,"GPT-4o mini");}, providerModel:'gpt-4o-mini', get desc(){return __svLocaleText("ui.e45dbae5b2527ad8",null,"Легкая модель для быстрых текстов");}, icon:'openai' },
+  { id:'gemini_3_1_pro', get label(){return __svLocaleText("ui.18a24eab73044b5a",null,"Gemini 3.1 Pro");}, providerModel:'gemini-3.1-pro', get desc(){return __svLocaleText("ui.d04df40c5ed2adaa",null,"Google Gemini для документов, промптов и структурирования");}, icon:'gemini' },
+  { id:'gemini_3_1_flash', get label(){return __svLocaleText("ui.4325204e959b5af7",null,"Gemini 3.1 Flash");}, providerModel:'gemini-3.1-flash', get desc(){return __svLocaleText("ui.b9c0c7207f3f7dbf",null,"Быстрая Gemini-модель для текста и диалогов");}, icon:'gemini' },
+  { id:'gemini_2_5_pro', get label(){return __svLocaleText("ui.9ab28ff1fbf72ff8",null,"Gemini 2.5 Pro");}, providerModel:'gemini-2.5-pro', get desc(){return __svLocaleText("ui.88fcb9e1eac3be73",null,"Gemini Pro для сложных текстовых задач");}, icon:'gemini' },
+  { id:'gemini_2_5_flash', get label(){return __svLocaleText("ui.4b8754e073f0d9dc",null,"Gemini 2.5 Flash");}, providerModel:'gemini-2.5-flash', get desc(){return __svLocaleText("ui.52d31a1ebb6c4a11",null,"Быстрая Gemini-модель для текстов и конспектов");}, icon:'gemini' },
+  { id:'grok_4_1', get label(){return __svLocaleText("ui.4f4361931319d3af",null,"Grok 4.1");}, providerModel:'grok-4.1', get desc(){return __svLocaleText("ui.0742009262ffb36f",null,"xAI Grok для текстов, промптов и анализа");}, icon:'grok' },
+  { id:'grok_4_fast', get label(){return __svLocaleText("ui.aa5f70bd6142a9a9",null,"Grok 4 Fast");}, providerModel:'grok-4-fast-reasoning', get desc(){return __svLocaleText("ui.ebcc3aa02204d9cb",null,"Быстрый Grok для генерации и структурирования");}, icon:'grok' },
+  { id:'grok_3', get label(){return __svLocaleText("ui.bf105335be0e76a7",null,"Grok 3");}, providerModel:'grok-3', get desc(){return __svLocaleText("ui.9f767ea301e8b434",null,"Grok для универсальных текстовых задач");}, icon:'grok' },
+  { id:'qwen_plus', get label(){return __svLocaleText("ui.aa8fd4aa35ce3925",null,"Qwen Plus");}, providerModel:'qwen-plus', get desc(){return __svLocaleText("ui.3a864572354e0aed",null,"Qwen для документов, промптов и диалогов");}, icon:'qwen' },
+  { id:'qwen_turbo', get label(){return __svLocaleText("ui.658034c150a5bda2",null,"Qwen Turbo");}, providerModel:'qwen-turbo', get desc(){return __svLocaleText("ui.230fa6f173f03a7a",null,"Быстрый Qwen для текстов и конспектов");}, icon:'qwen' },
+  { id:'qwen_max', get label(){return __svLocaleText("ui.1c8ce189c9d50137",null,"Qwen Max");}, providerModel:'qwen-max', get desc(){return __svLocaleText("ui.6a3ef2a3295406ed",null,"Сильная Qwen-модель для длинных задач");}, icon:'qwen' },
+  { id:'byteplus_seed_2_lite', get label(){return __svLocaleText("ui.357374587b54e423",null,"BytePlus Seed 2.0 Lite");}, providerModel:'seed-2-0-lite-260228', get desc(){return __svLocaleText("ui.1ebab22a5c85b25d",null,"ModelArk Chat API для структурирования и генерации текста");}, icon:'bytedance' },
 ];
 
 const TEXT_MODEL_FAMILIES = [
-  { id:'gpt', label:'GPT', icon:'openai', defaultModel:'gpt-5.5' },
-  { id:'gemini', label:'Gemini', icon:'gemini', defaultModel:'gemini_3_1_pro' },
-  { id:'grok', label:'Grok', icon:'grok', defaultModel:'grok_4_1' },
-  { id:'qwen', label:'Qwen', icon:'qwen', defaultModel:'qwen_plus' },
-  { id:'byteplus', label:'BytePlus', icon:'bytedance', defaultModel:'byteplus_seed_2_lite' },
+  { id:'gpt', get label(){return __svLocaleText("ui.2c4e6f6c46954cd6",null,"GPT");}, icon:'openai', defaultModel:'gpt-5.5' },
+  { id:'gemini', get label(){return __svLocaleText("ui.f6ece80b88d6dfbd",null,"Gemini");}, icon:'gemini', defaultModel:'gemini_3_1_pro' },
+  { id:'grok', get label(){return __svLocaleText("ui.dca61d32363b091b",null,"Grok");}, icon:'grok', defaultModel:'grok_4_1' },
+  { id:'qwen', get label(){return __svLocaleText("ui.28a5651e858aeea9",null,"Qwen");}, icon:'qwen', defaultModel:'qwen_plus' },
+  { id:'byteplus', get label(){return __svLocaleText("ui.a3b2ad19da14bf17",null,"BytePlus");}, icon:'bytedance', defaultModel:'byteplus_seed_2_lite' },
 ];
 
 function textModelFamilyId(model) {
@@ -1638,18 +1660,18 @@ function textVersionsForFamily(familyId) {
 }
 
 const TEXT_TOOL_OPTIONS = [
-  { id:'text', label:'Текст' },
-  { id:'document', label:'Документ' },
-  { id:'prompt', label:'Промпт' },
-  { id:'structured_dialogue', label:'Диалоги' },
-  { id:'translate', label:'Перевод' },
-  { id:'summarize', label:'Конспект' },
-  { id:'rewrite', label:'Рерайт' },
-  { id:'extract', label:'Извлечь текст' },
-  { id:'image_prompt', label:'Промпт по фото' },
-  { id:'video_prompt', label:'Промпт по видео' },
-  { id:'audio_to_text', label:'Аудио → текст' },
-  { id:'video_to_text', label:'Видео → текст' },
+  { id:'text', get label(){return __svLocaleText("pill_text",null,"Текст");} },
+  { id:'document', get label(){return __svLocaleText("v.document",null,"Документ");} },
+  { id:'prompt', get label(){return __svLocaleText("tools.prompt",null,"Промпт");} },
+  { id:'structured_dialogue', get label(){return __svLocaleText("v.dialogues",null,"Диалоги");} },
+  { id:'translate', get label(){return __svLocaleText("v.translation",null,"Перевод");} },
+  { id:'summarize', get label(){return __svLocaleText("v.outline",null,"Конспект");} },
+  { id:'rewrite', get label(){return __svLocaleText("v.rewrite",null,"Рерайт");} },
+  { id:'extract', get label(){return __svLocaleText("ui.bf20236f40b513bb",null,"Извлечь текст");} },
+  { id:'image_prompt', get label(){return __svLocaleText("ui.5348bc8fe7397650",null,"Промпт по фото");} },
+  { id:'video_prompt', get label(){return __svLocaleText("ui.77a7800cdccf83af",null,"Промпт по видео");} },
+  { id:'audio_to_text', get label(){return __svLocaleText("ui.57926d0a44528817",null,"Аудио → текст");} },
+  { id:'video_to_text', get label(){return __svLocaleText("ui.b16a18568bc1b424",null,"Видео → текст");} },
 ];
 
 const TEXT_GEMINI_MEDIA_TOOLS = new Set(['video_prompt', 'audio_to_text', 'video_to_text']);
@@ -1891,70 +1913,70 @@ async function ensureGeneratedVoiceAvatars(items) {
 void loadVoiceAvatarCatalog(false);
 
 const ELEVENLABS_AUDIO_TOOLS = [
-  { id:'text_to_speech', label:'Озвучить текст' },
-  { id:'speech_to_speech', label:'Изменить голос записи' },
-  { id:'dialogue', label:'Диалог нескольких дикторов' },
-  { id:'dubbing', label:'Перевести и озвучить' },
-  { id:'voice_design', label:'Создать голос по описанию' },
+  { id:'text_to_speech', get label(){return __svLocaleText("wf.text_to_speech",null,"Озвучить текст");} },
+  { id:'speech_to_speech', get label(){return __svLocaleText("ui.32d9c7994ddabaee",null,"Изменить голос записи");} },
+  { id:'dialogue', get label(){return __svLocaleText("ui.1c822c1b91f0ae5c",null,"Диалог нескольких дикторов");} },
+  { id:'dubbing', get label(){return __svLocaleText("ui.e0899850400f3864",null,"Перевести и озвучить");} },
+  { id:'voice_design', get label(){return __svLocaleText("ui.8a3cf1c2bb8f88db",null,"Создать голос по описанию");} },
 ];
 
 const RUNWAY_AUDIO_TOOLS = [
-  { id:'text_to_speech', label:'Озвучить текст' },
-  { id:'sound_effect', label:'Создать звуковой эффект' },
-  { id:'speech_to_speech', label:'Изменить голос записи' },
-  { id:'voice_dubbing', label:'Перевести и озвучить' },
-  { id:'voice_isolation', label:'Очистить голос от шума' },
+  { id:'text_to_speech', get label(){return __svLocaleText("wf.text_to_speech",null,"Озвучить текст");} },
+  { id:'sound_effect', get label(){return __svLocaleText("ui.be186522fa58ae57",null,"Создать звуковой эффект");} },
+  { id:'speech_to_speech', get label(){return __svLocaleText("ui.32d9c7994ddabaee",null,"Изменить голос записи");} },
+  { id:'voice_dubbing', get label(){return __svLocaleText("ui.e0899850400f3864",null,"Перевести и озвучить");} },
+  { id:'voice_isolation', get label(){return __svLocaleText("ui.64c7afbad60a045a",null,"Очистить голос от шума");} },
 ];
 
 const RUNWAY_DUBBING_LANGUAGES = [
-  { id:'en', label:'English' },
-  { id:'ru', label:'Русский' },
-  { id:'es', label:'Español' },
-  { id:'fr', label:'Français' },
-  { id:'de', label:'Deutsch' },
-  { id:'it', label:'Italiano' },
-  { id:'pt', label:'Português' },
-  { id:'tr', label:'Türkçe' },
-  { id:'ar', label:'العربية' },
-  { id:'hi', label:'Hindi' },
-  { id:'ja', label:'日本語' },
-  { id:'ko', label:'한국어' },
-  { id:'zh', label:'中文' },
+  { id:'en', get label(){return __svLocaleText("ui.ba118bf7fc9c1aed",null,"English");} },
+  { id:'ru', get label(){return __svLocaleText("ui.6da140fdd4be0189",null,"Русский");} },
+  { id:'es', get label(){return __svLocaleText("ui.94b382b61b9dde0f",null,"Español");} },
+  { id:'fr', get label(){return __svLocaleText("ui.e495d53b967a7b04",null,"Français");} },
+  { id:'de', get label(){return __svLocaleText("ui.801cfe0fa1182664",null,"Deutsch");} },
+  { id:'it', get label(){return __svLocaleText("ui.432a99a172ddd26e",null,"Italiano");} },
+  { id:'pt', get label(){return __svLocaleText("ui.d4ada8ec276411a1",null,"Português");} },
+  { id:'tr', get label(){return __svLocaleText("ui.0f8b5cb2e84b210d",null,"Türkçe");} },
+  { id:'ar', get label(){return __svLocaleText("ui.d274159863057eb5",null,"العربية");} },
+  { id:'hi', get label(){return __svLocaleText("ui.63c2dc51d089559c",null,"Hindi");} },
+  { id:'ja', get label(){return __svLocaleText("ui.77710aedc74ecfa3",null,"日本語");} },
+  { id:'ko', get label(){return __svLocaleText("ui.ea3252281bc3bcec",null,"한국어");} },
+  { id:'zh', get label(){return __svLocaleText("ui.72726d8818f69306",null,"中文");} },
 ];
 
 const RUNWAY_SOUND_DURATIONS = [
-  { id:'3', label:'3 сек' },
-  { id:'5', label:'5 сек' },
-  { id:'10', label:'10 сек' },
-  { id:'15', label:'15 сек' },
-  { id:'30', label:'30 сек' },
+  { id:'3', get label(){return __svLocaleText("ui.c37e46918ed9a8bf",null,"3 сек");} },
+  { id:'5', get label(){return __svLocaleText("ui.05a027718cc920e0",null,"5 сек");} },
+  { id:'10', get label(){return __svLocaleText("ui.76e60abea7cdbf28",null,"10 сек");} },
+  { id:'15', get label(){return __svLocaleText("ui.9459e3d8c8ae73b3",null,"15 сек");} },
+  { id:'30', get label(){return __svLocaleText("ui.6e59d3c7c1475057",null,"30 сек");} },
 ];
 
 const VOICE_UPLOAD_PURPOSES = [
-  { id:'voiceover', label:'Озвучка', hint:'Озвучить текст или сценарий', accept:'audio/*,video/*', gemini:true, elevenlabs:true, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:false, speakers:true, languages:false },
-  { id:'translate_voiceover', label:'Перевести и озвучить', hint:'Перевести текст и озвучить выбранным голосом', accept:'audio/*,video/*', gemini:false, elevenlabs:true, runway:true, elevenlabsTool:'dubbing', runwayTool:'voice_dubbing', needsFile:true, speakers:false, languages:true },
-  { id:'dub_video', label:'Озвучить видео', hint:'Наложить новую озвучку на видео без lip-sync', accept:'video/*', gemini:false, elevenlabs:true, runway:false, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:true, speakers:false, languages:false },
-  { id:'translate_audio', label:'Перевести аудио', hint:'Дубляж или перевод аудиофайла', accept:'audio/*', gemini:false, elevenlabs:true, runway:true, elevenlabsTool:'dubbing', runwayTool:'voice_dubbing', needsFile:true, speakers:false, languages:true },
-  { id:'speech_to_speech', label:'Копировать голос', hint:'Преобразовать аудио в выбранный голос', accept:'audio/*', gemini:false, elevenlabs:true, runway:true, elevenlabsTool:'speech_to_speech', runwayTool:'speech_to_speech', needsFile:true, speakers:true, languages:false },
-  { id:'isolate_voice', label:'Очистить голос', hint:'Отделить голос от шума или музыки', accept:'audio/*,video/*', gemini:false, elevenlabs:false, runway:true, elevenlabsTool:'speech_to_speech', runwayTool:'voice_isolation', needsFile:true, speakers:false, languages:false },
-  { id:'sound_effect', label:'Звуковой эффект', hint:'Создать звуковой эффект по описанию', accept:'', gemini:false, elevenlabs:false, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'sound_effect', needsFile:false, speakers:false, languages:false },
-  { id:'document_voiceover', label:'Озвучить документ', hint:'Извлечь текст из TXT, PDF или DOCX и озвучить выбранным голосом', accept:'.txt,.pdf,.docx', gemini:true, elevenlabs:true, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:true, speakers:true, languages:false },
-  { id:'document_translate_voiceover', label:'Перевести документ и озвучить', hint:'Извлечь текст, перевести через OpenAI и озвучить выбранным голосом', accept:'.txt,.pdf,.docx', gemini:true, elevenlabs:true, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:true, speakers:true, languages:true },
+  { id:'voiceover', get label(){return __svLocaleText("cat_voice",null,"Озвучка");}, get hint(){return __svLocaleText("ui.35cb16600904c58d",null,"Озвучить текст или сценарий");}, accept:'audio/*,video/*', gemini:true, elevenlabs:true, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:false, speakers:true, languages:false },
+  { id:'translate_voiceover', get label(){return __svLocaleText("ui.e0899850400f3864",null,"Перевести и озвучить");}, get hint(){return __svLocaleText("ui.8b30e354a398f5be",null,"Перевести текст и озвучить выбранным голосом");}, accept:'audio/*,video/*', gemini:false, elevenlabs:true, runway:true, elevenlabsTool:'dubbing', runwayTool:'voice_dubbing', needsFile:true, speakers:false, languages:true },
+  { id:'dub_video', get label(){return __svLocaleText("ui.bb7762d82a581f02",null,"Озвучить видео");}, get hint(){return __svLocaleText("ui.2c4e2226dbdf147c",null,"Наложить новую озвучку на видео без lip-sync");}, accept:'video/*', gemini:false, elevenlabs:true, runway:false, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:true, speakers:false, languages:false },
+  { id:'translate_audio', get label(){return __svLocaleText("ui.479b0878b31691e3",null,"Перевести аудио");}, get hint(){return __svLocaleText("ui.6647c79430f6909d",null,"Дубляж или перевод аудиофайла");}, accept:'audio/*', gemini:false, elevenlabs:true, runway:true, elevenlabsTool:'dubbing', runwayTool:'voice_dubbing', needsFile:true, speakers:false, languages:true },
+  { id:'speech_to_speech', get label(){return __svLocaleText("ui.87cd5ef3b6a477ae",null,"Копировать голос");}, get hint(){return __svLocaleText("ui.b4ec6a7d8769d7de",null,"Преобразовать аудио в выбранный голос");}, accept:'audio/*', gemini:false, elevenlabs:true, runway:true, elevenlabsTool:'speech_to_speech', runwayTool:'speech_to_speech', needsFile:true, speakers:true, languages:false },
+  { id:'isolate_voice', get label(){return __svLocaleText("ui.78ac92025a14326f",null,"Очистить голос");}, get hint(){return __svLocaleText("ui.999bc2c8db7da906",null,"Отделить голос от шума или музыки");}, accept:'audio/*,video/*', gemini:false, elevenlabs:false, runway:true, elevenlabsTool:'speech_to_speech', runwayTool:'voice_isolation', needsFile:true, speakers:false, languages:false },
+  { id:'sound_effect', get label(){return __svLocaleText("detail.sound_effect",null,"Звуковой эффект");}, get hint(){return __svLocaleText("ui.a5bc2907d9c0894d",null,"Создать звуковой эффект по описанию");}, accept:'', gemini:false, elevenlabs:false, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'sound_effect', needsFile:false, speakers:false, languages:false },
+  { id:'document_voiceover', get label(){return __svLocaleText("ui.422ab660bde2ebfa",null,"Озвучить документ");}, get hint(){return __svLocaleText("ui.b26aeee11b043da6",null,"Извлечь текст из TXT, PDF или DOCX и озвучить выбранным голосом");}, accept:'.txt,.pdf,.docx', gemini:true, elevenlabs:true, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:true, speakers:true, languages:false },
+  { id:'document_translate_voiceover', get label(){return __svLocaleText("ui.f1e0f28220b44a97",null,"Перевести документ и озвучить");}, get hint(){return __svLocaleText("ui.f74c22d291cc753a",null,"Извлечь текст, перевести через OpenAI и озвучить выбранным голосом");}, accept:'.txt,.pdf,.docx', gemini:true, elevenlabs:true, runway:true, elevenlabsTool:'text_to_speech', runwayTool:'text_to_speech', needsFile:true, speakers:true, languages:true },
 ];
 
 const VOICE_SPEAKER_COUNT_OPTIONS = [
-  { id:'1', label:'1 диктор' },
-  { id:'2', label:'2 диктора' },
-  { id:'3', label:'3 диктора' },
-  { id:'4', label:'4 диктора' },
-  { id:'5', label:'5 дикторов' },
-  { id:'6', label:'6 дикторов' },
-  { id:'7', label:'7 дикторов' },
+  { id:'1', get label(){return __svLocaleText("ui.4e8304e0193f1369",null,"1 диктор");} },
+  { id:'2', get label(){return __svLocaleText("ui.dc24ddc809445c86",null,"2 диктора");} },
+  { id:'3', get label(){return __svLocaleText("ui.e4bb0dd3f23a5f17",null,"3 диктора");} },
+  { id:'4', get label(){return __svLocaleText("ui.efb9f9d1573136f1",null,"4 диктора");} },
+  { id:'5', get label(){return __svLocaleText("ui.0c3d8ac806e648e2",null,"5 дикторов");} },
+  { id:'6', get label(){return __svLocaleText("ui.dec9537429333a9e",null,"6 дикторов");} },
+  { id:'7', get label(){return __svLocaleText("ui.3d120f30ea6aaf59",null,"7 дикторов");} },
 ];
 
 const VOICE_SPEAKER_MODES = [
-  { id:'single', label:'Один голос' },
-  { id:'multi', label:'Два голоса' },
+  { id:'single', get label(){return __svLocaleText("edit.voice_count_one",null,"Один голос");} },
+  { id:'multi', get label(){return __svLocaleText("edit.voice_count_two",null,"Два голоса");} },
 ];
 
 // =====================================================
@@ -1992,7 +2014,7 @@ function isElevenLabsSTSModel(modelId) {
 // =====================================================
 function runwayToolLabel(toolId) {
   const item = RUNWAY_AUDIO_TOOLS.find((tool) => tool.id === toolId);
-  return (item && item.label) || 'Озвучить текст';
+  return (item && item.label) || __svLocaleText("wf.text_to_speech",null,"Озвучить текст");
 }
 
 // =====================================================
@@ -2001,7 +2023,7 @@ function runwayToolLabel(toolId) {
 // =====================================================
 function elevenlabsToolLabel(toolId) {
   const item = ELEVENLABS_AUDIO_TOOLS.find((tool) => tool.id === toolId);
-  return (item && item.label) || 'Озвучить текст';
+  return (item && item.label) || __svLocaleText("wf.text_to_speech",null,"Озвучить текст");
 }
 
 // =====================================================
@@ -2235,7 +2257,7 @@ const MUSIC_GENRES = [
 
 const MUSIC_SETTINGS = {
   mood: {
-    title: 'Настроение',
+    get title(){return __svLocaleText("edit.mood",null,"Настроение");},
     items: [
       ['auto', 'Авто'],
       ['happy', 'Счастливое'],
@@ -2252,7 +2274,7 @@ const MUSIC_SETTINGS = {
     ],
   },
   tempo: {
-    title: 'Темп',
+    get title(){return __svLocaleText("copy.tempo",null,"Темп");},
     items: [
       ['auto', 'Авто'],
       ['slow', 'Медленный'],
@@ -2263,7 +2285,7 @@ const MUSIC_SETTINGS = {
     ],
   },
   theme: {
-    title: 'Тема',
+    get title(){return __svLocaleText("copy.theme",null,"Тема");},
     items: [
       ['auto', 'Авто'],
       ['love', 'Любовь'],
@@ -2281,7 +2303,7 @@ const MUSIC_SETTINGS = {
     ],
   },
   vocal: {
-    title: 'Вокал',
+    get title(){return __svLocaleText("copy.vocals",null,"Вокал");},
     items: [
       ['auto', 'Авто'],
       ['instrumental', 'Инструментал'],
@@ -2297,54 +2319,54 @@ Object.keys(MUSIC_SETTINGS).forEach((key) => {
 });
 
 const VIDEO_MODELS = [
-  { id:'heygen_v3_video_agent', label:'HeyGen V3 Video Agent', desc:'HeyGen video model', icon:'heygen' },
-  { id:'heygen_avatar_iv', label:'HeyGen Avatar IV', desc:'HeyGen avatar engine', icon:'heygen' },
-  { id:'heygen_avatar_v', label:'HeyGen Avatar V', desc:'HeyGen high fidelity avatar engine', icon:'heygen' },
-  { id:'heygen_avatar_iii', label:'HeyGen Avatar III', desc:'HeyGen avatar engine', icon:'heygen' },
-  { id:'heygen_image_video', label:'HeyGen Image Video', desc:'HeyGen image to avatar video', icon:'heygen' },
-  { id:'heygen_cinematic_avatar', label:'HeyGen Cinematic Avatar', desc:'HeyGen cinematic avatar generation', icon:'heygen' },
+  { id:'heygen_v3_video_agent', get label(){return __svLocaleText("ui.0093f8af98895ba5",null,"HeyGen V3 Video Agent");}, get desc(){return __svLocaleText("ui.a7dda7b302f08b19",null,"HeyGen video model");}, icon:'heygen' },
+  { id:'heygen_avatar_iv', get label(){return __svLocaleText("ui.925521de78b357a1",null,"HeyGen Avatar IV");}, get desc(){return __svLocaleText("ui.b2688406cafab182",null,"HeyGen avatar engine");}, icon:'heygen' },
+  { id:'heygen_avatar_v', get label(){return __svLocaleText("ui.85b5a047553e6bbf",null,"HeyGen Avatar V");}, get desc(){return __svLocaleText("ui.b50023ad1cc6c620",null,"HeyGen high fidelity avatar engine");}, icon:'heygen' },
+  { id:'heygen_avatar_iii', get label(){return __svLocaleText("ui.c7bf76598056f7ec",null,"HeyGen Avatar III");}, get desc(){return __svLocaleText("ui.b2688406cafab182",null,"HeyGen avatar engine");}, icon:'heygen' },
+  { id:'heygen_image_video', get label(){return __svLocaleText("ui.940a657c1209577c",null,"HeyGen Image Video");}, get desc(){return __svLocaleText("ui.5e98cd217be832e6",null,"HeyGen image to avatar video");}, icon:'heygen' },
+  { id:'heygen_cinematic_avatar', get label(){return __svLocaleText("ui.c9bdfb4bb3fc0d4f",null,"HeyGen Cinematic Avatar");}, get desc(){return __svLocaleText("ui.56095a8c89361177",null,"HeyGen cinematic avatar generation");}, icon:'heygen' },
 
-  { id:'luma_ray_v3_2', label:'Luma Ray v3.2', desc:'Luma AI video model', icon:'luma' },
-  { id:'pixverse_v6', label:'PixVerse v6', desc:'PixVerse video model', icon:'pixverse' },
+  { id:'luma_ray_v3_2', get label(){return __svLocaleText("ui.d23c3cfac468a6a4",null,"Luma Ray v3.2");}, get desc(){return __svLocaleText("ui.de84f2adf729a32e",null,"Luma AI video model");}, icon:'luma' },
+  { id:'pixverse_v6', get label(){return __svLocaleText("ui.7ed3191ca89e0fe1",null,"PixVerse v6");}, get desc(){return __svLocaleText("ui.0ee80de8f252ab60",null,"PixVerse video model");}, icon:'pixverse' },
 
-  { id:'wan_2_6', label:'Wan 2.6', desc:'Alibaba Wan video model', icon:'wan' },
-  { id:'wan_2_7', label:'Wan 2.7', desc:'Alibaba Wan video model', icon:'wan' },
-  { id:'wan_2_7_edit', label:'Wan 2.7 Edit', desc:'Wan video editing model', icon:'wan' },
+  { id:'wan_2_6', get label(){return __svLocaleText("ui.4ffc0f37d57cc265",null,"Wan 2.6");}, get desc(){return __svLocaleText("ui.cb26c9e11494be46",null,"Alibaba Wan video model");}, icon:'wan' },
+  { id:'wan_2_7', get label(){return __svLocaleText("ui.170de9fa5ed22793",null,"Wan 2.7");}, get desc(){return __svLocaleText("ui.cb26c9e11494be46",null,"Alibaba Wan video model");}, icon:'wan' },
+  { id:'wan_2_7_edit', get label(){return __svLocaleText("ui.dbfefd785a0bdb5b",null,"Wan 2.7 Edit");}, get desc(){return __svLocaleText("ui.c12d0ad31be2eea7",null,"Wan video editing model");}, icon:'wan' },
 
-  { id:'veo_3_1', label:'Veo 3.1', desc:'Google Veo video model', icon:'veo', badge:'RECOMMENDED', badgeClass:'pink' },
-  { id:'veo_3_1_fast', label:'Veo 3.1 Fast', desc:'Google Veo fast video', icon:'veo', badge:'FAST', badgeClass:'yellow' },
+  { id:'veo_3_1', get label(){return __svLocaleText("ui.29ef3d4c2c3e00dc",null,"Veo 3.1");}, get desc(){return __svLocaleText("ui.e51b938f9347099b",null,"Google Veo video model");}, icon:'veo', badge:'RECOMMENDED', badgeClass:'pink' },
+  { id:'veo_3_1_fast', get label(){return __svLocaleText("ui.218e218d66c50be1",null,"Veo 3.1 Fast");}, get desc(){return __svLocaleText("ui.022184c419f3b734",null,"Google Veo fast video");}, icon:'veo', badge:'FAST', badgeClass:'yellow' },
 
-  { id:'grok_video', label:'Grok Video', desc:'xAI Grok video model', icon:'grok', badge:'BUDGET', badgeClass:'green' },
-  { id:'grok_video_edit', label:'Grok Video Edit', desc:'xAI Grok video editing', icon:'grok' },
+  { id:'grok_video', get label(){return __svLocaleText("ui.57b26be7d9179005",null,"Grok Video");}, get desc(){return __svLocaleText("ui.aabaf13cfb5f4dbe",null,"xAI Grok video model");}, icon:'grok', badge:'BUDGET', badgeClass:'green' },
+  { id:'grok_video_edit', get label(){return __svLocaleText("ui.cec6e4c9cfaf4fc2",null,"Grok Video Edit");}, get desc(){return __svLocaleText("ui.dd87a01c228ef381",null,"xAI Grok video editing");}, icon:'grok' },
 
-  { id:'runway_gen4_5', label:'Runway Gen-4.5', desc:'Runway text/image to video model', icon:'runway' },
-  { id:'runway_gen4_turbo', label:'Runway Gen-4 Turbo', desc:'Runway image to video model', icon:'runway' },
-  { id:'runway_aleph2', label:'Runway Aleph 2.0', desc:'Runway video to video editing model', icon:'runway' },
-  { id:'runway_happyhorse_1_0', label:'Runway HappyHorse 1.0', desc:'HappyHorse via Runway API', icon:'runway' },
+  { id:'runway_gen4_5', get label(){return __svLocaleText("ui.8dd0760dd9e162a3",null,"Runway Gen-4.5");}, get desc(){return __svLocaleText("ui.a362b1b31c639620",null,"Runway text/image to video model");}, icon:'runway' },
+  { id:'runway_gen4_turbo', get label(){return __svLocaleText("ui.82c37997682ab7ae",null,"Runway Gen-4 Turbo");}, get desc(){return __svLocaleText("ui.0b3aaffaf0ae92ad",null,"Runway image to video model");}, icon:'runway' },
+  { id:'runway_aleph2', get label(){return __svLocaleText("ui.27d88c52ec0e8187",null,"Runway Aleph 2.0");}, get desc(){return __svLocaleText("ui.41972f327b8ac7fb",null,"Runway video to video editing model");}, icon:'runway' },
+  { id:'runway_happyhorse_1_0', get label(){return __svLocaleText("ui.c4e6b4b3ab998e83",null,"Runway HappyHorse 1.0");}, get desc(){return __svLocaleText("ui.d858c66dbe7a8218",null,"HappyHorse via Runway API");}, icon:'runway' },
 
-  { id:'kling_3_0_turbo', label:'Kling 3.0 Turbo', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_3_0', label:'Kling 3.0', desc:'Kling video model', icon:'kling', badge:'DISCOUNT', badgeClass:'green' },
-  { id:'kling_o3_omni', label:'Kling 3.0 Omni', desc:'Kling Omni video model', icon:'kling', badge:'HOT', badgeClass:'red' },
-  { id:'kling_o3_edit', label:'Kling 3.0 Omni Edit', desc:'Kling Omni video editing model', icon:'kling' },
-  { id:'kling_motion_2_6', label:'Kling Motion 2.6', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_motion_3_0', label:'Kling Motion 3.0', desc:'Kling Omni motion alias', icon:'kling' },
-  { id:'kling_effects', label:'Kling Video Effects', desc:'Kling official video effects', icon:'kling' },
-  { id:'kling_o1', label:'Kling O1', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_2_6', label:'Kling 2.6', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_2_5_turbo', label:'Kling 2.5 Turbo', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_2_1', label:'Kling 2.1', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_2_1_master', label:'Kling 2.1 Master', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_2_0_master', label:'Kling 2.0 Master', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_1_6', label:'Kling 1.6', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_1_5', label:'Kling 1.5', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_1_0', label:'Kling 1.0', desc:'Kling AI video model', icon:'kling' },
-  { id:'kling_lip_sync', label:'Kling Lip Sync', desc:'Kling AI lip sync video model', icon:'kling' },
+  { id:'kling_3_0_turbo', get label(){return __svLocaleText("ui.8299898432ab1630",null,"Kling 3.0 Turbo");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_3_0', get label(){return __svLocaleText("ui.259cf60e8f75b28b",null,"Kling 3.0");}, get desc(){return __svLocaleText("ui.3b8d41a6437fe4ea",null,"Kling video model");}, icon:'kling', badge:'DISCOUNT', badgeClass:'green' },
+  { id:'kling_o3_omni', get label(){return __svLocaleText("ui.2201daefcdfab10b",null,"Kling 3.0 Omni");}, get desc(){return __svLocaleText("ui.1c77e26deb799385",null,"Kling Omni video model");}, icon:'kling', badge:'HOT', badgeClass:'red' },
+  { id:'kling_o3_edit', get label(){return __svLocaleText("ui.953bdfb4cd45242c",null,"Kling 3.0 Omni Edit");}, get desc(){return __svLocaleText("ui.2ddbeacbad1cda94",null,"Kling Omni video editing model");}, icon:'kling' },
+  { id:'kling_motion_2_6', get label(){return __svLocaleText("ui.38fe97521a4ce748",null,"Kling Motion 2.6");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_motion_3_0', get label(){return __svLocaleText("ui.317e46d479f9defd",null,"Kling Motion 3.0");}, get desc(){return __svLocaleText("ui.804b96f79aef3a73",null,"Kling Omni motion alias");}, icon:'kling' },
+  { id:'kling_effects', get label(){return __svLocaleText("ui.c604360e3e3b95a5",null,"Kling Video Effects");}, get desc(){return __svLocaleText("ui.fd9c9df0f618acc8",null,"Kling official video effects");}, icon:'kling' },
+  { id:'kling_o1', get label(){return __svLocaleText("ui.537a7fdeaf4d15c3",null,"Kling O1");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_2_6', get label(){return __svLocaleText("ui.4d57e4d4764dc545",null,"Kling 2.6");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_2_5_turbo', get label(){return __svLocaleText("ui.f3584b6c015f6a82",null,"Kling 2.5 Turbo");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_2_1', get label(){return __svLocaleText("ui.1e353c28ac5ac7d4",null,"Kling 2.1");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_2_1_master', get label(){return __svLocaleText("ui.c79307eb95855867",null,"Kling 2.1 Master");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_2_0_master', get label(){return __svLocaleText("ui.7e33c04ef4c1aeb5",null,"Kling 2.0 Master");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_1_6', get label(){return __svLocaleText("ui.f84c16f2262ac957",null,"Kling 1.6");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_1_5', get label(){return __svLocaleText("ui.177808d9c4a4536f",null,"Kling 1.5");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_1_0', get label(){return __svLocaleText("ui.1e6bbb53f374375e",null,"Kling 1.0");}, get desc(){return __svLocaleText("ui.34945ba7e9f49a1c",null,"Kling AI video model");}, icon:'kling' },
+  { id:'kling_lip_sync', get label(){return __svLocaleText("ui.f2d9233fd042ca6b",null,"Kling Lip Sync");}, get desc(){return __svLocaleText("ui.8621abe090811511",null,"Kling AI lip sync video model");}, icon:'kling' },
 
-  { id:'seedance_1_5_pro', label:'Seedance 1.5 Pro', desc:'ByteDance Seedance video', icon:'seedance' },
-  { id:'seedance_2_fast', label:'Seedance 2.0 Fast', desc:'ByteDance Seedance fast video', icon:'seedance', badge:'FAST', badgeClass:'yellow' },
-  { id:'seedance_2_0', label:'Seedance 2.0', desc:'ByteDance Seedance video', icon:'seedance', badge:'TRENDING', badgeClass:'pink' },
+  { id:'seedance_1_5_pro', get label(){return __svLocaleText("ui.2f2b2154ac819158",null,"Seedance 1.5 Pro");}, get desc(){return __svLocaleText("ui.b241df23426ab1c3",null,"ByteDance Seedance video");}, icon:'seedance' },
+  { id:'seedance_2_fast', get label(){return __svLocaleText("ui.affc8023fbad425c",null,"Seedance 2.0 Fast");}, get desc(){return __svLocaleText("ui.02994d414ad7408f",null,"ByteDance Seedance fast video");}, icon:'seedance', badge:'FAST', badgeClass:'yellow' },
+  { id:'seedance_2_0', get label(){return __svLocaleText("ui.0d0c774dfa865d69",null,"Seedance 2.0");}, get desc(){return __svLocaleText("ui.b241df23426ab1c3",null,"ByteDance Seedance video");}, icon:'seedance', badge:'TRENDING', badgeClass:'pink' },
 
-  { id:'gemini_omni_flash', label:'Gemini Omni Flash', desc:'Google Gemini video model', icon:'gemini' }
+  { id:'gemini_omni_flash', get label(){return __svLocaleText("ui.e50689e1c2493f11",null,"Gemini Omni Flash");}, get desc(){return __svLocaleText("ui.91477e3d4ee8a30e",null,"Google Gemini video model");}, icon:'gemini' }
 ];
 
 const VIDEO_MODEL_CONFIG = {
@@ -2792,30 +2814,30 @@ function videoOptionLabel(kind, value) {
   }
 
   if (kind === 'duration') {
-    return String(value || 5) + ' сек';
+    return String(value || 5) + __svLocaleText("wf.seconds_short",null," сек");
   }
 
   if (kind === 'mode') {
-    if (str === 'image_to_video') return 'Image to Video';
-    if (str === 'video_to_video') return 'Video to Video';
-    if (str === 'video_edit') return 'Video Edit';
-    if (str === 'motion_control') return 'Motion Control';
-    if (str === 'multi_image_to_video') return 'Multi Image';
-    if (str === 'multi_element_editing') return 'Multi Element';
-    if (str === 'video_extension') return 'Video Extension';
-    if (str === 'avatar') return 'Avatar';
-    if (str === 'lip_sync') return 'Lip Sync';
-    return 'Text to Video';
+    if (str === 'image_to_video') return __svLocaleText("ui.26ab06785b2c9c1b",null,"Image to Video");
+    if (str === 'video_to_video') return __svLocaleText("editor.video_video",null,"Video to Video");
+    if (str === 'video_edit') return __svLocaleText("ui.f4c82582aca28424",null,"Video Edit");
+    if (str === 'motion_control') return __svLocaleText("editor.motion",null,"Motion Control");
+    if (str === 'multi_image_to_video') return __svLocaleText("editor.multi_image",null,"Multi Image");
+    if (str === 'multi_element_editing') return __svLocaleText("editor.multi_element",null,"Multi Element");
+    if (str === 'video_extension') return __svLocaleText("editor.video_extension",null,"Video Extension");
+    if (str === 'avatar') return __svLocaleText("v.avatar",null,"Avatar");
+    if (str === 'lip_sync') return __svLocaleText("detail.lipsync",null,"Lip Sync");
+    return __svLocaleText("ui.1f7c64b0f9522e8e",null,"Text to Video");
   }
 
   if (kind === 'quality') {
-    if (str === 'pro') return 'Pro';
-    if (str === 'high') return 'High';
-    return 'Standard';
+    if (str === 'pro') return __svLocaleText("ui.957b0b874524d09a",null,"Pro");
+    if (str === 'high') return __svLocaleText("v.high",null,"High");
+    return __svLocaleText("detail.standard",null,"Standard");
   }
 
   if (kind === 'sound') {
-    return value ? 'Звук вкл' : 'Звук выкл';
+    return value ? __svLocaleText("edit.sound_on",null,"Звук вкл") : __svLocaleText("edit.sound_off",null,"Звук выкл");
   }
 
   return str;
@@ -2833,7 +2855,7 @@ function renderVideoControls() {
   if (composer) composer.dataset.videoSection = videoState.section || 'generate';
 
   const catalogBaseEdit = videoState.videoTemplate && videoState.section === 'edit' && videoState.videoTemplate.catalog_type !== 'kling_effect';
-  if (isVideoMode() && model) updateComposerModelDisplay(catalogBaseEdit ? Object.assign({}, model, {label:'Kling 3.0 Omni · video edit'}) : model);
+  if (isVideoMode() && model) updateComposerModelDisplay(catalogBaseEdit ? Object.assign({}, model, {get label(){return __svLocaleText("ui.10baa36d1f15edf4",null,"Kling 3.0 Omni · video edit");}}) : model);
 
   const sizeVal = document.getElementById('imageSizeVal');
   if (sizeVal) sizeVal.textContent = videoOptionLabel('ratio', videoState.ratio);
@@ -2850,16 +2872,16 @@ function renderVideoControls() {
 
   const durationVal = document.getElementById('videoDurationVal');
   if (durationVal) {
-    durationVal.textContent = catalogBaseEdit ? 'Source duration' : videoOptionLabel('duration', videoState.duration);
+    __svLocaleAssign(durationVal,"textContent",()=>(catalogBaseEdit ? __svLocaleText("editor.source_duration",null,"Source duration") : videoOptionLabel('duration', videoState.duration)));
     const control = durationVal.closest('button'); if (control) control.disabled = !!catalogBaseEdit;
   }
 
   const resolutionVal = document.getElementById('videoResolutionVal');
-  if (resolutionVal) resolutionVal.textContent = videoState.resolution || '720p';
+  if (resolutionVal) __svLocaleAssign(resolutionVal,"textContent",()=>(videoState.resolution || __svLocaleText("ui.9c450588dc2c41be",null,"720p")));
 
   const soundVal = document.getElementById('videoSoundVal');
   if (soundVal) {
-    soundVal.textContent = catalogBaseEdit ? 'Original audio' : (videoState.sound ? 'Звук ON' : 'Звук OFF');
+    __svLocaleAssign(soundVal,"textContent",()=>(catalogBaseEdit ? __svLocaleText("editor.original_audio",null,"Original audio") : (videoState.sound ? __svLocaleText("ui.cfee0bf0253cca49",null,"Звук ON") : __svLocaleText("ui.c2a94e3637985131",null,"Звук OFF"))));
     const soundBtn = soundVal.closest('button');
     if (soundBtn) {
       soundBtn.classList.toggle('video-sound-on', !!videoState.sound);
@@ -2988,12 +3010,12 @@ function renderTextControls() {
       btn.dataset.textUploadKind = '';
     }
     if (att && att.uploading) {
-      uploadVal.textContent = 'Загрузка';
+      __svLocaleAssign(uploadVal,"textContent",()=>(__svLocaleText("ui.111213e773d555d8",null,"Загрузка")));
       if (btn) btn.classList.add('text-upload-file-selected');
     } else if (att) {
       const kind = String(att.kind || '').toLowerCase();
       const label = kind === 'image' ? 'Фото выбрано' : (kind === 'video' ? 'Видео выбрано' : (kind === 'audio' ? 'Аудио выбрано' : 'Файл выбран'));
-      uploadVal.textContent = label;
+      __svLocaleAssign(uploadVal,"textContent",()=>(__svLocalePhrase(label)));
       if (btn) {
         btn.dataset.textUploadKind = kind || 'file';
         btn.classList.add('text-upload-file-selected');
@@ -3019,7 +3041,7 @@ function renderTextControls() {
         }
       }
     } else {
-      uploadVal.textContent = 'Файл';
+      __svLocaleAssign(uploadVal,"textContent",()=>(__svLocaleText("copy.file",null,"Файл")));
     }
   }
   try { saveComposerDraftIfChanged(); } catch {}
@@ -3207,7 +3229,7 @@ function renderVoiceControls() {
     const provider = isElevenLabsVoiceModel(voiceState.modelId) ? 'elevenlabs' : (isRunwayVoiceModel(voiceState.modelId) ? 'runway' : 'gemini');
     const avatarUrl = selectedItem ? voiceAvatarUrlFor(selectedItem, provider) : '';
     const icon = voiceListButton.querySelector('.vgen-btn-ico');
-    voiceListButtonLabel.textContent = activeSpeakerIndex !== null ? ('Диктор ' + (activeSpeakerIndex + 1) + ' · ' + label) : label;
+    __svLocaleAssign(voiceListButtonLabel,"textContent",()=>(activeSpeakerIndex !== null ? (__svLocaleJoinText("ui.56dcc7a70b6f26ec",{value0:(''+(activeSpeakerIndex + 1)),value1:(''+(label))},"Диктор {value0} · {value1}")) : label));
     voiceListButton.classList.toggle('has-selected-voice', Boolean(selectedItem));
     voiceListButton.classList.toggle('has-selected-voice-image', Boolean(selectedItem && avatarUrl));
     if (icon && selectedItem) {
@@ -3219,7 +3241,7 @@ function renderVoiceControls() {
     }
   }
   const modeVal = document.getElementById('voiceModeVal');
-  if (modeVal) modeVal.textContent = isElevenLabsVoiceModel(voiceState.modelId) ? elevenlabsToolLabel(voiceState.elevenlabsTool || 'text_to_speech') : (isRunwayVoiceModel(voiceState.modelId) ? runwayToolLabel(voiceState.runwayTool || 'text_to_speech') : (voiceState.speakerMode === 'multi' ? 'Два голоса' : 'Один голос'));
+  if (modeVal) __svLocaleAssign(modeVal,"textContent",()=>(isElevenLabsVoiceModel(voiceState.modelId) ? elevenlabsToolLabel(voiceState.elevenlabsTool || 'text_to_speech') : (isRunwayVoiceModel(voiceState.modelId) ? runwayToolLabel(voiceState.runwayTool || 'text_to_speech') : (voiceState.speakerMode === 'multi' ? __svLocaleText("edit.voice_count_two",null,"Два голоса") : __svLocaleText("edit.voice_count_one",null,"Один голос")))));
   const settingsVal = document.getElementById('voiceSettingsVal');
   if (settingsVal) {
     settingsVal.classList.remove('sr-only');
@@ -3250,13 +3272,13 @@ function renderVoiceSpeakerComposer() {
     const provider = isElevenLabsVoiceModel(voiceState.modelId) ? 'elevenlabs' : (isRunwayVoiceModel(voiceState.modelId) ? 'runway' : 'gemini');
     const avatarUrl = item ? voiceAvatarUrlFor(item, provider) : '';
     const avatar = avatarUrl ? '<img src="' + S.escapeHtml(avatarUrl) + '" alt="">' : '<span>' + (name ? S.escapeHtml(voiceInitials(name)) : String(index + 1)) + '</span>';
-    const replace = voiceId ? '<button class="voice-speaker-replace" type="button" aria-label="Сменить голос диктора ' + (index + 1) + '" onclick="SYLVEX.replaceVoiceSpeaker(event,' + (index + 1) + ')"><span aria-hidden="true">↻</span><small>Сменить</small></button>' : '';
-    const remove = index ? '<button class="voice-speaker-remove" type="button" aria-label="Убрать диктора" onclick="SYLVEX.removeVoiceSpeaker(event,' + (index + 1) + ')">×</button>' : '';
-    return '<div class="voice-speaker-card ' + (voiceId ? 'has-voice' : 'is-empty') + '"><button class="voice-speaker-chip ' + (voiceState.activeSpeakerIndex === index ? 'active' : '') + '" type="button" onclick="SYLVEX.handleVoiceSpeakerClick(event,' + (index + 1) + ')"><span class="voice-speaker-avatar" style="' + (item ? voiceAvatarStyle(voiceId || name) : '') + '">' + avatar + '</span><span class="voice-speaker-copy"><b>Диктор ' + (index + 1) + '</b><small>' + S.escapeHtml(name || 'Выбрать голос') + '</small></span></button>' + replace + remove + '</div>';
+    const replace = voiceId ? ("<button class=\"voice-speaker-replace\" type=\"button\" aria-label=\"Сменить голос диктора "+(index + 1)+"\" onclick=\"SYLVEX.replaceVoiceSpeaker(event,"+(index + 1)+")\"><span aria-hidden=\"true\">↻</span><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;flow.change&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сменить</small></button>") : '';
+    const remove = index ? ("<button class=\"voice-speaker-remove\" type=\"button\" aria-label=\"Убрать диктора\" onclick=\"SYLVEX.removeVoiceSpeaker(event,"+(index + 1)+")\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.76344020f3363ae5&quot;}\">×</button>") : '';
+    return ("<div class=\"voice-speaker-card "+(voiceId ? 'has-voice' : 'is-empty')+"\"><button class=\"voice-speaker-chip "+(voiceState.activeSpeakerIndex === index ? 'active' : '')+"\" type=\"button\" onclick=\"SYLVEX.handleVoiceSpeakerClick(event,"+(index + 1)+")\"><span class=\"voice-speaker-avatar\" style=\""+(item ? voiceAvatarStyle(voiceId || name) : '')+"\">"+(avatar)+"</span><span class=\"voice-speaker-copy\"><b data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.5aeebb14b9175555&quot;,&quot;source&quot;:&quot;Диктор {value5}&quot;,&quot;variable&quot;:&quot;value5&quot;}}\">Диктор "+(index + 1)+"</b><small>"+(S.escapeHtml(name || 'Выбрать голос'))+"</small></span></button>"+(replace)+""+(remove)+"</div>");
   }).join('');
   const maxSpeakers = isElevenLabsVoiceModel(voiceState.modelId) ? 7 : 2;
-  const addSpeaker = count < maxSpeakers ? '<button class="voice-dialogue-add-speaker" type="button" onclick="SYLVEX.addVoiceSpeaker(event)" aria-label="Добавить диктора">+</button>' : '';
-  host.innerHTML = '<div class="voice-dialogue-row voice-dialogue-speaker-row"><b>Дикторы</b><div class="voice-dialogue-row-items">' + speakerButtons + addSpeaker + '</div></div>';
+  const addSpeaker = count < maxSpeakers ? "<button class=\"voice-dialogue-add-speaker\" type=\"button\" onclick=\"SYLVEX.addVoiceSpeaker(event)\" aria-label=\"Добавить диктора\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.add_speaker&quot;}\">+</button>" : '';
+  host.innerHTML = ("<div class=\"voice-dialogue-row voice-dialogue-speaker-row\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.narrators&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Дикторы</b><div class=\"voice-dialogue-row-items\">"+(speakerButtons)+""+(addSpeaker)+"</div></div>");
   VoiceDialogueComposer.refreshMarkers();
 }
 
@@ -3376,10 +3398,10 @@ const VoiceDialogueComposer = (() => {
   const token = (kind, value) => '[' + kind + ':' + value + ']';
   const copyText = async () => {
     const text = savedSelection.text || '';
-    if (!text) return toast('Сначала выделите текст');
+    if (!text) return toast(__svLocaleText("public.select_text_first",null,"Сначала выделите текст"));
     try {
       await navigator.clipboard.writeText(text);
-    } catch { toast('Не удалось получить доступ к буферу обмена'); }
+    } catch { toast(__svLocaleText("feedback.clipboard",null,"Не удалось получить доступ к буферу обмена")); }
     restoreCaret();
   };
   const pasteText = async () => {
@@ -3388,7 +3410,7 @@ const VoiceDialogueComposer = (() => {
       if (text) insert(text, { replaceSelection:true });
       else restoreCaret();
     } catch {
-      toast('Вставка недоступна — используйте системное меню');
+      toast(__svLocaleText("ui.3fa85c1d6dafe608",null,"Вставка недоступна — используйте системное меню"));
       restoreCaret();
     }
   };
@@ -3534,20 +3556,18 @@ const VoiceDialogueComposer = (() => {
     rememberCaret();
     const selected = savedSelection.start !== savedSelection.end;
     const menu = ensureContextMenu();
-    const clipboardActions = '<div class="voice-caret-menu-item"><button type="button" data-vdc-category="clipboard" data-vdc-value="paste"><span>' + icon('template') + '</span>Вставить текст<i></i></button></div>'
-      + '<div class="voice-caret-menu-item"><button type="button" data-vdc-category="clipboard" data-vdc-value="copy" ' + (!selected ? 'disabled' : '') + '><span>' + icon('template') + '</span>Копировать<i></i></button></div>'
-      + '<div class="voice-caret-menu-item"><button type="button" data-vdc-category="clipboard" data-vdc-value="translate"><span>' + icon('accent') + '</span>Перевести текст<i></i></button></div><hr>';
+    const clipboardActions = ("<div class=\"voice-caret-menu-item\"><button type=\"button\" data-vdc-category=\"clipboard\" data-vdc-value=\"paste\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;editor.paste&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\"><span>"+(icon('template'))+"</span>Вставить текст<i></i></button></div><div class=\"voice-caret-menu-item\"><button type=\"button\" data-vdc-category=\"clipboard\" data-vdc-value=\"copy\" "+(!selected ? 'disabled' : '')+" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;common.copy&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\"><span>"+(icon('template'))+"</span>Копировать<i></i></button></div><div class=\"voice-caret-menu-item\"><button type=\"button\" data-vdc-category=\"clipboard\" data-vdc-value=\"translate\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;ui.9fcaeea7e9a16a2b&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\"><span>"+(icon('accent'))+"</span>Перевести текст<i></i></button></div><hr>");
     if (selected) {
       const direct = [
         ['emotion','emotional','Сделать эмоциональнее'],['style','whisper','Шёпотом'],['emotion','serious','Сделать серьёзнее'],['ai','rewrite','Переписать'],
       ];
-      menu.innerHTML = clipboardActions + direct.map((item) => '<div class="voice-caret-menu-item"><button type="button" data-vdc-category="' + item[0] + '" data-vdc-value="' + item[1] + '"><span>' + icon(item[0]) + '</span>' + item[2] + '<i></i></button></div>').join('')
+      menu.innerHTML = clipboardActions + direct.map((item) => ("<div class=\"voice-caret-menu-item\"><button type=\"button\" data-vdc-category=\""+(item[0])+"\" data-vdc-value=\""+(item[1])+"\"><span>"+(icon(item[0]))+"</span>"+(item[2])+"<i></i></button></div>")).join('')
         + '<div class="voice-caret-menu-item"><button type="button"><span>' + icon('speaker') + '</span>Назначить диктора<i>›</i></button><div class="voice-caret-submenu">' + menuItemsHtml('speaker') + '</div></div>'
         + '<div class="voice-caret-menu-item"><button type="button" data-vdc-category="pause" data-vdc-value="0.5"><span>' + icon('pause') + '</span>Добавить паузу после<i></i></button></div><hr>'
         + '<div class="voice-caret-menu-item"><button type="button"><span>' + icon('ai') + '</span>AI Assistant<i>›</i></button><div class="voice-caret-submenu">' + menuItemsHtml('ai') + '</div></div>';
     } else {
       const orderedCategories = ['emotion','pause','sfx','speaker','style','direction','accent','template','ai'];
-      menu.innerHTML = clipboardActions + orderedCategories.map((category, index) => '<div class="voice-caret-menu-item"><button type="button"><span>' + icon(category) + '</span>' + categoryLabel[category] + '<i>›</i></button><div class="voice-caret-submenu">' + menuItemsHtml(category) + '</div></div>' + (index === orderedCategories.length - 2 ? '<hr>' : '')).join('');
+      menu.innerHTML = clipboardActions + orderedCategories.map((category, index) => ("<div class=\"voice-caret-menu-item\"><button type=\"button\"><span>"+(icon(category))+"</span>"+(categoryLabel[category])+"<i>›</i></button><div class=\"voice-caret-submenu\">"+(menuItemsHtml(category))+"</div></div>"+(index === orderedCategories.length - 2 ? '<hr>' : '')+"")).join('');
     }
     menu.hidden = false;
     const width = 240;
@@ -3559,8 +3579,8 @@ const VoiceDialogueComposer = (() => {
     if (!mobileToolbar) {
       mobileToolbar = document.createElement('div');
       mobileToolbar.className = 'voice-dialogue-mobile-toolbar';
-      mobileToolbar.setAttribute('aria-label', 'Инструменты диалога');
-      mobileToolbar.innerHTML = '<button type="button" data-vdc-open="quick"><span>' + icon('template') + '</span>Меню</button>' + ['speaker','emotion','pause','sfx','style','direction','ai'].map((category) => '<button type="button" data-vdc-open="' + category + '"><span>' + icon(category) + '</span>' + categoryLabel[category] + '</button>').join('');
+      __svLocaleAttr(mobileToolbar,"aria-label",()=>(__svLocaleText("studio.dialog_tools",null,"Инструменты диалога")));
+      mobileToolbar.innerHTML = ("<button type=\"button\" data-vdc-open=\"quick\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;ui.99af6606ff9d6cd5&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\"><span>"+(icon('template'))+"</span>Меню</button>"+(['speaker','emotion','pause','sfx','style','direction','ai'].map((category) => ("<button type=\"button\" data-vdc-open=\""+(category)+"\"><span>"+(icon(category))+"</span>"+(categoryLabel[category])+"</button>")).join(''))+"");
       mobileToolbar.addEventListener('pointerdown', (event) => event.preventDefault());
       mobileToolbar.addEventListener('click', (event) => {
         const button = event.target.closest('[data-vdc-open]');
@@ -3587,9 +3607,8 @@ const VoiceDialogueComposer = (() => {
     if (!active()) return;
     rememberCaret();
     ensureMobileUi();
-    const quickItems = '<button type="button" data-vdc-category="clipboard" data-vdc-value="paste">Вставить текст</button><button type="button" data-vdc-category="clipboard" data-vdc-value="copy">Копировать</button><button type="button" data-vdc-category="clipboard" data-vdc-value="translate">Перевести</button>'
-      + categories.map((item) => '<button type="button" data-vdc-open-nested="' + item + '">' + categoryLabel[item] + '</button>').join('');
-    bottomSheet.innerHTML = '<div class="voice-dialogue-sheet-card"><header><b>' + (category === 'quick' ? 'Инструменты текста' : categoryLabel[category]) + '</b><button type="button" data-vdc-close>×</button></header><div class="voice-dialogue-sheet-items">' + (category === 'quick' ? quickItems : menuItemsHtml(category)) + '</div></div>';
+    const quickItems = ("<button type=\"button\" data-vdc-category=\"clipboard\" data-vdc-value=\"paste\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.paste&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Вставить текст</button><button type=\"button\" data-vdc-category=\"clipboard\" data-vdc-value=\"copy\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.copy&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Копировать</button><button type=\"button\" data-vdc-category=\"clipboard\" data-vdc-value=\"translate\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.translate&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Перевести</button>"+(categories.map((item) => '<button type="button" data-vdc-open-nested="' + item + '">' + categoryLabel[item] + '</button>').join(''))+"");
+    bottomSheet.innerHTML = ("<div class=\"voice-dialogue-sheet-card\"><header><b>"+(category === 'quick' ? __svLocaleText("studio.text_tools",null,"Инструменты текста") : categoryLabel[category])+"</b><button type=\"button\" data-vdc-close>×</button></header><div class=\"voice-dialogue-sheet-items\">"+(category === 'quick' ? quickItems : menuItemsHtml(category))+"</div></div>");
     bottomSheet.querySelectorAll('[data-vdc-open-nested]').forEach((button) => button.addEventListener('click', () => openBottomSheet(button.dataset.vdcOpenNested)));
     const rect = input && input.getBoundingClientRect ? input.getBoundingClientRect() : null;
     if (rect) {
@@ -3630,8 +3649,8 @@ const VoiceDialogueComposer = (() => {
     const line = dialogueLines[lineIndex];
     if (!line) return;
     ensureMobileUi();
-    const speakers = categoryItems('speaker').filter((item) => item[1] !== 'add').map((item) => '<button type="button" data-vdc-marker-action="replace" data-vdc-line="' + lineIndex + '" data-vdc-speaker="' + item[1] + '">Заменить на ' + S.escapeHtml(item[0]) + '</button>').join('');
-    bottomSheet.innerHTML = '<div class="voice-dialogue-sheet-card voice-marker-actions"><header><b>' + S.escapeHtml(line.speaker_name) + '</b><button type="button" data-vdc-close>×</button></header><div class="voice-dialogue-sheet-items">' + speakers + '<button type="button" data-vdc-marker-action="voice" data-vdc-line="' + lineIndex + '">Заменить голос</button><button class="is-danger" type="button" data-vdc-marker-action="delete" data-vdc-line="' + lineIndex + '">Удалить диктора из реплики</button></div></div>';
+    const speakers = categoryItems('speaker').filter((item) => item[1] !== 'add').map((item) => ("<button type=\"button\" data-vdc-marker-action=\"replace\" data-vdc-line=\""+(lineIndex)+"\" data-vdc-speaker=\""+(item[1])+"\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.bd6c43b36596d6d2&quot;,&quot;source&quot;:&quot;Заменить на {value2}&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">Заменить на "+(S.escapeHtml(item[0]))+"</button>")).join('');
+    bottomSheet.innerHTML = ("<div class=\"voice-dialogue-sheet-card voice-marker-actions\"><header><b>"+(S.escapeHtml(line.speaker_name))+"</b><button type=\"button\" data-vdc-close>×</button></header><div class=\"voice-dialogue-sheet-items\">"+(speakers)+"<button type=\"button\" data-vdc-marker-action=\"voice\" data-vdc-line=\""+(lineIndex)+"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.1c264752b077fce0&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Заменить голос</button><button class=\"is-danger\" type=\"button\" data-vdc-marker-action=\"delete\" data-vdc-line=\""+(lineIndex)+"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.7785826ddf86bb12&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удалить диктора из реплики</button></div></div>");
     bottomSheet.hidden = false;
   };
   const refreshMarkers = () => {
@@ -3905,7 +3924,7 @@ function renderNextVoiceToolGuide() {
   const icon = button.querySelector('svg');
   const bubble = document.createElement('div');
   bubble.id = 'voiceToolGuideBubble'; bubble.className = 'voice-tool-guide';
-  bubble.innerHTML = '<span class="voice-tool-guide-head"><span class="voice-tool-guide-icon">' + (icon ? icon.outerHTML : '') + '</span><b>' + S.escapeHtml(label) + '</b></span><span>' + S.escapeHtml(VOICE_TOOL_GUIDE_TEXT[label] || 'Инструмент редактора озвучки.') + '</span>';
+  bubble.innerHTML = ("<span class=\"voice-tool-guide-head\"><span class=\"voice-tool-guide-icon\">"+(icon ? icon.outerHTML : '')+"</span><b>"+(S.escapeHtml(label))+"</b></span><span>"+(S.escapeHtml(VOICE_TOOL_GUIDE_TEXT[label] || 'Инструмент редактора озвучки.'))+"</span>");
   document.body.appendChild(bubble);
   button.classList.add('voice-tool-guide-active');
   button.setAttribute('aria-describedby', 'voiceToolGuideBubble');
@@ -3950,11 +3969,11 @@ function voiceToolBlockingModalOpen() {
 }
 
 function voiceAddonShell(title, body) {
-  return '<div class="voice-addon-head"><b>' + S.escapeHtml(title) + '</b><button type="button" aria-label="Закрыть" onclick="SYLVEX.closeVoiceAddon(event)">×</button></div>' + body;
+  return ("<div class=\"voice-addon-head\"><b>"+(S.escapeHtml(title))+"</b><button type=\"button\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closeVoiceAddon(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button></div>"+(body)+"");
 }
 
 function voiceInlineOptionStrip(kind, title, items, insertHandler, suffix) {
-  return '<div class="voice-inline-option-strip"><button class="voice-inline-add" type="button" aria-label="Добавить свой вариант" onclick="SYLVEX.openVoiceCustomOption(event,\'' + kind + '\')">+</button><b>' + S.escapeHtml(title) + '</b>' + items.map((item) => '<button type="button" data-value="' + S.escapeHtml(String(item)) + '" onclick="SYLVEX.' + insertHandler + '(event,this.dataset.value)">' + S.escapeHtml(String(item)) + (suffix || '') + '</button>').join('') + '</div>';
+  return ("<div class=\"voice-inline-option-strip\"><button class=\"voice-inline-add\" type=\"button\" aria-label=\"Добавить свой вариант\" onclick=\"SYLVEX.openVoiceCustomOption(event,'"+(kind)+"')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.57d593a4dc1d84f9&quot;}\">+</button><b>"+(S.escapeHtml(title))+"</b>"+(items.map((item) => '<button type="button" data-value="' + S.escapeHtml(String(item)) + '" onclick="SYLVEX.' + insertHandler + '(event,this.dataset.value)">' + S.escapeHtml(String(item)) + (suffix || '') + '</button>').join(''))+"</div>");
 }
 
 function openVoiceAddon(event, kind, centeredModal, forceRender) {
@@ -3970,7 +3989,7 @@ function openVoiceAddon(event, kind, centeredModal, forceRender) {
   const currentVoice = currentVoiceButtonLabel();
   let body = '';
   if (kind === 'info') {
-    body = voiceAddonShell('Информация о голосе', '<div class="voice-addon-options"><span>' + S.escapeHtml(currentVoice) + '</span><span>' + S.escapeHtml(VOICE_MODEL_LIST.find((item) => item.id === voiceState.modelId)?.label || voiceState.modelId) + '</span></div>');
+    body = voiceAddonShell('Информация о голосе', ("<div class=\"voice-addon-options\"><span>"+(S.escapeHtml(currentVoice))+"</span><span>"+(S.escapeHtml(VOICE_MODEL_LIST.find((item) => item.id === voiceState.modelId)?.label || voiceState.modelId))+"</span></div>"));
   } else if (kind === 'emotion') {
     const emotions = VOICE_EMOTIONS.concat(voiceCustomOptions.emotion || []);
     body = voiceInlineOptionStrip('emotion', 'Эмоции', emotions, 'insertVoiceEmotion');
@@ -3979,18 +3998,18 @@ function openVoiceAddon(event, kind, centeredModal, forceRender) {
     body = voiceInlineOptionStrip('pause', 'Пауза', pauses, 'insertVoicePause', ' сек');
   } else if (kind === 'pronunciation') {
     const selected = voiceEditorSelection().text.trim();
-    body = voiceAddonShell('Произношение', '<input class="voice-addon-field" id="voicePronunciationWord" placeholder="Слово" value="' + S.escapeHtml(selected) + '"><input class="voice-addon-field" id="voicePronunciationAs" placeholder="Читать как"><button class="voice-addon-primary" type="button" onclick="SYLVEX.saveVoicePronunciation(event)">Сохранить</button>');
+    body = voiceAddonShell('Произношение', ("<input class=\"voice-addon-field\" id=\"voicePronunciationWord\" placeholder=\"Слово\" value=\""+(S.escapeHtml(selected))+"\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.565c638624fdca38&quot;}\"><input class=\"voice-addon-field\" id=\"voicePronunciationAs\" placeholder=\"Читать как\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;detail.read_as&quot;}\"><button class=\"voice-addon-primary\" type=\"button\" onclick=\"SYLVEX.saveVoicePronunciation(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.save&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сохранить</button>"));
   } else if (kind === 'translate') {
-    const languageOptions = '<option value="auto">Auto</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="it">Italiano</option><option value="tr">Türkçe</option>';
-    body = voiceAddonShell('Перевести текст', '<textarea class="voice-addon-field" id="voiceTranslateInput" rows="4" placeholder="Введите текст для перевода">' + S.escapeHtml(voiceEditorSelection().text.trim() || document.getElementById('chatInput')?.value || '') + '</textarea><div class="voice-translation-grid"><select class="voice-addon-field" id="voiceTranslateSource">' + languageOptions + '</select><button class="voice-translation-swap" type="button" title="Поменять языки" onclick="SYLVEX.swapVoiceTranslationLanguages(event)"><svg viewBox="0 0 24 24"><path d="m7 7-3 3 3 3M4 10h15M17 17l3-3-3-3M20 14H5"/></svg></button><select class="voice-addon-field" id="voiceTranslateLanguage">' + languageOptions.replace('<option value="auto">Auto</option>','') + '</select></div><button class="voice-addon-primary" type="button" onclick="SYLVEX.runVoiceTextTool(event,\'translate\')">Перевести</button><div class="voice-translation-result" id="voiceTranslationResult" hidden></div><div class="voice-translation-actions" id="voiceTranslationActions" hidden><button type="button" title="На весь экран" onclick="SYLVEX.toggleVoiceTranslationFullscreen(event)"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button><button type="button" title="Копировать" onclick="SYLVEX.copyVoiceTranslation(event)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><button type="button" title="Вставить в редактор" onclick="SYLVEX.applyVoiceTranslation(event)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button></div>');
+    const languageOptions = "<option value=\"auto\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.auto&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Auto</option><option value=\"en\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ba118bf7fc9c1aed&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">English</option><option value=\"de\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.801cfe0fa1182664&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Deutsch</option><option value=\"fr\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e495d53b967a7b04&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Français</option><option value=\"ru\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6da140fdd4be0189&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Русский</option><option value=\"es\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.94b382b61b9dde0f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Español</option><option value=\"it\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.432a99a172ddd26e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Italiano</option><option value=\"tr\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0f8b5cb2e84b210d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Türkçe</option>";
+    body = voiceAddonShell('Перевести текст', ("<textarea class=\"voice-addon-field\" id=\"voiceTranslateInput\" rows=\"4\" placeholder=\"Введите текст для перевода\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.d17542078a3c5ae4&quot;}\">"+(S.escapeHtml(voiceEditorSelection().text.trim() || document.getElementById('chatInput')?.value || ''))+"</textarea><div class=\"voice-translation-grid\"><select class=\"voice-addon-field\" id=\"voiceTranslateSource\">"+(languageOptions)+"</select><button class=\"voice-translation-swap\" type=\"button\" title=\"Поменять языки\" onclick=\"SYLVEX.swapVoiceTranslationLanguages(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;editor.swap_languages&quot;}\"><svg viewBox=\"0 0 24 24\"><path d=\"m7 7-3 3 3 3M4 10h15M17 17l3-3-3-3M20 14H5\"/></svg></button><select class=\"voice-addon-field\" id=\"voiceTranslateLanguage\">"+(languageOptions.replace("<option value=\"auto\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.auto&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Auto</option>",''))+"</select></div><button class=\"voice-addon-primary\" type=\"button\" onclick=\"SYLVEX.runVoiceTextTool(event,'translate')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.translate&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Перевести</button><div class=\"voice-translation-result\" id=\"voiceTranslationResult\" hidden></div><div class=\"voice-translation-actions\" id=\"voiceTranslationActions\" hidden><button type=\"button\" title=\"На весь экран\" onclick=\"SYLVEX.toggleVoiceTranslationFullscreen(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;detail.fullscreen&quot;}\"><svg viewBox=\"0 0 24 24\"><path d=\"M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5\"/></svg></button><button type=\"button\" title=\"Копировать\" onclick=\"SYLVEX.copyVoiceTranslation(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;common.copy&quot;}\"><svg viewBox=\"0 0 24 24\"><rect x=\"8\" y=\"8\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/></svg></button><button type=\"button\" title=\"Вставить в редактор\" onclick=\"SYLVEX.applyVoiceTranslation(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;studio.insert_editor&quot;}\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3v12M7 10l5 5 5-5M5 21h14\"/></svg></button></div>"));
   } else if (kind === 'ai') {
-    body = voiceAddonShell('Создать текст с AI', '<div class="voice-addon-options">' + VOICE_AI_FORMATS.map((item) => '<button type="button" data-voice-ai-format="' + item[0] + '" onclick="SYLVEX.selectVoiceAiFormat(event,\'' + item[0] + '\')">' + item[1] + '</button>').join('') + '</div><input class="voice-addon-field" id="voiceAiBrief" placeholder="Опишите тему и задачу"><button class="voice-addon-primary" type="button" onclick="SYLVEX.runVoiceTextTool(event,\'create\')">Создать текст</button>');
+    body = voiceAddonShell('Создать текст с AI', ("<div class=\"voice-addon-options\">"+(VOICE_AI_FORMATS.map((item) => '<button type="button" data-voice-ai-format="' + item[0] + '" onclick="SYLVEX.selectVoiceAiFormat(event,\'' + item[0] + '\')">' + item[1] + '</button>').join(''))+"</div><input class=\"voice-addon-field\" id=\"voiceAiBrief\" placeholder=\"Опишите тему и задачу\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;help.topic_task&quot;}\"><button class=\"voice-addon-primary\" type=\"button\" onclick=\"SYLVEX.runVoiceTextTool(event,'create')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.create_text&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Создать текст</button>"));
   } else if (kind === 'analysis') {
     const text = (document.getElementById('chatInput')?.value || '').trim();
     const words = text ? text.split(/\s+/).length : 0;
     const seconds = Math.ceil(words / 2.5);
     const longSentences = (text.match(/[^.!?]+[.!?]?/g) || []).filter((sentence) => sentence.trim().split(/\s+/).length > 24).length;
-    body = voiceAddonShell('Анализ текста', '<div class="voice-analysis-result"><p>Слов: ' + words + '</p><p>Ориентировочное время: ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0') + '</p><p>' + (longSentences ? 'Длинных предложений: ' + longSentences + '. Рекомендуем добавить паузы.' : 'Темп текста подходит для озвучки.') + '</p></div>');
+    body = voiceAddonShell('Анализ текста', ("<div class=\"voice-analysis-result\"><p data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e729eacca6f51a88&quot;,&quot;source&quot;:&quot;Слов: {value0}&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">Слов: "+(words)+"</p><p>Ориентировочное время: "+(Math.floor(seconds / 60))+":"+(String(seconds % 60).padStart(2,'0'))+"</p><p>"+(longSentences ? __svLocaleJoinText("ui.0e5167cafee0f590",{value0:(''+(longSentences))},"Длинных предложений: {value0}. Рекомендуем добавить паузы.") : __svLocaleText("ui.518b007c7cd128b2",null,"Темп текста подходит для озвучки."))+"</p></div>"));
   } else if (kind === 'effects') {
     const effects = VOICE_EFFECTS.concat(voiceCustomOptions.effects || []);
     body = voiceInlineOptionStrip('effects', 'Звуковые эффекты', effects, 'insertVoiceEffect');
@@ -4012,7 +4031,7 @@ function openVoiceCustomOption(event, kind) {
 }
 
 function voiceCustomOptionForm(kind, placeholder, inputType) {
-  return '<div class="voice-custom-option-form"><input id="voiceCustomOptionInput" type="' + (inputType || 'text') + '" ' + (inputType === 'number' ? 'min="0.1" max="30" step="0.1" ' : '') + 'placeholder="' + S.escapeHtml(placeholder) + '"><button type="button" onclick="SYLVEX.addVoiceCustomOption(event,\'' + kind + '\')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Добавить</span></button></div>';
+  return ("<div class=\"voice-custom-option-form\"><input id=\"voiceCustomOptionInput\" type=\""+(inputType || 'text')+"\" "+(inputType === 'number' ? 'min="0.1" max="30" step="0.1" ' : '')+"placeholder=\""+(S.escapeHtml(placeholder))+"\"><button type=\"button\" onclick=\"SYLVEX.addVoiceCustomOption(event,'"+(kind)+"')\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.add&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Добавить</span></button></div>");
 }
 
 function addVoiceCustomOption(event, kind) {
@@ -4021,10 +4040,10 @@ function addVoiceCustomOption(event, kind) {
   let value = (input?.value || '').trim();
   if (kind === 'pause') {
     const seconds = Number(value.replace(',', '.'));
-    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 30) return toast('Укажите паузу от 0.1 до 30 секунд');
+    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 30) return toast(__svLocaleText("ui.5994f92d8ca7f95b",null,"Укажите паузу от 0.1 до 30 секунд"));
     value = String(Math.round(seconds * 10) / 10);
   }
-  if (!value) return toast('Введите свой вариант');
+  if (!value) return toast(__svLocaleText("public.enter_custom",null,"Введите свой вариант"));
   const list = voiceCustomOptions[kind] || (voiceCustomOptions[kind] = []);
   if (!list.some((item) => String(item).toLowerCase() === value.toLowerCase())) list.push(value);
   try { localStorage.setItem(VOICE_CUSTOM_OPTIONS_KEY, JSON.stringify(voiceCustomOptions)); } catch {}
@@ -4049,7 +4068,7 @@ function saveVoicePronunciation(event) {
   if (event) event.stopPropagation();
   const word = (document.getElementById('voicePronunciationWord')?.value || '').trim();
   const spoken = (document.getElementById('voicePronunciationAs')?.value || '').trim();
-  if (!word || !spoken) return toast('Заполните слово и произношение');
+  if (!word || !spoken) return toast(__svLocaleText("ui.fdc005d89e06fd45",null,"Заполните слово и произношение"));
   voiceState.pronunciationRules[word] = spoken;
   try { localStorage.setItem('sylvex_voice_pronunciations', JSON.stringify(voiceState.pronunciationRules)); } catch {}
   closeVoiceAddon();
@@ -4071,8 +4090,8 @@ async function runVoiceTextTool(event, action) {
   const translationInput = document.getElementById('voiceTranslateInput');
   const sourceText = action === 'translate' && translationInput ? translationInput.value.trim() : (selected.text.trim() || input.value.trim());
   const brief = (document.getElementById('voiceAiBrief')?.value || '').trim();
-  if (action !== 'create' && !sourceText) return toast('Сначала введите или выделите текст');
-  if (action === 'create' && !brief) return toast('Опишите тему текста');
+  if (action !== 'create' && !sourceText) return toast(__svLocaleText("ui.3b08177a49c50e51",null,"Сначала введите или выделите текст"));
+  if (action === 'create' && !brief) return toast(__svLocaleText("studio.text_topic",null,"Опишите тему текста"));
   const drawer = document.getElementById('voiceAddonDrawer');
   if (drawer) drawer.classList.add('voice-text-tool-loading');
   try {
@@ -4098,7 +4117,7 @@ async function runVoiceTextTool(event, action) {
 function addVoiceSpeaker(event) {
   if (event) { event.preventDefault(); event.stopPropagation(); }
   const max = isElevenLabsVoiceModel(voiceState.modelId) ? 7 : 2;
-  if (voiceState.numSpeakers >= max) return toast('Для выбранной модели доступно дикторов: ' + max);
+  if (voiceState.numSpeakers >= max) return toast(__svLocaleJoinText("ui.4b1c7877b14a100d",{value0:(''+(max))},"Для выбранной модели доступно дикторов: {value0}"));
   voiceState.numSpeakers += 1;
   voiceState.speakerVoices[voiceState.numSpeakers - 1] = '';
   voiceState.speakerMode = 'multi';
@@ -4112,7 +4131,7 @@ function removeVoiceSpeaker(event, speakerNumber) {
   const removed = Math.max(2, Math.min(7, Number(speakerNumber || voiceState.numSpeakers)));
   const input = document.getElementById('chatInput');
   const isUsed = !!(input && new RegExp('(?:^|\\n)Speaker' + removed + ':', 'm').test(input.value));
-  if (isUsed && !window.confirm('Этот диктор уже используется в репликах. Удалить его?')) return;
+  if (isUsed && !window.confirm(__svLocaleText("ui.a51423ca72c27672",null,"Этот диктор уже используется в репликах. Удалить его?"))) return;
   voiceState.speakerVoices.splice(removed - 1, 1);
   voiceState.speakerVoices.push('');
   voiceState.numSpeakers -= 1;
@@ -4162,7 +4181,7 @@ async function copyVoiceTranslation(event) {
   const value = document.getElementById('voiceTranslationResult')?.textContent || '';
   if (!value) return;
   try { await navigator.clipboard.writeText(value); }
-  catch { toast('Не удалось скопировать перевод'); }
+  catch { toast(__svLocaleText("feedback.copy_translation",null,"Не удалось скопировать перевод")); }
 }
 
 function applyVoiceTranslation(event) {
@@ -4192,7 +4211,7 @@ function updateVoiceTextEstimate() {
   const speed = Number((voiceState.audioSettings || {}).speed || 1);
   const seconds = Math.ceil(words / Math.max(1, 2.5 * speed));
   const duration = document.getElementById('voiceDurationEstimate');
-  if (duration) duration.textContent = '≈ ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+  if (duration) __svLocaleAssign(duration,"textContent",()=>(__svLocaleJoinText("ui.2c116efedd128f0b",{value0:(''+(Math.floor(seconds / 60))),value1:(''+(String(seconds % 60).padStart(2,'0')))},"≈ {value0}:{value1}")));
 }
 
 function insertVoiceSpeaker(e, speakerNumber) {
@@ -4239,7 +4258,7 @@ function renderVoiceToolPanel() {
     const fileName = uploading ? (uploading.name || 'Загрузка файла') : (uploads.length ? (uploads[0].name || 'Файл выбран') : '');
     const model = VOICE_MODEL_LIST.find((item) => item.id === voiceState.modelId) || {};
     const modelLabel = model.label || model.name || voiceState.modelId || '';
-    uploadLabelEl.textContent = uploading ? ('Загрузка · ' + fileName) : (fileName ? [purpose.label, modelLabel, fileName].filter(Boolean).join(' · ') : 'Загрузить');
+    __svLocaleAssign(uploadLabelEl,"textContent",()=>(uploading ? (__svLocaleJoinText("ui.fefbc6b14689df03",{value0:(''+(fileName))},"Загрузка · {value0}")) : (fileName ? [purpose.label, modelLabel, fileName].filter(Boolean).join(' · ') : __svLocaleText("common.upload",null,"Загрузить"))));
   }
   const uploadClear = document.getElementById('voiceUploadClear');
   if (uploadClear) uploadClear.hidden = !uploads.length || !!voiceState.uploading;
@@ -4282,7 +4301,7 @@ function renderVoiceUploadButtonPreview() {
     badge.className = 'voice-upload-control-badge';
     row.insertBefore(badge, row.firstChild);
   }
-  badge.textContent = uploading ? '...' : (kind === 'video' ? 'VID' : (kind === 'audio' ? 'AUD' : 'FILE'));
+  __svLocaleAssign(badge,"textContent",()=>(uploading ? '...' : (kind === 'video' ? __svLocaleText("ui.36bffc272dde7b10",null,"VID") : (kind === 'audio' ? __svLocaleText("ui.5e75885111cddfc6",null,"AUD") : __svLocaleText("ui.9ef2faffd23e7fdd",null,"FILE")))));
   row.classList.add('has-voice-upload');
 }
 
@@ -4415,20 +4434,12 @@ function renderVoiceListPanel() {
     const description = voiceDescription(item);
     const marquee = label.length > 20;
     const avatarUrl = voiceAvatarUrlFor(item, isElevenLabsVoiceModel(voiceState.modelId) ? 'elevenlabs' : (isRunwayVoiceModel(voiceState.modelId) ? 'runway' : 'gemini'));
-    return '<div class="voice-style-row ' + (selected ? 'selected' : '') + '" role="button" tabindex="0" onclick="SYLVEX.pickVoiceOption(event,\'' + optionKind + '\',\'' + safeId + '\')">'
-      + '<span class="voice-style-row-avatar ' + (avatarUrl ? '' : 'is-generated') + '" style="' + S.escapeHtml(voiceAvatarStyle(id || label)) + '">'
-      + (avatarUrl ? '<img src="' + S.escapeHtml(avatarUrl) + '" alt="' + S.escapeHtml(label) + '" loading="lazy" decoding="async" />' : '<span class="voice-generated-initials">' + initials + '</span>')
-      + '</span>'
-      + '<span class="voice-style-row-copy"><span class="voice-style-row-name ' + (marquee ? 'is-marquee' : '') + '"><span>' + S.escapeHtml(label) + '</span>' + (marquee ? '<span aria-hidden="true">' + S.escapeHtml(label) + '</span>' : '') + '</span><small>' + S.escapeHtml(description) + '</small></span>'
-      + (selected ? '<span class="voice-style-row-check">✓</span>' : '<span class="voice-style-row-check"></span>')
-      + (item.custom ? '<button class="visual-delete-btn" type="button" aria-label="Удалить голос" onclick="SYLVEX.deleteUserVoice(event,\'' + resourceId + '\',\'' + safeId + '\')">×</button>' : '')
-      + '<button class="voice-style-row-play" type="button" aria-label="Прослушать ' + S.escapeHtml(label) + '" onclick="SYLVEX.previewGeminiVoice(event,\'' + safeId + '\')">▶</button>'
-      + '</div>';
+    return ("<div class=\"voice-style-row "+(selected ? 'selected' : '')+"\" role=\"button\" tabindex=\"0\" onclick=\"SYLVEX.pickVoiceOption(event,'"+(optionKind)+"','"+(safeId)+"')\"><span class=\"voice-style-row-avatar "+(avatarUrl ? '' : 'is-generated')+"\" style=\""+(S.escapeHtml(voiceAvatarStyle(id || label)))+"\">"+(avatarUrl ? '<img src="' + S.escapeHtml(avatarUrl) + '" alt="' + S.escapeHtml(label) + '" loading="lazy" decoding="async" />' : '<span class="voice-generated-initials">' + initials + '</span>')+"</span><span class=\"voice-style-row-copy\"><span class=\"voice-style-row-name "+(marquee ? 'is-marquee' : '')+"\"><span>"+(S.escapeHtml(label))+"</span>"+(marquee ? '<span aria-hidden="true">' + S.escapeHtml(label) + '</span>' : '')+"</span><small>"+(S.escapeHtml(description))+"</small></span>"+(selected ? '<span class="voice-style-row-check">✓</span>' : '<span class="voice-style-row-check"></span>')+""+(item.custom ? ("<button class=\"visual-delete-btn\" type=\"button\" aria-label=\"Удалить голос\" onclick=\"SYLVEX.deleteUserVoice(event,'"+(resourceId)+"','"+(safeId)+"')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.97d4f389a706dcb3&quot;}\">×</button>") : '')+"<button class=\"voice-style-row-play\" type=\"button\" aria-label=\"Прослушать "+(S.escapeHtml(label))+"\" onclick=\"SYLVEX.previewGeminiVoice(event,'"+(safeId)+"')\">▶</button></div>");
   };
   return `
     <div class="image-style-panel-card voice-style-panel-card" onclick="event.stopPropagation()">
       <div class="image-style-panel-head">
-        <div class="image-style-panel-title">${activeSpeakerIndex !== null ? 'Диктор ' + (activeSpeakerIndex + 1) + ' · голоса' : 'Список голосов'}</div>
+        <div class="image-style-panel-title">${activeSpeakerIndex !== null ? __svLocaleJoinText("ui.15aa004f1f92880d",{value0:(''+(activeSpeakerIndex + 1))},"Диктор {value0} · голоса") : __svLocaleText("wf.voice_library",null,"Список голосов")}</div>
         <button class="image-style-panel-close" type="button" onclick="SYLVEX.closeVoiceList(event)">×</button>
       </div>
       <div class="voice-style-rows">
@@ -4447,15 +4458,15 @@ function renderVoiceCreatePanel() {
   const hasAudio = Boolean(voiceCloneBlob && voiceClonePreviewUrl);
   const canSubmit = Boolean((voiceCloneDraft.name || '').trim() && hasAudio && !voiceCloneSubmitting);
   const genderOptions = [
-    { id: 'neutral', label: 'Нейтральный' },
-    { id: 'male', label: 'Мужской' },
-    { id: 'female', label: 'Женский' },
+    { id: 'neutral', get label(){return __svLocaleText("ui.8b3362ae1711727b",null,"Нейтральный");} },
+    { id: 'male', get label(){return __svLocaleText("flow.voice_gender_male",null,"Мужской");} },
+    { id: 'female', get label(){return __svLocaleText("flow.voice_gender_female",null,"Женский");} },
   ];
   const emotionOptions = [
-    { id: 'neutral', label: 'Нейтральная' },
-    { id: 'joy', label: 'Радость' },
-    { id: 'calm', label: 'Спокойная' },
-    { id: 'energy', label: 'Энергичная' },
+    { id: 'neutral', get label(){return __svLocaleText("ui.62c1deb4df8199e5",null,"Нейтральная");} },
+    { id: 'joy', get label(){return __svLocaleText("ui.edaac4655b144058",null,"Радость");} },
+    { id: 'calm', get label(){return __svLocaleText("ui.7721ada7af0d386d",null,"Спокойная");} },
+    { id: 'energy', get label(){return __svLocaleText("ui.98045b6ebb50ee73",null,"Энергичная");} },
   ];
   const dropdown = (kind, label, options, value) => {
     const selected = options.find((item) => item.id === value) || options[0];
@@ -4472,10 +4483,10 @@ function renderVoiceCreatePanel() {
       </div>`;
   };
   const settings = [
-    { id: 'speed', label: 'Скорость', min: 0, max: 100 },
-    { id: 'pitch', label: 'Высота', min: 0, max: 100 },
-    { id: 'intonation', label: 'Интонация', min: 0, max: 100 },
-    { id: 'expressiveness', label: 'Выразительность', min: 0, max: 100 },
+    { id: 'speed', get label(){return __svLocaleText("tools.speed",null,"Скорость");}, min: 0, max: 100 },
+    { id: 'pitch', get label(){return __svLocaleText("tools.height",null,"Высота");}, min: 0, max: 100 },
+    { id: 'intonation', get label(){return __svLocaleText("ui.248db7104fbd4091",null,"Интонация");}, min: 0, max: 100 },
+    { id: 'expressiveness', get label(){return __svLocaleText("label.expressiveness",null,"Выразительность");}, min: 0, max: 100 },
   ];
   const formatTime = (seconds) => {
     const value = Math.max(0, Number(seconds || 0));
@@ -4495,17 +4506,17 @@ function renderVoiceCreatePanel() {
     <div class="voice-workspace-sheet voice-create-sheet" onclick="event.stopPropagation()">
       <button class="upload-panel-close voice-create-close" type="button" onclick="SYLVEX.closeVoiceCreate(event)">×</button>
       <div class="voice-create-head">
-        <h3>Создай свой голос</h3>
-        <p>Запишите голос или загрузите пример. После проверки создайте собственный голос для озвучки.</p>
+        <h3 data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;studio.create_voice&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Создай свой голос</h3>
+        <p data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4efc9dca06f55264&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Запишите голос или загрузите пример. После проверки создайте собственный голос для озвучки.</p>
       </div>
       <div class="voice-create-grid">
         <div class="voice-create-fields">
           <div class="voice-clone-profile-row">
-            <button class="voice-clone-avatar-picker voice-style-row-avatar ${voiceCloneDraft.avatarUrl ? 'has-avatar' : 'is-generated'}" type="button" style="${S.escapeHtml(voiceAvatarStyle(voiceCloneDraft.name || 'Новый голос'))}" onclick="SYLVEX.openVoiceCloneAvatarPicker(event)" aria-label="Добавить аватарку">
-              ${voiceCloneDraft.avatarUrl ? '<img src="' + S.escapeHtml(voiceCloneDraft.avatarUrl) + '" alt="Аватар голоса">' : '<span class="voice-generated-initials">＋</span>'}
+            <button class="voice-clone-avatar-picker voice-style-row-avatar ${voiceCloneDraft.avatarUrl ? 'has-avatar' : 'is-generated'}" type="button" style="${S.escapeHtml(voiceAvatarStyle(voiceCloneDraft.name || 'Новый голос'))}" onclick="SYLVEX.openVoiceCloneAvatarPicker(event)" aria-label="Добавить аватарку" data-i18n-attrs="{&quot;aria-label&quot;:&quot;surface.add_avatar&quot;}">
+              ${voiceCloneDraft.avatarUrl ? ("<img src=\""+(S.escapeHtml(voiceCloneDraft.avatarUrl))+"\" alt=\"Аватар голоса\" data-i18n-attrs=\"{&quot;alt&quot;:&quot;public.voice_avatar&quot;}\">") : '<span class="voice-generated-initials">＋</span>'}
             </button>
             <div class="voice-clone-main-fields">
-              <input class="voice-tool-input voice-clone-field" id="voiceCloneNameInput" type="text" maxlength="80" placeholder="Название голоса" autocomplete="off" value="${S.escapeHtml(voiceCloneDraft.name || '')}" oninput="SYLVEX.setVoiceCloneField(event,'name',this.value)">
+              <input class="voice-tool-input voice-clone-field" id="voiceCloneNameInput" type="text" maxlength="80" placeholder="Название голоса" autocomplete="off" value="${S.escapeHtml(voiceCloneDraft.name || '')}" oninput="SYLVEX.setVoiceCloneField(event,'name',this.value)" data-i18n-attrs="{&quot;placeholder&quot;:&quot;editor.voice_name&quot;}">
               ${dropdown('gender', 'Пол', genderOptions, voiceCloneDraft.gender || 'neutral')}
             </div>
           </div>
@@ -4515,17 +4526,17 @@ function renderVoiceCreatePanel() {
             <div class="voice-audio-file-card">
               <span class="voice-file-icon">♪</span>
               <div><b>${S.escapeHtml(audioLabel)}</b><small>${S.escapeHtml(audioInfo)}</small></div>
-              <button class="voice-trash-btn" type="button" aria-label="Удалить" onclick="SYLVEX.clearVoiceCloneRecording(event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 15H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></button>
+              <button class="voice-trash-btn" type="button" aria-label="Удалить" onclick="SYLVEX.clearVoiceCloneRecording(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;common.delete&quot;}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 15H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></button>
             </div>
           ` : `
-            <button class="voice-rec-round ${isRecording ? 'recording' : ''}" type="button" aria-label="Запись голоса" onclick="SYLVEX.toggleVoiceCloneRecording(event)">${voiceCloneCountdown ? S.escapeHtml(String(voiceCloneCountdown)) : '●'}</button>
-            <button class="voice-upload-round" type="button" aria-label="Добавить аудио" onclick="SYLVEX.openVoiceCloneFilePicker(event)">+</button>
+            <button class="voice-rec-round ${isRecording ? 'recording' : ''}" type="button" aria-label="Запись голоса" onclick="SYLVEX.toggleVoiceCloneRecording(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;guide.voice_recording&quot;}">${voiceCloneCountdown ? S.escapeHtml(String(voiceCloneCountdown)) : '●'}</button>
+            <button class="voice-upload-round" type="button" aria-label="Добавить аудио" onclick="SYLVEX.openVoiceCloneFilePicker(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;editor.add_audio&quot;}">+</button>
             ${isRecording ? '<div class="voice-record-live"><span></span><span></span><span></span><span></span><b>' + S.escapeHtml(formatTime(voiceCloneRecordElapsed)) + '</b></div>' : ''}
           `}
         </div>
       </div>
       <div class="voice-speech-settings">
-        <b>Настройка речи</b>
+        <b data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;editor.speech_settings&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Настройка речи</b>
         ${settings.map((item) => `
           <label class="voice-param-row">
             <span>${S.escapeHtml(item.label)}</span>
@@ -4536,15 +4547,15 @@ function renderVoiceCreatePanel() {
         ${dropdown('emotion', 'Эмоция', emotionOptions, voiceCloneDraft.emotion || 'neutral')}
       </div>
       <div class="voice-preview-block">
-        <b>Предосмотр</b>
+        <b data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;edit.preview&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Предосмотр</b>
         ${voiceClonePreviewUrl ? `
           <div class="voice-wave-player">
-            <button type="button" onclick="SYLVEX.playVoiceCloneRecording(event)">${voiceClonePreviewPlaying ? 'Ⅱ' : '▶'}</button>
+            <button type="button" onclick="SYLVEX.playVoiceCloneRecording(event)" data-i18n-lookup="[0]">${voiceClonePreviewPlaying ? 'Ⅱ' : '▶'}</button>
             <div class="voice-waveform">${waveform}</div>
             <time>${S.escapeHtml(formatTime(voiceClonePreviewTime))}</time>
             <time>${S.escapeHtml(formatTime(voiceClonePreviewDuration))}</time>
           </div>
-        ` : '<div class="voice-preview-placeholder">Запись или аудиофайл появится здесь</div>'}
+        ` : "<div class=\"voice-preview-placeholder\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.dd598d3efe12be6a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Запись или аудиофайл появится здесь</div>"}
       </div>
       <div class="voice-create-footer">
         <button class="voice-create-submit" type="button" onclick="SYLVEX.sendVoiceCloneRecording(event)" ${canSubmit ? '' : 'disabled'}>${S.escapeHtml(cloneSubmitLabel)}</button>
@@ -4590,26 +4601,26 @@ function renderMusicControls() {
   if (isMusicMode() && model) updateComposerModelDisplay(model);
 
   const genreVal = document.getElementById('musicGenreVal');
-  if (genreVal) genreVal.textContent = musicOptionLabel(MUSIC_GENRES, musicState.genre, 'Auto');
+  if (genreVal) __svLocaleAssign(genreVal,"textContent",()=>(musicOptionLabel(MUSIC_GENRES, musicState.genre, __svLocaleText("copy.auto",null,"Auto"))));
 
   const vocalVal = document.getElementById('musicVocalVal');
   if (vocalVal) {
     const vocal = musicState.settings.vocal || 'auto';
-    vocalVal.textContent = vocal === 'auto' ? 'Вокал' : musicOptionLabel(MUSIC_SETTINGS.vocal.items, vocal, 'Вокал');
+    __svLocaleAssign(vocalVal,"textContent",()=>(vocal === 'auto' ? __svLocaleText("copy.vocals",null,"Вокал") : musicOptionLabel(MUSIC_SETTINGS.vocal.items, vocal, __svLocaleText("copy.vocals",null,"Вокал"))));
   }
 
   const durationVal = document.getElementById('musicDurationVal');
   if (durationVal) {
     const fixedDuration = Number(model && model.fixedDurationSeconds) || 0;
     const total = Number(musicState.duration || 0);
-    durationVal.textContent = fixedDuration ? Math.floor(fixedDuration / 60) + ':' + String(fixedDuration % 60).padStart(2, '0') : (musicState.duration === 'auto' ? 'Auto' : Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0'));
+    __svLocaleAssign(durationVal,"textContent",()=>(fixedDuration ? Math.floor(fixedDuration / 60) + ':' + String(fixedDuration % 60).padStart(2, '0') : (musicState.duration === 'auto' ? __svLocaleText("copy.auto",null,"Auto") : Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0'))));
   }
   const durationButton = document.getElementById('musicDurationButton');
   if (durationButton) {
     const supported = musicModelSupports('duration');
     durationButton.disabled = !supported;
     durationButton.classList.toggle('image-setting-disabled', !supported);
-    durationButton.title = supported ? '' : ((model && model.fixedDurationSeconds) ? 'У этой модели фиксированная длительность 30 секунд' : 'Точная длительность не поддерживается выбранной моделью');
+    __svLocaleAssign(durationButton,"title",()=>(supported ? '' : ((model && model.fixedDurationSeconds) ? __svLocaleText("ui.9912f942b40bb4b4",null,"У этой модели фиксированная длительность 30 секунд") : __svLocaleText("ui.8a6bc604ebf80764",null,"Точная длительность не поддерживается выбранной моделью"))));
   }
 
   const settingsVal = document.getElementById('musicSettingsVal');
@@ -4617,7 +4628,7 @@ function renderMusicControls() {
     const selected = MUSIC_MODAL_SETTINGS
       .map((key) => musicState.settings[key])
       .filter((value) => value && value !== 'auto').length;
-    settingsVal.textContent = selected ? 'Настройки ' + selected : 'Настройки';
+    __svLocaleAssign(settingsVal,"textContent",()=>(selected ? __svLocaleJoinText("ui.b0834f2be3f88613",{value0:(''+(selected))},"Настройки {value0}") : __svLocaleText("nav_settings",null,"Настройки")));
   }
   try { saveComposerDraftIfChanged(); } catch {}
 }
@@ -4641,20 +4652,12 @@ const MUSIC_MODAL_SETTINGS = Object.keys(MUSIC_SETTINGS).filter((key) => key !==
 function renderMusicSettingsModal() {
   const modal = ensureMusicSettingsModal();
   const draft = musicSettingsDraft || Object.assign({}, musicState.settings);
-  modal.innerHTML = '<section class="music-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="musicSettingsTitle" onclick="event.stopPropagation()">'
-    + '<button class="music-settings-close" type="button" aria-label="Закрыть" onclick="SYLVEX.closeMusicSettingsModal(event)">×</button>'
-    + '<header><h3 id="musicSettingsTitle">Настройки музыки</h3><p>Выберите параметры для следующей генерации.</p></header>'
-    + '<div class="music-settings-modal-body">'
-    + MUSIC_MODAL_SETTINGS.map((settingKey) => {
+  modal.innerHTML = ("<section class=\"music-settings-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"musicSettingsTitle\" onclick=\"event.stopPropagation()\"><button class=\"music-settings-close\" type=\"button\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closeMusicSettingsModal(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button><header><h3 id=\"musicSettingsTitle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.music_settings&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Настройки музыки</h3><p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6825f6f4ae2ac6db&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите параметры для следующей генерации.</p></header><div class=\"music-settings-modal-body\">"+(MUSIC_MODAL_SETTINGS.map((settingKey) => {
       const section = MUSIC_SETTINGS[settingKey];
       const active = draft[settingKey] || 'auto';
       const items = section.items;
-      return '<section class="music-modal-section"><h4>' + S.escapeHtml(section.title) + '</h4><div class="music-modal-options">'
-        + items.map((item) => '<button class="music-modal-chip ' + (String(active) === String(item.id) ? 'active' : '') + '" type="button" onclick="SYLVEX.selectMusicSettingDraft(event,\'' + S.escapeHtml(settingKey) + '\',\'' + S.escapeHtml(String(item.id)) + '\')">' + S.escapeHtml(item.label || item.id) + '</button>').join('')
-        + '</div></section>';
-    }).join('')
-    + '</div><footer><button class="music-settings-reset" type="button" onclick="SYLVEX.resetMusicSettingsDraft(event)">Сбросить</button><button class="music-settings-save" type="button" onclick="SYLVEX.saveMusicSettings(event)">Сохранить</button></footer>'
-    + '</section>';
+      return ("<section class=\"music-modal-section\"><h4>"+(S.escapeHtml(section.title))+"</h4><div class=\"music-modal-options\">"+(items.map((item) => '<button class="music-modal-chip ' + (String(active) === String(item.id) ? 'active' : '') + '" type="button" onclick="SYLVEX.selectMusicSettingDraft(event,\'' + S.escapeHtml(settingKey) + '\',\'' + S.escapeHtml(String(item.id)) + '\')">' + S.escapeHtml(item.label || item.id) + '</button>').join(''))+"</div></section>");
+    }).join(''))+"</div><footer><button class=\"music-settings-reset\" type=\"button\" onclick=\"SYLVEX.resetMusicSettingsDraft(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.reset&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сбросить</button><button class=\"music-settings-save\" type=\"button\" onclick=\"SYLVEX.saveMusicSettings(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.save&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сохранить</button></footer></section>");
 }
 
 function openMusicSettingsModal(e) {
@@ -4700,7 +4703,7 @@ function openMusicDurationWheel(e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
   ensureMusicSettings();
   if (!musicModelSupports('duration')) {
-    toast('Эта модель не поддерживает выбор точной длительности');
+    toast(__svLocaleText("ui.3248a6f1b10e6234",null,"Эта модель не поддерживает выбор точной длительности"));
     return;
   }
   const model = currentMusicModel();
@@ -4713,13 +4716,7 @@ function openMusicDurationWheel(e) {
   if (el.parentElement !== document.body) document.body.appendChild(el);
   el.className = 'model-pop image-size-floating-pop music-duration-wheel-pop show';
   el.style.cssText = '';
-  el.innerHTML = '<div class="music-duration-head"><b>Длительность</b><span id="musicDurationDraftLabel">' + (musicDurationDraftSeconds ? minutes + ':' + String(seconds).padStart(2, '0') : 'Auto') + '</span></div>'
-    + '<div class="music-duration-wheel-labels"><span>Минуты</span><span>Секунды</span></div>'
-    + '<div class="music-duration-wheels">'
-    + '<div class="music-duration-wheel" data-duration-wheel="minutes">' + Array.from({ length:maxMinutes + 1 }, (_, value) => '<button type="button" data-duration-value="' + value + '" class="' + (value === minutes ? 'active' : '') + '" onclick="SYLVEX.setMusicDurationPart(event,\'minutes\',' + value + ')">' + value + '</button>').join('') + '</div>'
-    + '<div class="music-duration-wheel" data-duration-wheel="seconds">' + Array.from({ length:60 }, (_, value) => '<button type="button" data-duration-value="' + value + '" class="' + (value === seconds ? 'active' : '') + '" onclick="SYLVEX.setMusicDurationPart(event,\'seconds\',' + value + ')">' + String(value).padStart(2, '0') + '</button>').join('') + '</div>'
-    + '</div><p class="music-duration-hint">0:00 = Auto · максимум ' + maxMinutes + ':00 для ' + S.escapeHtml((model && model.label) || 'модели') + '</p>'
-    + '<button class="music-duration-save" type="button" onclick="SYLVEX.saveMusicDuration(event)">Сохранить</button>';
+  el.innerHTML = ("<div class=\"music-duration-head\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.duration&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Длительность</b><span id=\"musicDurationDraftLabel\">"+(musicDurationDraftSeconds ? minutes + ':' + String(seconds).padStart(2, '0') : __svLocaleText("copy.auto",null,"Auto"))+"</span></div><div class=\"music-duration-wheel-labels\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.minutes&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Минуты</span><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.seconds&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Секунды</span></div><div class=\"music-duration-wheels\"><div class=\"music-duration-wheel\" data-duration-wheel=\"minutes\">"+(Array.from({ length:maxMinutes + 1 }, (_, value) => '<button type="button" data-duration-value="' + value + '" class="' + (value === minutes ? 'active' : '') + '" onclick="SYLVEX.setMusicDurationPart(event,\'minutes\',' + value + ')">' + value + '</button>').join(''))+"</div><div class=\"music-duration-wheel\" data-duration-wheel=\"seconds\">"+(Array.from({ length:60 }, (_, value) => '<button type="button" data-duration-value="' + value + '" class="' + (value === seconds ? 'active' : '') + '" onclick="SYLVEX.setMusicDurationPart(event,\'seconds\',' + value + ')">' + String(value).padStart(2, '0') + '</button>').join(''))+"</div></div><p class=\"music-duration-hint\">0:00 = Auto · максимум "+(maxMinutes)+":00 для "+(S.escapeHtml((model && model.label) || 'модели'))+"</p><button class=\"music-duration-save\" type=\"button\" onclick=\"SYLVEX.saveMusicDuration(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.save&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сохранить</button>");
   requestAnimationFrame(() => {
     el.querySelectorAll('.music-duration-wheel .active').forEach((button) => button.scrollIntoView({ block:'center' }));
     el.querySelectorAll('.music-duration-wheel').forEach((wheel) => {
@@ -4758,7 +4755,7 @@ function setMusicDurationPart(e, part, value) {
     button.classList.toggle('active', buttonValue === seconds);
   });
   const label = document.getElementById('musicDurationDraftLabel');
-  if (label) label.textContent = musicDurationDraftSeconds ? minutes + ':' + String(seconds).padStart(2, '0') : 'Auto';
+  if (label) __svLocaleAssign(label,"textContent",()=>(musicDurationDraftSeconds ? minutes + ':' + String(seconds).padStart(2, '0') : __svLocaleText("copy.auto",null,"Auto")));
 }
 
 function saveMusicDuration(e) {
@@ -4781,54 +4778,54 @@ function saveMusicSettings(e) {
 
 
 const IMAGE_STYLE_SHEET_ITEMS = [
-  { id:'auto', label:'Авто', image:'' },
-  { id:'minimal_rainbow_gradient', label:'Minimal Rainbow Gradient', image:'assets/styles/minimal_rainbow_gradient.jpg' },
-  { id:'acid_ink', label:'Acid Ink', image:'assets/styles/acid_ink.jpg' },
-  { id:'illustrated_retro_futurism', label:'Illustrated Retro Futurism', image:'assets/styles/illustrated_retro_futurism.jpg' },
-  { id:'indie_fisheye', label:'Indie Fisheye', image:'assets/styles/indie_fisheye.jpg' },
-  { id:'radical_red', label:'Radical Red', image:'assets/styles/radical_red.jpg' },
-  { id:'retro_futurism', label:'Retro Futurism', image:'assets/styles/retro_futurism.jpg' },
-  { id:'ballpoint_blue', label:'Ballpoint Blue', image:'assets/styles/ballpoint_blue.jpg' },
-  { id:'acid_swamp_cyan', label:'Acid Swamp Cyan', image:'assets/styles/acid_swamp_cyan.jpg' },
-  { id:'rose_mint', label:'Rose Mint', image:'assets/styles/rose_mint.jpg' },
-  { id:'retro_pop_graphic', label:'Retro Pop Graphic', image:'assets/styles/retro_pop_graphic.jpg' },
-  { id:'retro_american_cartoon', label:'Retro American Cartoon', image:'assets/styles/retro_american_cartoon.jpg' },
-  { id:'orange_dominion', label:'Orange Dominion', image:'assets/styles/orange_dominion.jpg' },
-  { id:'neon_cutout', label:'Neon Cutout', image:'assets/styles/neon_cutout.jpg' },
-  { id:'built_bricks', label:'Built Bricks', image:'assets/styles/built_bricks.jpg' },
-  { id:'aegean_luxury', label:'Aegean', image:'assets/styles/aegean_luxury.jpg' },
-  { id:'pastel_hologram', label:'Pastel Hologram', image:'assets/styles/pastel_hologram.jpg' },
-  { id:'urban_ink', label:'Urban Ink', image:'assets/styles/urban_ink.jpg' },
-  { id:'quiet_sepia', label:'Quiet Sepia', image:'assets/styles/quiet_sepia.jpg' },
-  { id:'silent_cyan', label:'Silent Cyan', image:'assets/styles/silent_cyan.jpg' },
+  { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Авто");}, image:'' },
+  { id:'minimal_rainbow_gradient', get label(){return __svLocaleText("ui.f39f3c6507b0b489",null,"Minimal Rainbow Gradient");}, image:'assets/styles/minimal_rainbow_gradient.jpg' },
+  { id:'acid_ink', get label(){return __svLocaleText("ui.f22fc190eb85efd9",null,"Acid Ink");}, image:'assets/styles/acid_ink.jpg' },
+  { id:'illustrated_retro_futurism', get label(){return __svLocaleText("ui.a420d2e1324edc57",null,"Illustrated Retro Futurism");}, image:'assets/styles/illustrated_retro_futurism.jpg' },
+  { id:'indie_fisheye', get label(){return __svLocaleText("ui.05542384ca5350dd",null,"Indie Fisheye");}, image:'assets/styles/indie_fisheye.jpg' },
+  { id:'radical_red', get label(){return __svLocaleText("ui.37074411bbe04e44",null,"Radical Red");}, image:'assets/styles/radical_red.jpg' },
+  { id:'retro_futurism', get label(){return __svLocaleText("ui.3748f3cbe5bfd16b",null,"Retro Futurism");}, image:'assets/styles/retro_futurism.jpg' },
+  { id:'ballpoint_blue', get label(){return __svLocaleText("ui.dacb965a69311408",null,"Ballpoint Blue");}, image:'assets/styles/ballpoint_blue.jpg' },
+  { id:'acid_swamp_cyan', get label(){return __svLocaleText("ui.ad83d7023793c124",null,"Acid Swamp Cyan");}, image:'assets/styles/acid_swamp_cyan.jpg' },
+  { id:'rose_mint', get label(){return __svLocaleText("ui.8a31a512b0b32a53",null,"Rose Mint");}, image:'assets/styles/rose_mint.jpg' },
+  { id:'retro_pop_graphic', get label(){return __svLocaleText("ui.ba065b4efae69f84",null,"Retro Pop Graphic");}, image:'assets/styles/retro_pop_graphic.jpg' },
+  { id:'retro_american_cartoon', get label(){return __svLocaleText("ui.cca86aa639d36518",null,"Retro American Cartoon");}, image:'assets/styles/retro_american_cartoon.jpg' },
+  { id:'orange_dominion', get label(){return __svLocaleText("ui.e316a61502f915d0",null,"Orange Dominion");}, image:'assets/styles/orange_dominion.jpg' },
+  { id:'neon_cutout', get label(){return __svLocaleText("ui.588a541aab1cea15",null,"Neon Cutout");}, image:'assets/styles/neon_cutout.jpg' },
+  { id:'built_bricks', get label(){return __svLocaleText("ui.7c7ed4e720bef604",null,"Built Bricks");}, image:'assets/styles/built_bricks.jpg' },
+  { id:'aegean_luxury', get label(){return __svLocaleText("ui.df47c81136a49170",null,"Aegean");}, image:'assets/styles/aegean_luxury.jpg' },
+  { id:'pastel_hologram', get label(){return __svLocaleText("ui.d2a867723e2fb8b9",null,"Pastel Hologram");}, image:'assets/styles/pastel_hologram.jpg' },
+  { id:'urban_ink', get label(){return __svLocaleText("ui.3fe3821d7f5322d5",null,"Urban Ink");}, image:'assets/styles/urban_ink.jpg' },
+  { id:'quiet_sepia', get label(){return __svLocaleText("ui.0d037ceee19451c6",null,"Quiet Sepia");}, image:'assets/styles/quiet_sepia.jpg' },
+  { id:'silent_cyan', get label(){return __svLocaleText("ui.75587090e7b16a4f",null,"Silent Cyan");}, image:'assets/styles/silent_cyan.jpg' },
 ];
 
 let styleSheetCssInjected = false;
 
   const IMAGE_MODEL_CATALOG = [
-{ id:'seedream-5-0-260128', label:'Seedream 5.0', icon:'▥', description:'BytePlus Seedream 5.0 — фото-генерация высокого качества через ModelArk.' },
-{ id:'seedream-4-5-251128', label:'Seedream 4.5', icon:'▥', description:'BytePlus Seedream 4.5 — улучшенная эстетика, детализация и точность изображения.' },
-{ id:'seedream-4-0-250828', label:'Seedream 4.0', icon:'▥', description:'BytePlus Seedream 4.0 — генерация изображений и визуальных сцен через ModelArk.' },
-{ id:'nano-banana-pro', label:'Nano Banana Pro', icon:'🍌', description:'Фотореалистичные изображения, идеально подходящие для рекламы и текста.' },
-{ id:'nano-banana-2', label:'Nano Banana 2', icon:'🍌', description:'Современная генерация изображений с расширенным редактированием и композицией.' },
-{ id:'nano-banana-2-lite', label:'Nano Banana 2 Lite', icon:'🍌', description:'Быстрая и экономичная генерация изображений через Gemini 3.1 Flash Lite Image.' },
-{ id:'gpt-image-2', label:'GPT Image 2', icon:'◎', description:'Современная генерация изображений с реализмом, типографикой и контролем.' },
-{ id:'grok-pro', label:'Grok Pro', icon:'◒', description:'xAI Grok — генерация высококачественных изображений.' },
-{ id:'grok', label:'Grok', icon:'◒', description:'Генерация изображений через модель Grok.' },
-{ id:'flux-2', label:'Flux 2', icon:'△', description:'Быстрая генерация изображений в стиле Flux.' },
-{ id:'flux-2-turbo', label:'Flux 2 Turbo', icon:'△', description:'Быстрая бюджетная генерация изображений.' },
-{ id:'ideogram-3', label:'Ideogram 3.0', icon:'♨', description:'Генерация изображений с хорошей работой с текстом и постерами.' },
-{ id:'ideogram-4', label:'Ideogram 4.0', icon:'♨', description:'Новая версия Ideogram для точного текста и визуальных композиций.' },
-{ id:'recraft-v4-1', label:'Recraft V4.1', icon:'R', description:'Дизайн, иллюстрации, графика и брендовые изображения.' },
-{ id:'recraft-v3', label:'Recraft V3', icon:'R', description:'Генерация графики, иллюстраций и рекламных визуалов.' },
-{ id:'recraft-v4-1-pro', label:'Recraft V4.1 Pro', icon:'R', description:'Профессиональная версия Recraft для точной визуальной генерации.' },
-{ id:'gpt-image-1', label:'GPT Image 1', icon:'◎', description:'Генерация и редактирование изображений через OpenAI.' },
-{ id:'flux-pro-kontext', label:'FLUX Pro Text', icon:'△', description:'Модель FLUX для генерации изображений по текстовому описанию.' },
-{ id:'qwen-image', label:'Qwen Image', icon:'Q', description:'Генерация изображений через Qwen Image.' },
-{ id:'qwen-image-2-pro', label:'Qwen Image 2 Pro', icon:'Q', description:'Профессиональная версия Qwen Image для качественной генерации.' },
-{ id:'qwen-image-2', label:'Qwen Image 2', icon:'Q', description:'Новая версия Qwen Image для генерации изображений.' },
-{ id:'microsoft-mai-2-5', label:'Microsoft MAI Image 2.5', icon:'▦', description:'Модель Microsoft MAI для создания изображений.' },
-{ id:'krea-2', label:'Krea 2', icon:'✤', description:'Генерация креативных визуалов и изображений.' }
+{ id:'seedream-5-0-260128', get label(){return __svLocaleText("ui.e56fff195684a7fb",null,"Seedream 5.0");}, icon:'▥', get description(){return __svLocaleText("ui.c8311a1142bebadf",null,"BytePlus Seedream 5.0 — фото-генерация высокого качества через ModelArk.");} },
+{ id:'seedream-4-5-251128', get label(){return __svLocaleText("ui.68c5840915f72078",null,"Seedream 4.5");}, icon:'▥', get description(){return __svLocaleText("ui.ea0f41c1dc7b6030",null,"BytePlus Seedream 4.5 — улучшенная эстетика, детализация и точность изображения.");} },
+{ id:'seedream-4-0-250828', get label(){return __svLocaleText("ui.89e2755565a27c3a",null,"Seedream 4.0");}, icon:'▥', get description(){return __svLocaleText("ui.ac45a2bde5beea58",null,"BytePlus Seedream 4.0 — генерация изображений и визуальных сцен через ModelArk.");} },
+{ id:'nano-banana-pro', get label(){return __svLocaleText("ui.d5d494007dacf5f6",null,"Nano Banana Pro");}, icon:'🍌', get description(){return __svLocaleText("ui.2ded916d8e5d6447",null,"Фотореалистичные изображения, идеально подходящие для рекламы и текста.");} },
+{ id:'nano-banana-2', get label(){return __svLocaleText("ui.106c9b152aad4f12",null,"Nano Banana 2");}, icon:'🍌', get description(){return __svLocaleText("ui.0b891ada25c74d3d",null,"Современная генерация изображений с расширенным редактированием и композицией.");} },
+{ id:'nano-banana-2-lite', get label(){return __svLocaleText("ui.48f853569f33d767",null,"Nano Banana 2 Lite");}, icon:'🍌', get description(){return __svLocaleText("ui.65f616c0382fbbdb",null,"Быстрая и экономичная генерация изображений через Gemini 3.1 Flash Lite Image.");} },
+{ id:'gpt-image-2', get label(){return __svLocaleText("ui.3b2583e4e04f833b",null,"GPT Image 2");}, icon:'◎', get description(){return __svLocaleText("ui.aa2654b5d6369172",null,"Современная генерация изображений с реализмом, типографикой и контролем.");} },
+{ id:'grok-pro', get label(){return __svLocaleText("ui.67ac2115c807b8f6",null,"Grok Pro");}, icon:'◒', get description(){return __svLocaleText("ui.964cdf7b05ca4837",null,"xAI Grok — генерация высококачественных изображений.");} },
+{ id:'grok', get label(){return __svLocaleText("ui.dca61d32363b091b",null,"Grok");}, icon:'◒', get description(){return __svLocaleText("ui.9e8a7815668b7d7e",null,"Генерация изображений через модель Grok.");} },
+{ id:'flux-2', get label(){return __svLocaleText("ui.8a4af8fed3866ad8",null,"Flux 2");}, icon:'△', get description(){return __svLocaleText("ui.8fee3a7a4c850c39",null,"Быстрая генерация изображений в стиле Flux.");} },
+{ id:'flux-2-turbo', get label(){return __svLocaleText("ui.045bc240bf5752ff",null,"Flux 2 Turbo");}, icon:'△', get description(){return __svLocaleText("ui.ff2800bd43bf9045",null,"Быстрая бюджетная генерация изображений.");} },
+{ id:'ideogram-3', get label(){return __svLocaleText("ui.488a69a090add4e8",null,"Ideogram 3.0");}, icon:'♨', get description(){return __svLocaleText("ui.1d36fa0b21fc3640",null,"Генерация изображений с хорошей работой с текстом и постерами.");} },
+{ id:'ideogram-4', get label(){return __svLocaleText("ui.4237233ef44978f9",null,"Ideogram 4.0");}, icon:'♨', get description(){return __svLocaleText("ui.ec2c75804f4d3b5e",null,"Новая версия Ideogram для точного текста и визуальных композиций.");} },
+{ id:'recraft-v4-1', get label(){return __svLocaleText("ui.f05346f07738e819",null,"Recraft V4.1");}, icon:'R', get description(){return __svLocaleText("ui.bc904d4cc55ef3a7",null,"Дизайн, иллюстрации, графика и брендовые изображения.");} },
+{ id:'recraft-v3', get label(){return __svLocaleText("ui.4842ba3e724821a6",null,"Recraft V3");}, icon:'R', get description(){return __svLocaleText("ui.82666b609c13c0b7",null,"Генерация графики, иллюстраций и рекламных визуалов.");} },
+{ id:'recraft-v4-1-pro', get label(){return __svLocaleText("ui.f46b9603d9b4d5ec",null,"Recraft V4.1 Pro");}, icon:'R', get description(){return __svLocaleText("ui.600fcea8f8ac59c0",null,"Профессиональная версия Recraft для точной визуальной генерации.");} },
+{ id:'gpt-image-1', get label(){return __svLocaleText("ui.3c7d5df51145ac47",null,"GPT Image 1");}, icon:'◎', get description(){return __svLocaleText("ui.da41675bae0036da",null,"Генерация и редактирование изображений через OpenAI.");} },
+{ id:'flux-pro-kontext', get label(){return __svLocaleText("ui.df6932a6658d1f0e",null,"FLUX Pro Text");}, icon:'△', get description(){return __svLocaleText("ui.c87ce9018c46f5d6",null,"Модель FLUX для генерации изображений по текстовому описанию.");} },
+{ id:'qwen-image', get label(){return __svLocaleText("ui.727d8de399722504",null,"Qwen Image");}, icon:'Q', get description(){return __svLocaleText("ui.65596e07a5cba313",null,"Генерация изображений через Qwen Image.");} },
+{ id:'qwen-image-2-pro', get label(){return __svLocaleText("ui.045e3fef909be676",null,"Qwen Image 2 Pro");}, icon:'Q', get description(){return __svLocaleText("ui.29bb34d94c30b36e",null,"Профессиональная версия Qwen Image для качественной генерации.");} },
+{ id:'qwen-image-2', get label(){return __svLocaleText("ui.0441b6831834c6e3",null,"Qwen Image 2");}, icon:'Q', get description(){return __svLocaleText("ui.3e17b1850e1dcaaf",null,"Новая версия Qwen Image для генерации изображений.");} },
+{ id:'microsoft-mai-2-5', get label(){return __svLocaleText("ui.2980901184458023",null,"Microsoft MAI Image 2.5");}, icon:'▦', get description(){return __svLocaleText("ui.f7b7fd1d11d0c22a",null,"Модель Microsoft MAI для создания изображений.");} },
+{ id:'krea-2', get label(){return __svLocaleText("ui.bb20a818b215a83e",null,"Krea 2");}, icon:'✤', get description(){return __svLocaleText("ui.5a4b53ce712fd9f3",null,"Генерация креативных визуалов и изображений.");} }
   ];
 
  function withImageDefaults(model) {
@@ -4839,13 +4836,13 @@ let styleSheetCssInjected = false;
       { id:'16:9', label:'16:9', ratio:'16:9', icon:'16:9' }
     ],
     counts: [1, 2, 3, 4],
-    styles: [{ id:'auto', label:'Авто' }],
-    characters: [{ id:'auto', label:'Авто' }]
+    styles: [{ id:'auto', get label(){return __svLocaleText("copy.auto",null,"Авто");} }],
+    characters: [{ id:'auto', get label(){return __svLocaleText("copy.auto",null,"Авто");} }]
   }, model);
 
   const requiredStyles = [
-    { id:'auto', label:'Авто' },
-    { id:'aegean_luxury', label:'Aegean' }
+    { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Авто");} },
+    { id:'aegean_luxury', get label(){return __svLocaleText("ui.df47c81136a49170",null,"Aegean");} }
   ];
 
   const styleMap = new Map();
@@ -5132,7 +5129,7 @@ function localizedGreeting() {
   }
 
   function activeGenerationButtonLabel(status) {
-    return ['submitting', 'queued'].includes(String(status || '').toLowerCase()) ? 'В очереди' : 'Генерация…';
+    return ['submitting', 'queued'].includes(String(status || '').toLowerCase()) ? __svLocaleText("tools.queued",null,"В очереди") : __svLocaleText("ui.08866dbeacb0077f",null,"Генерация…");
   }
 
   function activeGenerationStorageKey() {
@@ -5422,7 +5419,7 @@ function localizedGreeting() {
           if (index >= 0) {
             chatMessages[index] = resolveFailureMessage(err, { mode: (jobInfo && jobInfo.mode) || '', jobId });
           }
-          toast('Ошибка генерации');
+          toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
           renderChat();
           rememberCurrentChatSpace();
           clearActiveProStudioJob(jobId);
@@ -5447,7 +5444,7 @@ function localizedGreeting() {
     const resultMode = chatTypeForMode(jobInfo.mode || result.type || 'image');
     if (resultMode !== currentChatType() || (jobInfo.model && jobInfo.model !== pickStudioModel())
         || (jobInfo.conversation_id && jobInfo.conversation_id !== currentConvId)) {
-      clearActiveProStudioJob(result.job_id || jobInfo.id); loadConversations(); toast('Генерация завершена'); return;
+      clearActiveProStudioJob(result.job_id || jobInfo.id); loadConversations(); toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена")); return;
     }
     const data = Object.assign({}, result || {});
     if (!data.frontend_model && jobInfo.model) data.frontend_model = jobInfo.model;
@@ -5496,7 +5493,7 @@ function localizedGreeting() {
     renderChat();
     rememberCurrentChatSpace();
     clearActiveProStudioJob(activeGeneration.jobId);
-    toast('Генерация завершена');
+    toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
   }
 
   const composerDraftInitialStates = JSON.parse(JSON.stringify({image:imageState,video:videoState,music:musicState,voice:voiceState,text:textState}));
@@ -5693,10 +5690,7 @@ function localizedGreeting() {
     const models = currentComposerModelList();
 
     if ((isImageMode() || isVideoMode() || isMusicMode() || isVoiceMode() || studioMode === 'text') && models.length) {
-      el.innerHTML = '<div class="image-model-sheet-title">Выберите модель</div>'
-        + '<div class="image-model-sheet-list">'
-        + models.map(imageModelButton).join('')
-        + '</div>';
+      el.innerHTML = ("<div class=\"image-model-sheet-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c4dac53b9acf5b0e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите модель</div><div class=\"image-model-sheet-list\">"+(models.map(imageModelButton).join(''))+"</div>");
       return;
     }
 
@@ -5738,10 +5732,7 @@ function localizedGreeting() {
     el.style.overflowY = 'auto';
     el.style.zIndex = '999999';
 
-    el.innerHTML = '<div class="image-model-sheet-title">Выберите модель</div>'
-      + '<div class="image-model-sheet-list">'
-      + models.map(imageModelButton).join('')
-      + '</div>';
+    el.innerHTML = ("<div class=\"image-model-sheet-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c4dac53b9acf5b0e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите модель</div><div class=\"image-model-sheet-list\">"+(models.map(imageModelButton).join(''))+"</div>");
 
     el.classList.add('show');
     if (websiteAnchorRect) {
@@ -5763,8 +5754,8 @@ function localizedGreeting() {
         { id:'9:16', label:'9:16', ratio:'9:16' }
       ],
       counts: [1, 2, 3, 4],
-      styles: [{ id:'auto', label:'Авто' }],
-      characters: [{ id:'auto', label:'Авто' }]
+      styles: [{ id:'auto', get label(){return __svLocaleText("copy.auto",null,"Авто");} }],
+      characters: [{ id:'auto', get label(){return __svLocaleText("copy.auto",null,"Авто");} }]
     }, model);
   }
 
@@ -5873,7 +5864,7 @@ function localizedGreeting() {
 
   function imageFeatureUnavailableToast(feature) {
     const label = feature === 'character' ? 'персонажей' : 'объекты';
-    toast('Выбранная AI-модель не поддерживает ' + label + '.');
+    toast(__svLocaleJoinText("ui.be772ffe616ae7e9",{value0:(''+(__svLocalePhrase(label)))},"Выбранная AI-модель не поддерживает {value0}."));
   }
 
   // =====================================================
@@ -5888,7 +5879,7 @@ function localizedGreeting() {
   // =====================================================
   function videoFeatureUnavailableToast(feature) {
     const label = feature === 'character' ? 'персонажей' : 'объекты';
-    toast('Выбранная AI-модель не поддерживает ' + label + '.');
+    toast(__svLocaleJoinText("ui.be772ffe616ae7e9",{value0:(''+(__svLocalePhrase(label)))},"Выбранная AI-модель не поддерживает {value0}."));
   }
 
   // =====================================================
@@ -5958,7 +5949,7 @@ function localizedGreeting() {
 
     const characterVal = document.getElementById('imageCharacterVal');
     if (characterVal) {
-      characterVal.textContent = character ? character.name : 'Персонаж';
+      __svLocaleAssign(characterVal,"textContent",()=>(character ? character.name : __svLocaleText("tools.character",null,"Персонаж")));
       setButtonState(characterVal, gateByModel && !capabilities.character);
       renderUploadPreviewOnButton(
         document.getElementById('imageCharacterButton'),
@@ -5967,7 +5958,7 @@ function localizedGreeting() {
     }
     const objectVal = document.getElementById('imageObjectVal');
     if (objectVal) {
-      objectVal.textContent = object ? object.name : 'Объект';
+      __svLocaleAssign(objectVal,"textContent",()=>(object ? object.name : __svLocaleText("tools.object",null,"Объект")));
       setButtonState(objectVal, gateByModel && !capabilities.object);
       renderUploadPreviewOnButton(
         document.getElementById('imageObjectButton'),
@@ -6056,9 +6047,9 @@ function renderUploadPreviewOnButton(button, urls) {
     const url = S.escapeHtml(item.url || '');
     const type = String(item.type || '').toLowerCase();
     const isVideo = type === 'video' || /\.(mp4|mov|m4v|webm)(\?|$)/i.test(item.url || '');
-    return '<span class="image-upload-control-bg-cell">' + (isVideo
-      ? '<video src="' + url + '" muted playsinline preload="metadata"></video><em>VID</em>'
-      : '<img src="' + url + '" alt="" decoding="async" />') + '</span>';
+    return ("<span class=\"image-upload-control-bg-cell\">"+(isVideo
+      ? ("<video src=\""+(url)+"\" muted playsinline preload=\"metadata\"></video><em data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.36bffc272dde7b10&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">VID</em>")
+      : '<img src="' + url + '" alt="" decoding="async" />')+"</span>");
   }).join('');
   button.classList.add('has-upload-preview');
 }
@@ -6105,13 +6096,13 @@ function renderVideoStartPreview() {
     button.hidden = !supported && !isWebEmbed();
     button.disabled = isWebEmbed() && !supported;
     button.dataset.frameSupported = supported ? 'true' : 'false';
-    button.title = supported ? '' : (isWebEmbed() ? 'Choose a video model that supports a Start Frame' : 'Выберите модель с поддержкой начального кадра');
+    __svLocaleAssign(button,"title",()=>(supported ? '' : (isWebEmbed() ? __svLocaleText("ui.63b7147b9e6e295e",null,"Choose a video model that supports a Start Frame") : __svLocaleText("ui.64a480af0358eef2",null,"Выберите модель с поддержкой начального кадра"))));
   }
   setFramePreview(button, videoState.startImage || '', 'start image');
   const label = button && button.querySelector(':scope > span:last-child');
-  if (label) label.textContent = isWebEmbed()
-    ? (videoState.startImage ? 'Start image selected' : 'Start image')
-    : (videoState.startImage ? 'Начальное изображение выбрано' : 'Начальное изображение');
+  if (label) __svLocaleAssign(label,"textContent",()=>(isWebEmbed()
+    ? (videoState.startImage ? __svLocaleText("studio.start_image_selected",null,"Start image selected") : __svLocaleText("detail.start_image",null,"Start image"))
+    : (videoState.startImage ? __svLocaleText("studio.start_image_selected",null,"Начальное изображение выбрано") : __svLocaleText("detail.start_image",null,"Начальное изображение"))));
 }
 
 // =====================================================
@@ -6125,13 +6116,13 @@ function renderVideoEndPreview() {
     button.hidden = !supported && !isWebEmbed();
     button.disabled = isWebEmbed() && !supported;
     button.dataset.frameSupported = supported ? 'true' : 'false';
-    button.title = supported ? '' : (isWebEmbed() ? 'Choose a video model that supports an End Frame' : 'Выберите модель с поддержкой конечного кадра');
+    __svLocaleAssign(button,"title",()=>(supported ? '' : (isWebEmbed() ? __svLocaleText("ui.351f04786c777d1f",null,"Choose a video model that supports an End Frame") : __svLocaleText("ui.368f2eb2955f4abe",null,"Выберите модель с поддержкой конечного кадра"))));
   }
   setFramePreview(button, videoState.endImage || '', 'end image');
   const label = button && button.querySelector(':scope > span:last-child');
-  if (label) label.textContent = isWebEmbed()
-    ? (videoState.endImage ? 'End frame selected' : 'End frame')
-    : (videoState.endImage ? 'Конечный образ выбран' : 'Конечный образ');
+  if (label) __svLocaleAssign(label,"textContent",()=>(isWebEmbed()
+    ? (videoState.endImage ? __svLocaleText("studio.end_frame_selected",null,"End frame selected") : __svLocaleText("tools.end_frame",null,"End frame"))
+    : (videoState.endImage ? __svLocaleText("status.end_look",null,"Конечный образ выбран") : __svLocaleText("ui.8961c918fb1f97fb",null,"Конечный образ"))));
 }
 
 // =====================================================
@@ -6152,11 +6143,11 @@ function renderVideoReferencesPreview() {
   const refsCount = currentVideoReferenceImages().length;
   const hasVideo = !!referenceVideo;
   if (label) {
-    label.textContent = uploading
-      ? 'Загрузка медиа...'
+    __svLocaleAssign(label,"textContent",()=>(uploading
+      ? __svLocaleText("ui.289400686e1d3cdb",null,"Загрузка медиа...")
       : hasVideo
-      ? ('Видео выбрано' + (refsCount ? ' · +' + refsCount : ''))
-      : (refsCount ? ('Референсы · ' + refsCount) : 'Добавить');
+      ? (__svLocaleJoinText("ui.67252c60078bcbda",{value0:(''+(refsCount ? ' · +' + refsCount : ''))},"Видео выбрано{value0}"))
+      : (refsCount ? (__svLocaleJoinText("ui.c7bc5b2e6ea1ba58",{value0:(''+(refsCount))},"Референсы · {value0}")) : __svLocaleText("copy.add",null,"Добавить"))));
   }
   let badge = button.querySelector(':scope > .video-reference-control-badge');
   if (referenceVideo) {
@@ -6165,7 +6156,7 @@ function renderVideoReferencesPreview() {
       badge.className = 'video-reference-control-badge';
       button.insertBefore(badge, button.firstChild);
     }
-    badge.textContent = 'VID';
+    __svLocaleAssign(badge,"textContent",()=>(__svLocaleText("ui.36bffc272dde7b10",null,"VID")));
     button.classList.add('has-video-reference');
   } else {
     if (badge) badge.remove();
@@ -6203,7 +6194,7 @@ function renderVideoReferencesPreview() {
     const blockLabel = uploadsBlock.querySelector('.video-uploads-block-label');
     if (blockLabel) {
       if (!blockLabel.dataset.label) blockLabel.dataset.label = blockLabel.textContent;
-      blockLabel.textContent = character ? (character.name || 'Персонаж') : blockLabel.dataset.label;
+      __svLocaleAssign(blockLabel,"textContent",()=>(character ? (character.name || __svLocaleText("tools.character",null,"Персонаж")) : blockLabel.dataset.label));
     }
     button.classList.toggle('is-locked', !!character);
     const characterButton = document.getElementById('videoCharacterButton');
@@ -6248,9 +6239,9 @@ function renderVideoEditPreview() {
     if (preview) preview.remove();
     button.classList.remove('has-video-edit-preview');
     button.classList.remove('is-uploading');
-    if (title) title.textContent = 'Загрузите видео-референс';
+    if (title) __svLocaleAssign(title,"textContent",()=>(__svLocaleText("wf.video_reference",null,"Загрузите видео-референс")));
     const limits = currentReferenceVideoLimits();
-    if (hint) hint.textContent = limits && typeof limits.video_max_seconds === 'number' ? 'Input video: ' + (limits.video_min_seconds || 0) + '–' + limits.video_max_seconds + ' seconds' : 'Input video limits depend on the selected model';
+    if (hint) __svLocaleAssign(hint,"textContent",()=>(limits && typeof limits.video_max_seconds === 'number' ? __svLocaleJoinText("ui.40bf948719e4f74f",{value0:(''+(limits.video_min_seconds || 0)),value1:(''+(limits.video_max_seconds))},"Input video: {value0}–{value1} seconds") : __svLocaleText("ui.8d247e48b101efb3",null,"Input video limits depend on the selected model")));
     return;
   }
   if (!preview) {
@@ -6258,9 +6249,9 @@ function renderVideoEditPreview() {
     preview.className = 'studio-video-edit-preview';
     button.insertBefore(preview, button.firstChild);
   }
-  preview.innerHTML = '<video src="' + S.escapeHtml(url) + '" autoplay loop muted playsinline preload="auto" webkit-playsinline oncanplay="this.play().catch(()=>{})" onloadeddata="this.play().catch(()=>{})"></video><span>' + (uploading ? '...' : 'VID') + '</span>';
-  if (title) title.textContent = uploading ? 'Видео загружается' : 'Видео выбрано';
-  if (hint) hint.textContent = uploading ? 'Подождите завершения загрузки' : 'Нажмите, чтобы заменить файл';
+  preview.innerHTML = ("<video src=\""+(S.escapeHtml(url))+"\" autoplay loop muted playsinline preload=\"auto\" webkit-playsinline oncanplay=\"this.play().catch(()=>{})\" onloadeddata=\"this.play().catch(()=>{})\"></video><span data-i18n-lookup=\"[0]\">"+(uploading ? '...' : __svLocaleText("ui.36bffc272dde7b10",null,"VID"))+"</span>");
+  if (title) __svLocaleAssign(title,"textContent",()=>(uploading ? __svLocaleText("surface.uploading_video",null,"Видео загружается") : __svLocaleText("wf.video_selected",null,"Видео выбрано")));
+  if (hint) __svLocaleAssign(hint,"textContent",()=>(uploading ? __svLocaleText("ui.d07a12effa8dc13a",null,"Подождите завершения загрузки") : __svLocaleText("ui.94ce88c8fc14e0d1",null,"Нажмите, чтобы заменить файл")));
   button.classList.add('has-video-edit-preview');
   button.classList.toggle('is-uploading', !!uploading);
 }
@@ -6620,8 +6611,8 @@ function ensurePhotoCatalogModal() {
   modal.className = 'photo-tool-modal photo-catalog-modal';
   modal.onclick = closePhotoCatalog;
   modal.innerHTML = '<section class="photo-tool-dialog photo-catalog-dialog" role="dialog" aria-modal="true" onclick="event.stopPropagation()">'
-    + '<header class="photo-tool-head"><div><small>Быстрый генератор</small><h3>Каталог изображений</h3></div>'
-    + '<button type="button" aria-label="Закрыть" onclick="SYLVEX.closePhotoCatalog(event)">×</button></header>'
+    + "<header class=\"photo-tool-head\"><div><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.quick_generator&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Быстрый генератор</small><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;guide.image_catalog&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Каталог изображений</h3></div>"
+    + "<button type=\"button\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closePhotoCatalog(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button></header>"
     + '<div id="photoCatalogGrid" class="photo-catalog-grid"></div>'
     + '</section>';
   document.body.appendChild(modal);
@@ -6644,7 +6635,7 @@ async function loadPhotoCatalog(force) {
       popular_references:normalizeItems(source.popular_references, 'popular_references'), objects:normalizeItems(source.objects, 'objects'),
     };
     quickImageCatalogCache.styles = IMAGE_STYLE_SHEET_ITEMS.filter((item) => item.id !== 'auto' && item.image).map((item) => ({
-      id:item.id, url:item.image, title:item.label, description:'Встроенный стиль Pro Studio', prompt:'', kind:'styles', source:'prostudio_style', styleId:item.id,
+      id:item.id, url:item.image, title:item.label, get description(){return __svLocaleText("ui.4b7d841b7abbd367",null,"Встроенный стиль Pro Studio");}, prompt:'', kind:'styles', source:'prostudio_style', styleId:item.id,
     })).concat(quickImageCatalogCache.styles);
     quickImageCatalogCache.objects = imageObjects().map((item) => ({
       id:String(item.id || ''), url:String(visualPreviewUrl(item) || ''), title:String(item.name || item.title || 'Объект'),
@@ -6675,15 +6666,12 @@ function renderPhotoCatalog() {
   if (!grid) return;
   const entries = photoCatalogItems();
   if (!entries.length) {
-    grid.innerHTML = '<div class="photo-catalog-empty">В каталоге пока нет изображений.</div>';
+    grid.innerHTML = "<div class=\"photo-catalog-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3b30006c8e038bfe&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">В каталоге пока нет изображений.</div>";
     return;
   }
   grid.innerHTML = entries.map(({ item, section }) => {
     const hideTitle = section === 'references' || section === 'popular_references';
-    return '<button class="photo-catalog-card square ' + (hideTitle ? 'no-caption' : 'minimal-caption') + '" type="button" onclick="SYLVEX.selectPhotoCatalogItem(event,\'' + S.escapeHtml(item.id) + '\',\'\',\'' + section + '\')">'
-    + '<img src="' + S.escapeHtml(item.url) + '" alt="' + S.escapeHtml(item.title) + '" loading="lazy" decoding="async" onload="SYLVEX.syncPhotoCatalogCardRatio(event)" />'
-    + (hideTitle ? '' : '<span><b>' + S.escapeHtml(item.title) + '</b></span>')
-    + '</button>';
+    return ("<button class=\"photo-catalog-card square "+(hideTitle ? 'no-caption' : 'minimal-caption')+"\" type=\"button\" onclick=\"SYLVEX.selectPhotoCatalogItem(event,'"+(S.escapeHtml(item.id))+"','','"+(section)+"')\"><img src=\""+(S.escapeHtml(item.url))+"\" alt=\""+(S.escapeHtml(item.title))+"\" loading=\"lazy\" decoding=\"async\" onload=\"SYLVEX.syncPhotoCatalogCardRatio(event)\" />"+(hideTitle ? '' : '<span><b>' + S.escapeHtml(item.title) + '</b></span>')+"</button>");
   }).join('');
 }
 
@@ -6783,7 +6771,7 @@ async function openPhotoCatalog(e) {
   modal.classList.add('show');
   watchCatalogWorkspace(modal, modal.querySelector('.photo-catalog-dialog'), modal.querySelector('.photo-tool-head button'));
   const grid = document.getElementById('photoCatalogGrid');
-  if (grid) grid.innerHTML = '<div class="photo-catalog-empty">Загружаем каталог…</div>';
+  if (grid) grid.innerHTML = "<div class=\"photo-catalog-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.loading_catalog&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загружаем каталог…</div>";
   await loadPhotoCatalog(false);
   renderPhotoCatalog();
 }
@@ -6805,17 +6793,17 @@ function ensureQuickImageDetailModal() {
   // the left, its title and description, the upload area, Generate.
   modal = document.createElement('div'); modal.id = 'quickImageDetailModal'; modal.className = 'video-template-modal-backdrop quick-image-detail-modal'; modal.onclick = closeQuickImageDetail;
   modal.innerHTML = '<div class="video-template-modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">'
-    + '<button class="video-template-modal-close" type="button" aria-label="Закрыть" onclick="SYLVEX.closeQuickImageDetail(event)">×</button>'
+    + "<button class=\"video-template-modal-close\" type=\"button\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closeQuickImageDetail(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button>"
     + '<div class="video-template-preview"><img id="quickImageDetailImage" alt="" /></div>'
     + '<div class="video-template-details">'
-    + '<h3 id="quickImageDetailTitle">Изображение</h3><p id="quickImageDetailDescription"></p>'
+    + "<h3 id=\"quickImageDetailTitle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Изображение</h3><p id=\"quickImageDetailDescription\"></p>"
     + '<button id="quickImageDetailUpload" class="video-template-upload" type="button" onclick="SYLVEX.openQuickImageDetailFile(event)" ondblclick="SYLVEX.removeQuickImageDetailFile(event)">'
-    + '<span class="video-template-upload-icon">▧</span><b>Загрузить изображение</b><small>PNG, JPG или вставьте из буфера обмена</small>'
+    + "<span class=\"video-template-upload-icon\">▧</span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;att_image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загрузить изображение</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6c1767bf82f6de72&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">PNG, JPG или вставьте из буфера обмена</small>"
     + '<i class="quick-image-detail-remove" role="button" aria-label="Убрать фото" onclick="SYLVEX.removeQuickImageDetailFile(event)">×</i></button>'
     + '<input id="quickImageDetailFile" type="file" accept="image/*" hidden onchange="SYLVEX.onQuickImageDetailFile(event)" />'
     + '<div id="quickImageDetailFields" class="quick-image-detail-fields"></div>'
     + '<textarea id="quickImageDetailPrompt" placeholder="Кратко опишите желаемый результат (необязательно)"></textarea>'
-    + '<button id="quickImageDetailGenerate" class="video-template-generate" type="button" disabled onclick="SYLVEX.generateQuickImageDetail(event)">Сгенерировать</button>'
+    + "<button id=\"quickImageDetailGenerate\" class=\"video-template-generate\" type=\"button\" disabled onclick=\"SYLVEX.generateQuickImageDetail(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ab5e1191a766954c&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сгенерировать</button>"
     + '</div></div>';
   document.body.appendChild(modal); return modal;
 }
@@ -6823,15 +6811,15 @@ function ensureQuickImageDetailModal() {
 function quickImageStyleFields(item) {
   const id = String(item && item.id || '');
   if (id === 'photo_09' || id === 'photo_37') return [
-    {key:'artist',label:'Имя исполнителя'}, {key:'song',label:'Название песни'}, {key:'album_cover',label:'Обложка альбома',type:'image'},
+    {key:'artist',get label(){return __svLocaleText("ui.bf71c8be58259dea",null,"Имя исполнителя");}}, {key:'song',get label(){return __svLocaleText("ui.5de79c8e24502533",null,"Название песни");}}, {key:'album_cover',get label(){return __svLocaleText("guide.album_cover",null,"Обложка альбома");},type:'image'},
   ];
   if (id === 'photo_29') return [
-    {key:'beanie_color',label:'Цвет шапки'}, {key:'beanie_stickers',label:'Стикеры: смайлики, флаг или значки'},
+    {key:'beanie_color',get label(){return __svLocaleText("ui.e57f3f2e9ec815aa",null,"Цвет шапки");}}, {key:'beanie_stickers',get label(){return __svLocaleText("ui.48929d38f84a6589",null,"Стикеры: смайлики, флаг или значки");}},
   ];
   if (id === 'photo_32') return [
-    {key:'instagram_username',label:'Никнейм'}, {key:'instagram_display_name',label:'Имя'},
-    {key:'instagram_caption',label:'Подпись'}, {key:'instagram_likes',label:'Количество лайков'},
-    {key:'instagram_location',label:'Место'}, {key:'instagram_profile_image',label:'Фото профиля',type:'image'},
+    {key:'instagram_username',get label(){return __svLocaleText("ui.eaa2da0f74c15070",null,"Никнейм");}}, {key:'instagram_display_name',get label(){return __svLocaleText("step.name",null,"Имя");}},
+    {key:'instagram_caption',get label(){return __svLocaleText("ui.2656ce5536a3ac82",null,"Подпись");}}, {key:'instagram_likes',get label(){return __svLocaleText("ui.4a2a0f5ffa8fbde8",null,"Количество лайков");}},
+    {key:'instagram_location',get label(){return __svLocaleText("ui.4649b302d2a0ef1e",null,"Место");}}, {key:'instagram_profile_image',get label(){return __svLocaleText("ui.ac2bc7996b5d910f",null,"Фото профиля");},type:'image'},
   ];
   return [];
 }
@@ -6840,8 +6828,8 @@ function renderQuickImageDetailFields(item) {
   const host = document.getElementById('quickImageDetailFields'); if (!host) return;
   const fields = quickImageStyleFields(item);
   host.innerHTML = fields.map((field) => field.type === 'image'
-    ? '<button type="button" class="quick-image-extra-upload" data-extra-upload="' + field.key + '" onclick="SYLVEX.openQuickImageExtraFile(event,\'' + field.key + '\')"><span>＋</span><b>' + field.label + '</b></button><input id="quickImageExtra_' + field.key + '" type="file" accept="image/*" hidden onchange="SYLVEX.onQuickImageExtraFile(event,\'' + field.key + '\')" />'
-    : '<label><span>' + field.label + '</span><input type="text" data-quick-image-field="' + field.key + '" placeholder="' + field.label + '" /></label>').join('');
+    ? ("<button type=\"button\" class=\"quick-image-extra-upload\" data-extra-upload=\""+(field.key)+"\" onclick=\"SYLVEX.openQuickImageExtraFile(event,'"+(field.key)+"')\"><span>＋</span><b>"+(field.label)+"</b></button><input id=\"quickImageExtra_"+(field.key)+"\" type=\"file\" accept=\"image/*\" hidden onchange=\"SYLVEX.onQuickImageExtraFile(event,'"+(field.key)+"')\" />")
+    : ("<label><span>"+(field.label)+"</span><input type=\"text\" data-quick-image-field=\""+(field.key)+"\" placeholder=\""+(field.label)+"\" /></label>")).join('');
 }
 
 function selectPhotoCatalogItem(e, id, source, section) {
@@ -6867,12 +6855,12 @@ function selectPhotoCatalogItem(e, id, source, section) {
   // Under the fitted picture: the same picture, blurred, filling the side.
   const preview = document.querySelector('#quickImageDetailModal .video-template-preview');
   if (preview) preview.style.setProperty('--catalog-backdrop', 'url("' + String(item.url || '').replace(/["\\]/g, '\\$&') + '")');
-  document.getElementById('quickImageDetailDescription').textContent = item.description || (item.kind === 'styles' ? 'Загрузите своё фото — стиль применится автоматически.' : 'Загрузите своё фото и при необходимости уточните результат.');
+  __svLocaleAssign(document.getElementById('quickImageDetailDescription'),"textContent",()=>(item.description || (item.kind === 'styles' ? __svLocaleText("ui.f6fe3af67df0fdb1",null,"Загрузите своё фото — стиль применится автоматически.") : __svLocaleText("ui.21508ec709b0fbb8",null,"Загрузите своё фото и при необходимости уточните результат."))));
   const prompt = document.getElementById('quickImageDetailPrompt'); prompt.value = ''; prompt.hidden = item.kind === 'styles';
   renderQuickImageDetailFields(item);
-  const upload = document.getElementById('quickImageDetailUpload'); upload.classList.remove('has-image'); upload.style.backgroundImage = ''; upload.querySelector('b').textContent = 'Загрузить изображение';
+  const upload = document.getElementById('quickImageDetailUpload'); upload.classList.remove('has-image'); upload.style.backgroundImage = ''; __svLocaleAssign(upload.querySelector('b'),"textContent",()=>(__svLocaleText("att_image",null,"Загрузить изображение")));
   const generateButton = document.getElementById('quickImageDetailGenerate');
-  generateButton.disabled = true; generateButton.hidden = false; generateButton.textContent = 'Сгенерировать'; generateButton.classList.remove('is-ready');
+  generateButton.disabled = true; generateButton.hidden = false; __svLocaleAssign(generateButton,"textContent",()=>(__svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать"))); generateButton.classList.remove('is-ready');
   modal.classList.add('show');
 }
 
@@ -6896,9 +6884,9 @@ function removeQuickImageDetailFile(e) {
   if (state.previewUrl) { try { URL.revokeObjectURL(state.previewUrl); } catch (_) {} }
   state.uploadedUrl = ''; state.previewUrl = '';
   const upload = document.getElementById('quickImageDetailUpload');
-  if (upload) { upload.classList.remove('has-image', 'is-uploading'); upload.style.backgroundImage = ''; upload.querySelector('b').textContent = 'Загрузить изображение'; }
+  if (upload) { upload.classList.remove('has-image', 'is-uploading'); upload.style.backgroundImage = ''; __svLocaleAssign(upload.querySelector('b'),"textContent",()=>(__svLocaleText("att_image",null,"Загрузить изображение"))); }
   const button = document.getElementById('quickImageDetailGenerate');
-  if (button) { button.hidden = false; button.disabled = true; button.textContent = 'Сгенерировать'; button.classList.remove('is-ready'); }
+  if (button) { button.hidden = false; button.disabled = true; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать"))); button.classList.remove('is-ready'); }
 }
 S.removeQuickImageDetailFile = removeQuickImageDetailFile;
 function openQuickImageExtraFile(e, key) { if (e) { e.preventDefault(); e.stopPropagation(); } const input = document.getElementById('quickImageExtra_' + key); if (input) { input.value = ''; input.click(); } }
@@ -6908,26 +6896,26 @@ async function onQuickImageExtraFile(e, key) {
   try {
     const url = await uploadProStudioMediaFile(file, 'image'); quickImageDetailState.extraUploads[key] = url;
     if (button) { button.classList.remove('uploading'); button.classList.add('has-image'); button.style.backgroundImage = 'url("' + String(url).replace(/["\\]/g, '\\$&') + '")'; }
-  } catch (error) { if (button) button.classList.remove('uploading'); toast((error && error.message) || 'Не удалось загрузить изображение'); }
+  } catch (error) { if (button) button.classList.remove('uploading'); toast((error && __svLocaleError(error.message)) || __svLocaleText("feedback.upload_image",null,"Не удалось загрузить изображение")); }
 }
 async function onQuickImageDetailFile(e) {
   const file = e && e.target && e.target.files && e.target.files[0]; if (!file || !quickImageDetailState) return;
   const upload = document.getElementById('quickImageDetailUpload'); const button = document.getElementById('quickImageDetailGenerate');
   quickImageDetailState.uploading = true;
-  if (button) { button.hidden = false; button.disabled = true; button.textContent = 'Загрузка фото…'; }
+  if (button) { button.hidden = false; button.disabled = true; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("editor.uploading_photo",null,"Загрузка фото…"))); }
   if (quickImageDetailState.previewUrl) { try { URL.revokeObjectURL(quickImageDetailState.previewUrl); } catch (_) {} }
   quickImageDetailState.previewUrl = URL.createObjectURL(file);
-  if (upload) { upload.classList.add('has-image', 'is-uploading'); upload.style.backgroundImage = 'url("' + quickImageDetailState.previewUrl + '")'; upload.querySelector('b').textContent = 'Загрузка…'; }
+  if (upload) { upload.classList.add('has-image', 'is-uploading'); upload.style.backgroundImage = 'url("' + quickImageDetailState.previewUrl + '")'; __svLocaleAssign(upload.querySelector('b'),"textContent",()=>(__svLocaleText("copy.loading",null,"Загрузка…"))); }
   try {
     quickImageDetailState.uploadedUrl = await uploadProStudioMediaFile(file, 'image');
     if (upload) { upload.classList.remove('is-uploading'); upload.querySelector('b').textContent = ''; }
-    if (button) { button.hidden = false; button.disabled = false; button.textContent = 'Сгенерировать'; button.classList.add('is-ready'); button.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    if (button) { button.hidden = false; button.disabled = false; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать"))); button.classList.add('is-ready'); button.scrollIntoView({behavior:'smooth',block:'nearest'}); }
   }
   catch (error) {
-    toast((error && error.message) || 'Не удалось загрузить фото');
+    toast((error && __svLocaleError(error.message)) || __svLocaleText("wf.upload_photo_failed",null,"Не удалось загрузить фото"));
     quickImageDetailState.uploadedUrl = '';
     if (upload) { upload.classList.remove('is-uploading'); upload.querySelector('b').textContent = ''; }
-    if (button) { button.hidden = false; button.disabled = true; button.textContent = 'Повторите загрузку'; button.classList.remove('is-ready'); }
+    if (button) { button.hidden = false; button.disabled = true; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("surface.retry_upload",null,"Повторите загрузку"))); button.classList.remove('is-ready'); }
   }
   finally { quickImageDetailState.uploading = false; }
 }
@@ -7054,12 +7042,12 @@ function renderEditSessionList(){
   sortEditSessions(editSessions);
   host.innerHTML=editSessions.length?editSessions.map(item=>{
     const active=item.id===editWorkspaceState.sessionId;
-    const title=safe(item.title),details=item.count+' · '+safe(new Date(item.updatedAt).toLocaleDateString());
-    const open='<button type="button" class="'+(shared?'sx-sidebar-history-item':'edit-session-item')+(active?' active':'')+'" data-edit-session="'+safe(item.id)+'" '+(active?'aria-current="true" ':'')+'data-history-title="'+title+' · '+details+'" '+(editWorkspaceLocked()?'disabled':'')+'>'+(shared?'<span class="sx-sidebar-history-text"><span class="history-title-copy">'+title+'</span>'+(item.pinned?historyPinIcon():'')+'</span>':'<img src="'+safe(item.preview_url)+'" alt=""><span><b><span class="history-title-copy">'+title+'</span>'+(item.pinned?historyPinIcon():'')+'</b><small>'+details+'</small></span>')+'</button>';
-    const menu='<details class="history-item-menu"><summary aria-label="Workspace actions">•••</summary><div role="menu"><button type="button" role="menuitem" data-edit-session-action="rename" data-edit-session-id="'+safe(item.id)+'">Rename</button><button type="button" role="menuitem" data-edit-session-action="pin" data-edit-session-id="'+safe(item.id)+'">'+(item.pinned?'Unpin':'Pin')+'</button><button type="button" role="menuitem" class="danger" data-edit-session-action="delete" data-edit-session-id="'+safe(item.id)+'">Delete</button></div></details>';
+    const title=safe(item.title),details=item.count+' · '+safe(__svLocaleFormat(new Date(item.updatedAt),"toLocaleDateString",[]));
+    const open=("<button type=\"button\" class=\""+(shared?'sx-sidebar-history-item':'edit-session-item')+""+(active?' active':'')+"\" data-edit-session=\""+(safe(item.id))+"\" "+(active?'aria-current="true" ':'')+"data-history-title=\""+(title)+" · "+(details)+"\" "+(editWorkspaceLocked()?'disabled':'')+">"+(shared?'<span class="sx-sidebar-history-text"><span class="history-title-copy">'+title+'</span>'+(item.pinned?historyPinIcon():'')+'</span>':("<img src=\""+(safe(item.preview_url))+"\" alt=\"\"><span><b><span class=\"history-title-copy\">"+(title)+"</span>"+(item.pinned?historyPinIcon():'')+"</b><small>"+(details)+"</small></span>"))+"</button>");
+    const menu=("<details class=\"history-item-menu\"><summary aria-label=\"Workspace actions\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;surface.workspace_actions&quot;}\">•••</summary><div role=\"menu\"><button type=\"button\" role=\"menuitem\" data-edit-session-action=\"rename\" data-edit-session-id=\""+(safe(item.id))+"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.rename&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Rename</button><button type=\"button\" role=\"menuitem\" data-edit-session-action=\"pin\" data-edit-session-id=\""+(safe(item.id))+"\" data-i18n-lookup=\"[0]\">"+(item.pinned?__svLocaleText("copy.unpin",null,"Unpin"):__svLocaleText("copy.pin",null,"Pin"))+"</button><button type=\"button\" role=\"menuitem\" class=\"danger\" data-edit-session-action=\"delete\" data-edit-session-id=\""+(safe(item.id))+"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Delete</button></div></details>");
     return '<div class="'+(shared?'sx-sidebar-history-row':'edit-session-row')+'">'+open+menu+'</div>';
-  }).join(''):'<p class="'+(shared?'sx-sidebar-history-empty':'edit-session-empty')+'">Your workspaces will appear here</p>';
-  if(editSessionsHasMore)host.insertAdjacentHTML('beforeend','<button class="'+(shared?'sx-sidebar-history-item':'edit-session-more')+'" type="button" onclick="SYLVEX.loadMoreEditSessions(event)">Show more</button>');
+  }).join(''):("<p class=\""+(shared?'sx-sidebar-history-empty':'edit-session-empty')+"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.2beb3d414d54614f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Your workspaces will appear here</p>");
+  if(editSessionsHasMore)host.insertAdjacentHTML('beforeend',("<button class=\""+(shared?'sx-sidebar-history-item':'edit-session-more')+"\" type=\"button\" onclick=\"SYLVEX.loadMoreEditSessions(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.more&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Show more</button>"));
   host.onclick=e=>{const action=e.target.closest('[data-edit-session-action]');if(action){e.preventDefault();e.stopPropagation();void manageEditSession(action.dataset.editSessionId,action.dataset.editSessionAction);return}const button=e.target.closest('[data-edit-session]');if(button)void openEditSession(button.dataset.editSession);};
   const status=document.getElementById('editSessionSync');if(status)status.textContent=editSessionSyncStatus;
   const newButton=document.getElementById('editSidebarNew');if(newButton)newButton.disabled=editWorkspaceLocked();
@@ -7069,7 +7057,7 @@ async function manageEditSession(id,action){
   let state=editSessionLocalStates.get(id)||(id===editWorkspaceState.sessionId?editSessionSnapshot():null);
   if(!state&&editSessionAccountOwner())try{const response=await fetch('/api/public/prostudio/edit-sessions/'+encodeURIComponent(id),{cache:'no-store'});if(response.ok)state=(await response.json()).state}catch(_){}
   if(action==='delete'){
-    if(!window.confirm('Delete this Edit workspace?'))return;
+    if(!window.confirm(__svLocaleText("editor_notice.delete_edit",null,"Delete this Edit workspace?")))return;
     editSessionLocalStates.delete(id);editSessions=editSessions.filter(item=>item.id!==id);writeEditSessionLocal();renderEditSessionList();
     if(editSessionAccountOwner())void fetch('/api/public/prostudio/edit-sessions/'+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});
     if(id===editWorkspaceState.sessionId){resetEditWorkspaceSurface();Object.assign(editWorkspaceState,createEditWorkspaceState());renderEditWorkspace();writeEditSessionLocal()}
@@ -7192,7 +7180,7 @@ async function openEditSession(id,refresh=false){
   let state=editSessionLocalStates.get(id);
   try{
     if(!state?.localUnsynced){const response=await fetch('/api/public/prostudio/edit-sessions/'+encodeURIComponent(id),{cache:'no-store'});if(!response.ok)throw new Error();state=(await response.json()).state;}
-  }catch(_){if(!state){editWorkspaceToast('Could not open the workspace. Please try again.');return;}}
+  }catch(_){if(!state){editWorkspaceToast(__svLocaleText("ui.c6ab02bde774590f",null,"Could not open the workspace. Please try again."));return;}}
   if(owner!==editSessionsOwner||owner!==editSessionOwner()||version!==editSessionOpenVersion||editWorkspaceLocked())return;
   if(!editWorkspaceHasContent(state)||state.sessionId!==id)return;
   resetEditWorkspaceSurface();restoreEditSessionState(state);editSessionLocalStates.set(id,state);writeEditSessionLocal();renderEditWorkspace();void recoverEditSessionJob();
@@ -7267,8 +7255,8 @@ function mountEditWorkspaceSidebar(root){
   const studioShell=document.getElementById('sxStudioShell'),wasInert=studioShell?.inert;
   if(studioShell)studioShell.inert=true;
   const history=document.createElement('section');history.id='editSidebarHistory';history.className='sx-sidebar-history';
-  history.setAttribute('aria-label','Edit history');
-  history.innerHTML='<button type="button" id="editSidebarNew" class="sx-sidebar-newchat" title="New workspace" aria-label="New workspace" onclick="SYLVEX.newEditWorkspace(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New workspace</span></button><div class="edit-sidebar-history-heading">Edit history</div><div id="editSessionList" class="sx-sidebar-history-list"></div><small id="editSessionSync" aria-live="polite"></small>';
+  __svLocaleAttr(history,"aria-label",()=>(__svLocaleText("wf.edit_history",null,"Edit history")));
+  history.innerHTML="<button type=\"button\" id=\"editSidebarNew\" class=\"sx-sidebar-newchat\" title=\"New workspace\" aria-label=\"New workspace\" onclick=\"SYLVEX.newEditWorkspace(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;wf.new_workspace&quot;,&quot;aria-label&quot;:&quot;wf.new_workspace&quot;}\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.new_workspace&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">New workspace</span></button><div class=\"edit-sidebar-history-heading\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.edit_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Edit history</div><div id=\"editSessionList\" class=\"sx-sidebar-history-list\"></div><small id=\"editSessionSync\" aria-live=\"polite\"></small>";
   sidebar.insertBefore(history,sidebar.querySelector('.sx-sidebar-bottom'));
   sidebar.classList.add('has-edit-history');
   setStudioSidebarActiveMode('edit');
@@ -7279,7 +7267,7 @@ function mountEditWorkspaceSidebar(root){
 }
 function editWorkspaceSidebar(){
   if(document.getElementById('sxSidebar'))return '';
-  return '<button type="button" class="edit-sidebar-toggle" aria-label="Edit history" aria-expanded="'+editWorkspaceState.sidebarOpen+'" onclick="SYLVEX.toggleEditWorkspaceSidebar(event)">☰</button><aside class="edit-workspace-sidebar" aria-label="Edit menu"><header><b>Edit</b><button type="button" aria-label="Collapse menu" onclick="SYLVEX.toggleEditWorkspaceSidebar(event)">‹</button></header><nav aria-label="Studio modes"><button type="button" onclick="SYLVEX.leaveEditWorkspace(event,\'chat\')">Pro Studio</button><button type="button" onclick="SYLVEX.leaveEditWorkspace(event,\'grid\')">Grid Mode</button><button type="button" aria-current="page">Edit</button></nav><button type="button" class="edit-session-new" onclick="SYLVEX.newEditWorkspace(event)">＋ New workspace</button><h3>Edit history</h3><div id="editSessionList"></div><small id="editSessionSync" aria-live="polite"></small></aside>';
+  return ("<button type=\"button\" class=\"edit-sidebar-toggle\" aria-label=\"Edit history\" aria-expanded=\""+(editWorkspaceState.sidebarOpen)+"\" onclick=\"SYLVEX.toggleEditWorkspaceSidebar(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;wf.edit_history&quot;}\">☰</button><aside class=\"edit-workspace-sidebar\" aria-label=\"Edit menu\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.edit_menu&quot;}\"><header><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.edit&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Edit</b><button type=\"button\" aria-label=\"Collapse menu\" onclick=\"SYLVEX.toggleEditWorkspaceSidebar(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;detail.collapse&quot;}\">‹</button></header><nav aria-label=\"Studio modes\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;nav.studio_modes&quot;}\"><button type=\"button\" onclick=\"SYLVEX.leaveEditWorkspace(event,'chat')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav_studio&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Pro Studio</button><button type=\"button\" onclick=\"SYLVEX.leaveEditWorkspace(event,'grid')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.grid_mode&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Grid Mode</button><button type=\"button\" aria-current=\"page\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.edit&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Edit</button></nav><button type=\"button\" class=\"edit-session-new\" onclick=\"SYLVEX.newEditWorkspace(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.851eafcf70996216&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">＋ New workspace</button><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.edit_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Edit history</h3><div id=\"editSessionList\"></div><small id=\"editSessionSync\" aria-live=\"polite\"></small></aside>");
 }
 // Chain geometry is presentation-only. Source pixels, masks and provider
 // parameters continue to use their original dimensions and URLs.
@@ -7374,7 +7362,7 @@ function syncEditSylvexGuides(root,world){
     let node=world.querySelector('[data-sr-guide="'+region.region_id+'"]');
     if(!node){node=document.createElement('article');node.className='edit-sr-reference-node';node.dataset.srGuide=region.region_id;node.tabIndex=0;node.setAttribute('role','button');node.onclick=e=>openEditSylvexReference(e,region.region_id);node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEditSylvexReference(e,region.region_id);}};world.appendChild(node);}
     node.classList.toggle('selected',region.region_id===r.selectedRegionId);node.classList.toggle('has-reference',!!region.reference_asset_id);node.classList.toggle('has-instruction',!!String(region.text_instruction||'').trim());
-    node.setAttribute('aria-label',(region.reference_asset_id?'Replace':'Add')+' reference for region '+String(region.region_id).replace('region_',''));
+    __svLocaleAttr(node,"aria-label",()=>((region.reference_asset_id?__svLocaleText("flow.replace",null,"Replace"):__svLocaleText("copy.add",null,"Add"))+__svLocaleText("studio.region_reference",null," reference for region ")+String(region.region_id).replace('region_','')));
     node.innerHTML=(region.reference_asset_id?'<img src="'+S.escapeHtml(region.reference_asset_id)+'" alt="">':'<span aria-hidden="true">＋</span>')+'<b>'+S.escapeHtml(String(region.region_id||'').replace('region_',''))+'</b>'+(String(region.text_instruction||'').trim()?'<i title="Text instruction added">T</i>':'');
   });
 }
@@ -7584,18 +7572,18 @@ if(typeof window!=='undefined'&&typeof setTimeout==='function'){
 // unless the user chose another interface language (then English).
 const GENERATION_THOUGHT_LANG='ru';
 const GENERATION_THOUGHT_TEXT={
-  ru:{received:'Задание получено SYLVEX',sent:'Запрос отправлен ИИ',accepted:'Запрос принят на генерацию',failedStep:'Генерация не выполнена',failed:'Ошибка генерации',
-    image:{label:'Генерация изображения…',processing:'ИИ обрабатывает изображение',ready:'Готово к скачиванию'},
-    video:{label:'Генерация видео…',processing:'ИИ создаёт видео',ready:'Готово к скачиванию'},
-    music:{label:'Генерация музыки…',processing:'ИИ создаёт музыку',ready:'Готово к скачиванию'},
-    voice:{label:'Генерация озвучки…',processing:'ИИ озвучивает текст',ready:'Готово к скачиванию'},
-    text:{label:'Думает…',received:'Анализирует запрос',sent:'Обдумывает ответ',accepted:'Формирует текст',processing:'Завершает ответ',ready:'Ответ готов'}},
-  en:{received:'Task received by SYLVEX',sent:'Request sent to the AI',accepted:'Request accepted for generation',failedStep:'Generation did not complete',failed:'Generation failed',
-    image:{label:'Generating image…',processing:'AI is processing the image',ready:'Ready to download'},
-    video:{label:'Generating video…',processing:'AI is creating the video',ready:'Ready to download'},
-    music:{label:'Generating music…',processing:'AI is creating the music',ready:'Ready to download'},
-    voice:{label:'Generating voice-over…',processing:'AI is voicing the text',ready:'Ready to download'},
-    text:{label:'Thinking…',received:'Analyzing the request',sent:'Thinking through the answer',accepted:'Writing the text',processing:'Finishing the answer',ready:'Answer ready'}},
+  ru:{get received(){return __svLocaleText("status.task_received",null,"Task received by SYLVEX");},get sent(){return __svLocaleText("public.ai_request_sent",null,"Request sent to the AI");},get accepted(){return __svLocaleText("ui.a01a9d06b7a4fd2d",null,"Request accepted for generation");},get failedStep(){return __svLocaleText("ui.c8c8a652cfcd3631",null,"Generation did not complete");},get failed(){return __svLocaleText("ui.78257562583c064d",null,"Generation failed");},
+    image:{get label(){return __svLocaleText("surface.generating_image",null,"Generating image…");},get processing(){return __svLocaleText("ui.7c75603ba4befd72",null,"AI is processing the image");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    video:{get label(){return __svLocaleText("surface.generating_video",null,"Generating video…");},get processing(){return __svLocaleText("ui.6a7c6c671e83ff42",null,"AI is creating the video");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    music:{get label(){return __svLocaleText("surface.generating_music",null,"Generating music…");},get processing(){return __svLocaleText("ui.e88b427e327046b3",null,"AI is creating the music");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    voice:{get label(){return __svLocaleText("ui.2aefbc018c456d69",null,"Generating voice-over…");},get processing(){return __svLocaleText("status.ai_voicing",null,"AI is voicing the text");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    text:{get label(){return __svLocaleText("nav.thinking",null,"Thinking…");},get received(){return __svLocaleText("public.analyze_request",null,"Analyzing the request");},get sent(){return __svLocaleText("ui.c049dadbf6b31907",null,"Thinking through the answer");},get accepted(){return __svLocaleText("editor.writing",null,"Writing the text");},get processing(){return __svLocaleText("public.finish_answer",null,"Finishing the answer");},get ready(){return __svLocaleText("detail.answer_ready",null,"Answer ready");}}},
+  en:{get received(){return __svLocaleText("status.task_received",null,"Task received by SYLVEX");},get sent(){return __svLocaleText("public.ai_request_sent",null,"Request sent to the AI");},get accepted(){return __svLocaleText("ui.a01a9d06b7a4fd2d",null,"Request accepted for generation");},get failedStep(){return __svLocaleText("ui.c8c8a652cfcd3631",null,"Generation did not complete");},get failed(){return __svLocaleText("ui.78257562583c064d",null,"Generation failed");},
+    image:{get label(){return __svLocaleText("surface.generating_image",null,"Generating image…");},get processing(){return __svLocaleText("ui.7c75603ba4befd72",null,"AI is processing the image");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    video:{get label(){return __svLocaleText("surface.generating_video",null,"Generating video…");},get processing(){return __svLocaleText("ui.6a7c6c671e83ff42",null,"AI is creating the video");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    music:{get label(){return __svLocaleText("surface.generating_music",null,"Generating music…");},get processing(){return __svLocaleText("ui.e88b427e327046b3",null,"AI is creating the music");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    voice:{get label(){return __svLocaleText("ui.2aefbc018c456d69",null,"Generating voice-over…");},get processing(){return __svLocaleText("status.ai_voicing",null,"AI is voicing the text");},get ready(){return __svLocaleText("wf.ready_download",null,"Ready to download");}},
+    text:{get label(){return __svLocaleText("nav.thinking",null,"Thinking…");},get received(){return __svLocaleText("public.analyze_request",null,"Analyzing the request");},get sent(){return __svLocaleText("ui.c049dadbf6b31907",null,"Thinking through the answer");},get accepted(){return __svLocaleText("editor.writing",null,"Writing the text");},get processing(){return __svLocaleText("public.finish_answer",null,"Finishing the answer");},get ready(){return __svLocaleText("detail.answer_ready",null,"Answer ready");}}},
 };
 const GENERATION_THOUGHT_ORDER=['received','sent','accepted','processing','ready'];
 function generationThoughtText() {
@@ -7801,7 +7789,7 @@ function syncEditWorkspaceChain(root) {
     // not place the generic photo-upload card underneath that paper.
     if(s.mode==='sketch'){world.innerHTML='';return;}
     editWorkspaceSetViewZoom(EDIT_UPLOAD_ZOOM);
-    if(!world.querySelector('.edit-workspace-upload'))world.innerHTML='<div class="edit-workspace-upload-host"><button class="edit-workspace-upload" type="button" onclick="document.getElementById(\'editWorkspaceFile\').click()"><span>＋</span><b>Upload a photo or drop it here</b><small>JPEG, PNG, WebP · up to 50 MB</small></button></div>';
+    if(!world.querySelector('.edit-workspace-upload'))world.innerHTML="<div class=\"edit-workspace-upload-host\"><button class=\"edit-workspace-upload\" type=\"button\" onclick=\"document.getElementById('editWorkspaceFile').click()\"><span>＋</span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.34e894a07b85cbea&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Upload a photo or drop it here</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.84aa45ceed17d098&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">JPEG, PNG, WebP · up to 50 MB</small></button></div>";
     mountEditUploadPixel(world);
     return;
   }
@@ -7829,7 +7817,7 @@ function syncEditWorkspaceChain(root) {
     card.dataset.status=node.status;card.dataset.active=String(node.id===focusedId);card.setAttribute('aria-busy',String(node.status==='pending'));
     card.style.width=node.slotWidth+'px';card.style.height=node.slotHeight+'px';
     card.tabIndex=0;card.setAttribute('aria-description','Drag the image or use arrow keys to move it. Hold Space and drag to pan the canvas.');
-    const label=editWorkspaceChainLabel(node,index);card.setAttribute('aria-label',label+(node.status==='pending'?' — generating':node.status==='failed'?' — generation failed':''));card.querySelector('.edit-chain-caption').textContent=label;
+    const label=editWorkspaceChainLabel(node,index);__svLocaleAttr(card,"aria-label",()=>(label+(node.status==='pending'?__svLocaleText("surface.generating",null," — generating"):node.status==='failed'?__svLocaleText("ui.74ea7c9132f04adb",null," — generation failed"):'')));card.querySelector('.edit-chain-caption').textContent=label;
     const frame=card.querySelector('.edit-workspace-frame');
     let img=frame.querySelector('.edit-workspace-image');
     const mediaUrl=node.preview||node.url;
@@ -7849,15 +7837,15 @@ function syncEditWorkspaceChain(root) {
       restoreOverlay.innerHTML=(restore.regions||[]).map(region=>{
         const box=region.bbox||{},width=Math.max(1,restore.imageWidth||s.width),height=Math.max(1,restore.imageHeight||s.height),color=sylvexRestoreColor(region);
         const style='left:'+(Number(box.x)||0)/width*100+'%;top:'+(Number(box.y)||0)/height*100+'%;width:'+(Number(box.width)||0)/width*100+'%;height:'+(Number(box.height)||0)/height*100+'%';
-        return '<button type="button" class="edit-sr-region '+color+(region.region_id===restore.selectedRegionId?' selected':'')+'" style="'+style+'" onclick="SYLVEX.selectEditSylvexRegion(event,\''+S.escapeHtml(region.region_id)+'\')"><span>'+S.escapeHtml(String(region.region_id||'').replace('region_',''))+'</span></button>';
+        return ("<button type=\"button\" class=\"edit-sr-region "+(color)+""+(region.region_id===restore.selectedRegionId?' selected':'')+"\" style=\""+(style)+"\" onclick=\"SYLVEX.selectEditSylvexRegion(event,'"+(S.escapeHtml(region.region_id))+"')\"><span>"+(S.escapeHtml(String(region.region_id||'').replace('region_','')))+"</span></button>");
       }).join('')+'<div class="edit-sr-draft" hidden></div>';
     }else restoreOverlay?.remove();
     let failure=frame.querySelector('.edit-chain-failure');
-    if(node.status==='failed'&&!failure){failure=document.createElement('div');failure.className='edit-chain-failure';failure.innerHTML='<b>Could not generate the image</b><span>Try again from the tool panel.</span>';frame.appendChild(failure);}
+    if(node.status==='failed'&&!failure){failure=document.createElement('div');failure.className='edit-chain-failure';failure.innerHTML="<b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;feedback.generate_image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Could not generate the image</b><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c5666825e48d33f8&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Try again from the tool panel.</span>";frame.appendChild(failure);}
     if(node.status!=='failed')failure?.remove();
     let mask=frame.querySelector('canvas');
     const needsMask=node.id===s.activeNodeId&&s.mode==='retouch'&&!s.showBefore;
-    if(needsMask&&!mask){mask=document.createElement('canvas');mask.id='editWorkspaceMask';mask.setAttribute('aria-label','Выделение области кистью');frame.appendChild(mask);}
+    if(needsMask&&!mask){mask=document.createElement('canvas');mask.id='editWorkspaceMask';__svLocaleAttr(mask,"aria-label",()=>(__svLocaleText("editor_notice.select_brush",null,"Выделение области кистью")));frame.appendChild(mask);}
     if(!needsMask)mask?.remove();
     const needsExpansion=node.id===s.activeNodeId&&node.status==='ready'&&s.mode==='expand'&&!s.showBefore;
     let preview=frame.querySelector('.edit-expand-preview'),handles=card.querySelector('.edit-expand-handles');
@@ -7946,7 +7934,7 @@ class EditCameraOrbit {
       <g data-handle="zoom" data-camera-drag="zoom" class="edit-camera-body" tabindex="0" role="slider" aria-label="Расстояние камеры" aria-valuemin="0" aria-valuemax="10"><circle class="hit" r="12"/><path d="M-12-8H3L3-4L11-8V8L3 4V8H-12Z"/><circle cx="-4" cy="0" r="3"/></g>
       <text class="edit-camera-axis" x="17" y="26">КАМЕРА</text><text class="edit-camera-axis" x="323" y="26" text-anchor="end">360°</text>
       <text class="edit-camera-label" x="170" y="253" text-anchor="middle" data-orbit="readout"></text>
-    </svg><div class="edit-camera-legend"><span><i class="horizontal"></i>Горизонталь</span><span><i class="vertical"></i>Высота</span><span><i class="distance"></i>Расстояние</span></div>`;
+    </svg><div class="edit-camera-legend"><span data-i18n-text="{&quot;1&quot;:{&quot;key&quot;:&quot;wf.horizontal&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}"><i class="horizontal"></i>Горизонталь</span><span data-i18n-text="{&quot;1&quot;:{&quot;key&quot;:&quot;tools.height&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}"><i class="vertical"></i>Высота</span><span data-i18n-text="{&quot;1&quot;:{&quot;key&quot;:&quot;edit.distance&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}"><i class="distance"></i>Расстояние</span></div>`;
     this.svg=host.querySelector('svg');this.paint(this.current);
     this.svg.onpointerdown=e=>{
       const target=e.target.closest('[data-camera-drag]');if(!target||this.disabled()||e.button!==0)return;
@@ -7987,7 +7975,7 @@ class EditCameraOrbit {
       handle.setAttribute('transform',`translate(${p.x} ${p.y})${rotation}`);
       handle.setAttribute('aria-valuenow',camera[key]);handle.setAttribute('aria-valuetext',camera[key]+(key==='zoom'?' из 10':' градусов'));
     }
-    this.svg.querySelector('[data-orbit="readout"]').textContent=`${Number(camera.horizontal.toFixed(1))}° / ${Number(camera.vertical.toFixed(1))}° · ${Number(camera.zoom.toFixed(1))}/10`;
+    __svLocaleAssign(this.svg.querySelector('[data-orbit="readout"]'),"textContent",()=>(__svLocaleText("ui.01a479b65398fcd5",{value0:(Number(camera.horizontal.toFixed(1))),value1:(Number(camera.vertical.toFixed(1))),value2:(Number(camera.zoom.toFixed(1)))},"{value0}° / {value1}° · {value2}/10")));
   }
   update(camera,animate=false) {
     this.cancelAnimation();const target=editCameraValues(camera),start={...this.current};
@@ -8051,7 +8039,7 @@ class EditLightOrbit {
       <g data-light-handle="vertical" data-light-drag="vertical" class="edit-light-handle vertical" tabindex="0" role="slider" aria-label="Вертикальный угол света" aria-valuemin="-90" aria-valuemax="90"><circle class="hit" r="16"/><circle class="dot" r="6"/></g>
       <text class="edit-camera-axis" x="17" y="24">СВЕТ <tspan data-light-number></tspan></text><text class="edit-camera-axis" x="323" y="24" text-anchor="end">360°</text>
       <text class="edit-camera-label" x="170" y="269" text-anchor="middle" data-light-readout></text>
-    </svg><div class="edit-light-legend"><span><i></i>Горизонталь</span><span><i></i>Высота</span><span>Луч → фото</span></div>`;
+    </svg><div class="edit-light-legend"><span data-i18n-text="{&quot;1&quot;:{&quot;key&quot;:&quot;wf.horizontal&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}"><i></i>Горизонталь</span><span data-i18n-text="{&quot;1&quot;:{&quot;key&quot;:&quot;tools.height&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}"><i></i>Высота</span><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detailmore.ray_photo&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Луч → фото</span></div>`;
     this.svg=host.querySelector('svg');
     // A projected floor grid shares the orbit's world coordinates.
     const project=(x,z)=>({x:170+.9063*x+.4226*z,y:166-.159*x+.341*z});
@@ -8103,7 +8091,7 @@ class EditLightOrbit {
       beam.setAttribute('fill',l.color);beam.setAttribute('opacity',on?(.06+l.brightness*.12):0);
       lamp.setAttribute('transform',`translate(${position.x} ${position.y})`);lamp.style.setProperty('--light-color',l.color);
       lamp.classList.toggle('active',index===this.active);lamp.classList.toggle('off',!on);
-      lamp.setAttribute('aria-pressed',String(index===this.active));lamp.setAttribute('aria-label',`Выбрать свет ${index+1}${on?'':', выключен'}`);
+      lamp.setAttribute('aria-pressed',String(index===this.active));__svLocaleAttr(lamp,"aria-label",()=>(__svLocaleText("ui.a3560cb268f881da",{value0:(index+1),value1:(on?'':', выключен')},"Выбрать свет {value0}{value1}")));
       lamp.querySelector('.halo').setAttribute('opacity',on?.05+l.brightness*.1:0);
     });
     for(const key of ['horizontal','vertical']){
@@ -8112,7 +8100,7 @@ class EditLightOrbit {
       handle.setAttribute('aria-disabled',String(this.disabled()));
     }
     this.svg.querySelector('[data-light-number]').textContent=this.active+1;
-    this.svg.querySelector('[data-light-readout]').textContent=`${Number(light.horizontal.toFixed(1))}° / ${Number(light.vertical.toFixed(1))}° · ${light.enabled?Math.round(light.brightness*100)+'%':'выключен'}`;
+    __svLocaleAssign(this.svg.querySelector('[data-light-readout]'),"textContent",()=>(__svLocaleText("ui.5753088874912439",{value0:(Number(light.horizontal.toFixed(1))),value1:(Number(light.vertical.toFixed(1))),value2:(light.enabled?Math.round(light.brightness*100)+'%':'выключен')},"{value0}° / {value1}° · {value2}")));
   }
   update(lighting,animate=false) {
     this.cancelAnimation();this.layers=lighting.layers.map(editLightValues);this.active=lighting.active;
@@ -8156,20 +8144,20 @@ function initEditLightOrbit() {
 function editLightingPanel(generate) {
   const lighting=editWorkspaceState.light,light=editLightValues(lighting.layers[lighting.active]);
   const range=(label,key,min,max)=>`<label class="edit-workspace-range"><span>${label}</span><input data-light-input="${key}" aria-label="${label}" type="range" min="${min}" max="${max}" step="0.1" value="${light[key]}" oninput="SYLVEX.updateEditWorkspaceRange(event,'light','${key}')"><output data-range-output="light-${key}">${key==='brightness'?Math.round(light[key]*100)+'%':light[key]+'°'}</output></label>`;
-  const chips=lighting.layers.map((raw,index)=>{const l=editLightValues(raw);return `<button type="button" data-light-chip="${index}" class="edit-workspace-light-chip ${lighting.active===index?'active':''} ${l.enabled&&l.brightness>0?'':'off'}" aria-pressed="${lighting.active===index}" onclick="SYLVEX.selectEditWorkspaceLight(event,${index})"><i style="--light-color:${l.color}"></i>Свет ${index+1}</button>`;}).join('');
+  const chips=lighting.layers.map((raw,index)=>{const l=editLightValues(raw);return `<button type="button" data-light-chip="${index}" class="edit-workspace-light-chip ${lighting.active===index?'active':''} ${l.enabled&&l.brightness>0?'':'off'}" aria-pressed="${lighting.active===index}" onclick="SYLVEX.selectEditWorkspaceLight(event,${index})" data-i18n-dynamic="{&quot;1&quot;:{&quot;key&quot;:&quot;surface.light&quot;,&quot;source&quot;:&quot;Свет {value6}&quot;,&quot;variable&quot;:&quot;value6&quot;}}"><i style="--light-color:${l.color}"></i>Свет ${index+1}</button>`;}).join('');
   const presets=[['Спереди',0,0],['Сверху',0,90],['Слева',270,0],['Сзади',180,0],['Снизу',0,-90],['Справа',90,0]].map(([label,h,v])=>{
     const active=light.horizontal%360===h&&light.vertical===v;
     return `<button type="button" data-light-preset data-horizontal="${h}" data-vertical="${v}" class="${active?'active':''}" aria-pressed="${active}" onclick="SYLVEX.setEditLightPreset(event,${h},${v})">${label}</button>`;
   }).join('');
-  return `<div class="edit-light-title"><h3>Положение света</h3><span>Свет ${lighting.active+1} из ${lighting.layers.length}</span></div>
-    <div class="edit-workspace-model-label">GPT Image 2.5 Sunburst</div>
+  return `<div class="edit-light-title"><h3 data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;editor.light_position&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Положение света</h3><span>Свет ${lighting.active+1} из ${lighting.layers.length}</span></div>
+    <div class="edit-workspace-model-label" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.58dbd06329484885&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">GPT Image 2.5 Sunburst</div>
     <div id="editLightOrbit" class="edit-light-orbit"></div>
-    <p class="edit-camera-help">Двигайте точки на орбитах. Цвет и яркость меняют луч выбранного источника.</p>
-    <div class="edit-light-source-row"><div class="edit-workspace-light-head">${chips}</div><button type="button" class="edit-workspace-add-light" aria-label="Добавить источник света" title="Добавить источник света" ${lighting.layers.length>=8?'disabled':''} onclick="SYLVEX.addEditWorkspaceLight(event)">＋</button></div>
-    <div class="edit-light-actions"><button type="button" aria-pressed="${light.enabled}" onclick="SYLVEX.toggleEditWorkspaceLight(event)">${light.enabled?'◉ Включён':'○ Выключен'}</button><button type="button" ${lighting.layers.length<=1?'disabled':''} onclick="SYLVEX.removeEditWorkspaceLight(event)">Удалить свет</button></div>
+    <p class="edit-camera-help" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.f5b9c825a8e82e61&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Двигайте точки на орбитах. Цвет и яркость меняют луч выбранного источника.</p>
+    <div class="edit-light-source-row"><div class="edit-workspace-light-head">${chips}</div><button type="button" class="edit-workspace-add-light" aria-label="Добавить источник света" title="Добавить источник света" ${lighting.layers.length>=8?'disabled':''} onclick="SYLVEX.addEditWorkspaceLight(event)" data-i18n-attrs="{&quot;title&quot;:&quot;detailmore.light_source&quot;,&quot;aria-label&quot;:&quot;detailmore.light_source&quot;}">＋</button></div>
+    <div class="edit-light-actions"><button type="button" aria-pressed="${light.enabled}" onclick="SYLVEX.toggleEditWorkspaceLight(event)" data-i18n-lookup="[0]">${light.enabled?__svLocaleText("ui.4aa192fe15df49c8",null,"◉ Включён"):__svLocaleText("ui.c6af7cc59ac1e468",null,"○ Выключен")}</button><button type="button" ${lighting.layers.length<=1?'disabled':''} onclick="SYLVEX.removeEditWorkspaceLight(event)" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detail.remove_light&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Удалить свет</button></div>
     <div class="edit-workspace-presets">${presets}</div>
     ${range('Горизонталь','horizontal',0,360)}${range('Высота','vertical',-90,90)}${range('Яркость','brightness',0,2)}
-    <div class="edit-light-color-row"><label>Цвет <input data-light-color type="color" aria-label="Цвет света" value="${light.color}" oninput="SYLVEX.updateEditLightColor(event)"></label><input data-light-hex aria-label="HEX цвета света" maxlength="7" pattern="#[0-9a-fA-F]{6}" value="${light.color.toUpperCase()}" onchange="SYLVEX.updateEditLightHex(event)"></div>
+    <div class="edit-light-color-row"><label data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;copy.color&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}">Цвет <input data-light-color type="color" aria-label="Цвет света" value="${light.color}" oninput="SYLVEX.updateEditLightColor(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;edit.light_color&quot;}"></label><input data-light-hex aria-label="HEX цвета света" maxlength="7" pattern="#[0-9a-fA-F]{6}" value="${light.color.toUpperCase()}" onchange="SYLVEX.updateEditLightHex(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;surface.light_hex&quot;}"></div>
     ${generate}`;
 }
 // Until a photo is on the canvas the upload card stays put in the middle at
@@ -8252,8 +8240,8 @@ function refreshEditExpandPreview(){
 }
 function editExpandPanel(generate){
   const s=editWorkspaceState,size=editExpandSize(s),safe=v=>S.escapeHtml(String(v));
-  const field=(key,label,value)=>'<label>'+label+' <input data-expand-field="'+key+'" aria-label="Expand '+key+'" type="number" step="1" min="'+(key==='width'||key==='height'?s[key]:0)+'" max="'+(key==='width'||key==='height'?editExpandAxisLimit(key):editExpandMarginLimit(key))+'" value="'+value+'" '+(!s.width||s.showBefore?'disabled':'')+' oninput="SYLVEX.updateEditExpandField(event,\''+key+'\')" onchange="SYLVEX.updateEditExpandField(event,\''+key+'\')"> px</label>';
-  return '<div class="edit-workspace-action-row edit-expand-dimensions">'+field('width','Ширина',size.width)+field('height','Высота',size.height)+'<button type="button" onclick="SYLVEX.resetEditExpand(event)">Сбросить поля</button></div><details class="edit-expand-offsets"><summary>Поля по сторонам</summary><div class="edit-workspace-action-row">'+[['left','Слева'],['right','Справа'],['top','Сверху'],['bottom','Снизу']].map(([key,label])=>field(key,label,s.expand[key])).join('')+'</div></details><textarea maxlength="8000" placeholder="Что добавить вокруг фото? (необязательно)" oninput="SYLVEX.updateEditWorkspacePrompt(event)">'+safe(s.prompt)+'</textarea><div class="edit-workspace-action-row">'+generate+'</div>';
+  const field=(key,label,value)=>("<label data-i18n-text=\"{&quot;2&quot;:{&quot;key&quot;:&quot;ui.6ee2cc105a677431&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\">"+(label)+" <input data-expand-field=\""+(key)+"\" aria-label=\"Expand "+(key)+"\" type=\"number\" step=\"1\" min=\""+(key==='width'||key==='height'?s[key]:0)+"\" max=\""+(key==='width'||key==='height'?editExpandAxisLimit(key):editExpandMarginLimit(key))+"\" value=\""+(value)+"\" "+(!s.width||s.showBefore?'disabled':'')+" oninput=\"SYLVEX.updateEditExpandField(event,'"+(key)+"')\" onchange=\"SYLVEX.updateEditExpandField(event,'"+(key)+"')\"> px</label>");
+  return ("<div class=\"edit-workspace-action-row edit-expand-dimensions\">"+(field('width','Ширина',size.width))+""+(field('height','Высота',size.height))+"<button type=\"button\" onclick=\"SYLVEX.resetEditExpand(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.reset_fields&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сбросить поля</button></div><details class=\"edit-expand-offsets\"><summary data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.padding&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Поля по сторонам</summary><div class=\"edit-workspace-action-row\">"+([['left','Слева'],['right','Справа'],['top','Сверху'],['bottom','Снизу']].map(([key,label])=>field(key,label,s.expand[key])).join(''))+"</div></details><textarea maxlength=\"8000\" placeholder=\"Что добавить вокруг фото? (необязательно)\" oninput=\"SYLVEX.updateEditWorkspacePrompt(event)\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.d7c2e20c32b35516&quot;}\">"+(safe(s.prompt))+"</textarea><div class=\"edit-workspace-action-row\">"+(generate)+"</div>");
 }
 function initEditExpandHandles(root){
   let drag=null;
@@ -8294,7 +8282,7 @@ function initEditExpandHandles(root){
 function initEditWorkspaceNavigation(stage) {
   const state=editWorkspaceState;let drag=null,space=false,pinch=null,gesture=null;
   const touches=new Map();
-  stage.tabIndex=0;stage.setAttribute('aria-label','Infinite canvas: drag images individually; drag empty space or hold Space and drag to pan; Ctrl or ⌘ + scroll to zoom; press 0 to fit images');
+  stage.tabIndex=0;__svLocaleAttr(stage,"aria-label",()=>(__svLocaleText("ui.0e747f8fca147955",null,"Infinite canvas: drag images individually; drag empty space or hold Space and drag to pan; Ctrl or ⌘ + scroll to zoom; press 0 to fit images")));
   stage.onpointerdown=e=>{
     const guideEl=!space&&e.button===0?e.target.closest('[data-sr-guide]'):null;
     if(pinch||document.getElementById('editWorkspace')?._editExpandDrag||e.button>1||e.target.closest('button')&&!guideEl)return;
@@ -8395,52 +8383,52 @@ function initEditWorkspaceNavigation(stage) {
 function editWorkspaceLocked() { return editWorkspaceState.busy || editWorkspaceState.uploading || !!editWorkspaceState.upscale?.sylvex?.absorbing; }
 function editWorkspaceValidation() {
   const s=editWorkspaceState, prompt=s.prompt.trim();
-  if(s.uploading)return 'Uploading image…';
+  if(s.uploading)return __svLocaleText("ui.9385bbe160e97328",null,"Uploading image…");
   if(s.mode==='sketch'){
-    if(typeof SYLVEXSketch==='undefined')return 'Drawing tools could not load. Refresh the page to try again.';
-    if(!s.sketch?.editing)return 'Open the drawing canvas to continue.';
-    if(!SYLVEXSketch.hasContent(s.sketch))return 'Draw something before generating.';
-    if(!SYLVEXSketch.validSize(s.sketch.width,s.sketch.height))return 'Use canvas dimensions from 256 to 4096 px.';
+    if(typeof SYLVEXSketch==='undefined')return __svLocaleText("wfmore.drawing_unavailable",null,"Drawing tools could not load. Refresh the page to try again.");
+    if(!s.sketch?.editing)return __svLocaleText("ui.4352b42bb27f9ab2",null,"Open the drawing canvas to continue.");
+    if(!SYLVEXSketch.hasContent(s.sketch))return __svLocaleText("ui.5c6abd565dd37f12",null,"Draw something before generating.");
+    if(!SYLVEXSketch.validSize(s.sketch.width,s.sketch.height))return __svLocaleText("ui.6d8333d0d631fd99",null,"Use canvas dimensions from 256 to 4096 px.");
     return '';
   }
-  if(!s.sourceUrl)return 'Upload a source image.';
-  if(!s.width||!s.height)return 'Wait for the image to load.';
-  if(s.showBefore)return 'Return to the result to continue editing.';
-  if(s.mode==='edit'&&!prompt)return 'Опишите, что нужно изменить.';
-  if(s.mode==='retouch'&&!s.maskStrokes.length)return 'Выделите область кистью.';
-  if(s.mode==='retouch'&&s.brushMode==='replace'&&!prompt)return 'Опишите замену выделенной области.';
+  if(!s.sourceUrl)return __svLocaleText("ui.4a33c1d732aca9c0",null,"Upload a source image.");
+  if(!s.width||!s.height)return __svLocaleText("ui.9f36277d4b27e2ff",null,"Wait for the image to load.");
+  if(s.showBefore)return __svLocaleText("ui.90bca0021d8cce35",null,"Return to the result to continue editing.");
+  if(s.mode==='edit'&&!prompt)return __svLocaleText("ui.dc31ee3c9bfae6d4",null,"Опишите, что нужно изменить.");
+  if(s.mode==='retouch'&&!s.maskStrokes.length)return __svLocaleText("ui.c60a3e1fcd51e4d1",null,"Выделите область кистью.");
+  if(s.mode==='retouch'&&s.brushMode==='replace'&&!prompt)return __svLocaleText("ui.e40fb622b5065483",null,"Опишите замену выделенной области.");
   if(s.mode==='background'){
-    if(!['transparent','replace','color','image'].includes(s.backgroundMode))return 'Choose a background mode.';
-    if(s.backgroundMode==='replace'&&!prompt)return 'Describe the new background.';
-    if(s.backgroundMode==='color'&&!/^#[0-9a-f]{6}$/i.test(s.background.color))return 'Enter a background color in #RRGGBB format.';
-    if(s.backgroundMode==='image'&&!s.background.url)return 'Upload an image for the new background.';
+    if(!['transparent','replace','color','image'].includes(s.backgroundMode))return __svLocaleText("ui.cc17b214aab15ad2",null,"Choose a background mode.");
+    if(s.backgroundMode==='replace'&&!prompt)return __svLocaleText("ui.4ac4d5de21112967",null,"Describe the new background.");
+    if(s.backgroundMode==='color'&&!/^#[0-9a-f]{6}$/i.test(s.background.color))return __svLocaleText("ui.89bcbc01f015b269",null,"Enter a background color in #RRGGBB format.");
+    if(s.backgroundMode==='image'&&!s.background.url)return __svLocaleText("ui.a83d305dd8293f8c",null,"Upload an image for the new background.");
   }
-  if(s.mode==='translate'&&!s.translateLanguage)return 'Выберите язык перевода.';
-  if(s.mode==='lighting'&&!s.light.layers.some(l=>l.enabled!==false&&l.brightness>0))return 'Включите источник света и задайте яркость.';
-  if(s.mode==='resize'&&(s.resize.width*s.resize.height>16777216||Math.max(s.resize.width,s.resize.height)>8192))return 'Resize: максимум 8192 px по стороне и 16 мегапикселей.';
+  if(s.mode==='translate'&&!s.translateLanguage)return __svLocaleText("ui.ddf776c71246a3ca",null,"Выберите язык перевода.");
+  if(s.mode==='lighting'&&!s.light.layers.some(l=>l.enabled!==false&&l.brightness>0))return __svLocaleText("ui.6aa324b867c1fb2f",null,"Включите источник света и задайте яркость.");
+  if(s.mode==='resize'&&(s.resize.width*s.resize.height>16777216||Math.max(s.resize.width,s.resize.height)>8192))return __svLocaleText("ui.0f7247cf10d25726",null,"Resize: максимум 8192 px по стороне и 16 мегапикселей.");
   if(s.mode==='upscale'){
     const u=s.upscale;
-    if(![u.width,u.height].every(v=>Number.isInteger(v)&&v>0&&v<=24000)||u.width*u.height>100000000)return 'Upscale: максимум 24 000 px по стороне и 100 мегапикселей.';
-    if(u.width!==Math.max(1,Math.round(s.width*u.height/s.height)))return 'Upscale сохраняет пропорции. Задайте размер заново.';
+    if(![u.width,u.height].every(v=>Number.isInteger(v)&&v>0&&v<=24000)||u.width*u.height>100000000)return __svLocaleText("ui.919b54dbbcb21de5",null,"Upscale: максимум 24 000 px по стороне и 100 мегапикселей.");
+    if(u.width!==Math.max(1,Math.round(s.width*u.height/s.height)))return __svLocaleText("ui.262ddfb57a16c61d",null,"Upscale сохраняет пропорции. Задайте размер заново.");
     if(u.model==='sylvex_sr'){
       const restore=u.sylvex||{};
-      if(restore.addingRegion)return 'Finish or cancel the area selection.';
+      if(restore.addingRegion)return __svLocaleText("ui.9d50b84ea7c51f32",null,"Finish or cancel the area selection.");
       const planError=validateSylvexRestorePlan(restore);if(planError)return planError;
     }
   }
   if(s.mode==='expand'){
     const x=s.expand,w=s.width+x.left+x.right,h=s.height+x.top+x.bottom;
-    if(!(x.left+x.right+x.top+x.bottom))return 'Добавьте пространство хотя бы с одной стороны.';
-    if(Math.max(w,h)>8192||w*h>16777216)return 'Уменьшите отступы: максимум 8192 px по стороне и 16 мегапикселей.';
+    if(!(x.left+x.right+x.top+x.bottom))return __svLocaleText("ui.4c2d40bee17c2783",null,"Добавьте пространство хотя бы с одной стороны.");
+    if(Math.max(w,h)>8192||w*h>16777216)return __svLocaleText("ui.5f903f0be461f7c2",null,"Уменьшите отступы: максимум 8192 px по стороне и 16 мегапикселей.");
   }
   return '';
 }
 function updateEditWorkspaceReady() {
   scheduleEditWorkspaceSave();
   const reason=editWorkspaceValidation(),root=document.getElementById('editWorkspace');if(!root)return;
-  root.querySelectorAll('.edit-workspace-generate').forEach(button=>{button.disabled=!!reason||editWorkspaceLocked();button.title=reason;});
+  root.querySelectorAll('.edit-workspace-generate').forEach(button=>{button.disabled=!!reason||editWorkspaceLocked();__svLocaleAssign(button,"title",()=>(__svLocalePhrase(reason)));});
   root.querySelectorAll('[data-mask-action]').forEach(button=>{button.disabled=editWorkspaceLocked()||!(button.dataset.maskAction==='redo'?editWorkspaceState.maskRedo:editWorkspaceState.maskStrokes).length;});
-  const hint=root.querySelector('.edit-workspace-status');if(hint)hint.textContent=editWorkspaceState.busy?'Processing image…':reason||'Drag image to move · Space + drag to pan · Ctrl / ⌘ + scroll to zoom'+(editWorkspaceState.mode==='retouch'?' · Drag the caption to move the image':'');
+  const hint=root.querySelector('.edit-workspace-status');if(hint)__svLocaleAssign(hint,"textContent",()=>(editWorkspaceState.busy?__svLocaleText("surface.processing_image",null,"Processing image…"):__svLocalePhrase(reason)||__svLocaleJoinText("ui.c9bd9979ec196ec3",{value0:(''+(editWorkspaceState.mode==='retouch'?' · Drag the caption to move the image':''))},"Drag image to move · Space + drag to pan · Ctrl / ⌘ + scroll to zoom{value0}")));
 }
 function editWorkspaceSnapshot() {
   const s=editWorkspaceState;return {sourceUrl:s.sourceUrl,sourcePreview:s.sourcePreview,sourceName:s.sourceName,resultUrl:s.resultUrl,jobId:s.jobId,beforeUrl:s.beforeUrl,width:s.width,height:s.height,activeNodeId:s.activeNodeId,expand:{...s.expand}};
@@ -8591,7 +8579,7 @@ function initEditWorkspaceStage() {
     img.onerror=()=>{
       if(!root.isConnected)return;card.dataset.media='error';
       if(card.querySelector('.edit-chain-media-error'))return;
-      const message=document.createElement('button');message.type='button';message.className='edit-chain-media-error';message.textContent='Image ready. Retry loading preview';
+      const message=document.createElement('button');message.type='button';message.className='edit-chain-media-error';__svLocaleAssign(message,"textContent",()=>(__svLocaleText("ui.fc580380db62412b",null,"Image ready. Retry loading preview")));
       message.onclick=()=>{message.remove();card.dataset.media='loading';img.src=node.preview||node.url;};card.querySelector('.edit-workspace-frame').appendChild(message);
     };
     if(img.complete&&img.naturalWidth)loaded();
@@ -8615,8 +8603,8 @@ function initEditWorkspaceStage() {
 }
 async function loadEditWorkspaceImage(file) {
   const s=editWorkspaceState;if(editWorkspaceLocked())return;
-  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type))return editWorkspaceToast('Choose a JPEG, PNG or WebP image.');
-  if(file.size>50*1024*1024)return editWorkspaceToast('The image must be smaller than 50 MB.');
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type))return editWorkspaceToast(__svLocaleText("ui.db45c4738071ce5a",null,"Choose a JPEG, PNG or WebP image."));
+  if(file.size>50*1024*1024)return editWorkspaceToast(__svLocaleText("ui.1e7ddd11d5c232ef",null,"The image must be smaller than 50 MB."));
   const version=++s.uploadVersion,preview=URL.createObjectURL(file);s.uploading=true;renderEditWorkspace();
   try {
     const probe=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Could not read the image.'));img.src=preview;});
@@ -8632,7 +8620,7 @@ async function loadEditWorkspaceImage(file) {
     s.history=[];s.chain=[];s.activeNodeId='';s.expand={left:0,right:0,top:0,bottom:0};s.upscale.sylvex=createEditSylvexRestoreState();Object.assign(s,{sourceUrl:url,sourcePreview:preview,sourceName:file.name,resultUrl:'',jobId:'',beforeUrl:'',showBefore:false,maskStrokes:[],maskRedo:[],zoom:100,viewport:{x:0,y:0},viewNeedsFit:true});
     setEditWorkspaceDimensions(probe.naturalWidth,probe.naturalHeight);
     ensureEditWorkspaceChain();
-  } catch(error){URL.revokeObjectURL(preview);editWorkspaceToast(error.message||'Could not upload the image.');}
+  } catch(error){URL.revokeObjectURL(preview);editWorkspaceToast(__svLocaleError(error.message)||__svLocaleText("ui.d148f2b76f540910",null,"Could not upload the image."));}
   finally{if(s.uploadVersion===version){s.uploading=false;renderEditWorkspace();}}
 }
 
@@ -8648,7 +8636,7 @@ function openEditWorkspace(e,options={}) {
   globalThis.SylvexAnalytics?.track('section_open', { section: 'edit' });
   if (e) { e.preventDefault(); e.stopPropagation(); }
   if (hideEditOnThisScreen()) return;
-  if (!window.matchMedia('(min-width: 1000px)').matches) { editWorkspaceToast('Edit is currently available on wide desktop screens.'); return; }
+  if (!window.matchMedia('(min-width: 1000px)').matches) { editWorkspaceToast(__svLocaleText("ui.ba0f03475be9f2f9",null,"Edit is currently available on wide desktop screens.")); return; }
   const revision=options.navigationRevision||beginStudioModeNavigation('edit');
   if(revision!==studioModeNavigationRevision)return;
   updateComposerMode('image');
@@ -8692,36 +8680,36 @@ function renderEditWorkspace() {
   root._lightOrbit?.destroy();
   const state=editWorkspaceState, mode=state.mode, safe=(v)=>S.escapeHtml(String(v??''));
   const selectedNode=state.chain.find(node=>node.id===state.activeNodeId&&node.status==='ready'&&node.url);
-  const tabs=EDIT_WORKSPACE_MODES.filter(([id])=>editWorkspaceModeAvailable(state,id)).map(([id,label])=>'<button type="button" class="edit-workspace-tab '+(mode===id?'active':'')+'" title="'+label+'" onclick="SYLVEX.setEditWorkspaceMode(event,\''+id+'\')"><i>'+({edit:'✣',sketch:'✎',retouch:'◉',resize:'▣',background:'▧',expand:'⤢',upscale:'⌕',lighting:'☼',camera:'⦿',translate:'文'}[id])+'</i><span>'+label+'</span></button>').join('');
+  const tabs=EDIT_WORKSPACE_MODES.filter(([id])=>editWorkspaceModeAvailable(state,id)).map(([id,label])=>("<button type=\"button\" class=\"edit-workspace-tab "+(mode===id?'active':'')+"\" title=\""+(__svLocaleText(({"Edit":"tools.edit","Retouch":"ui.16c14d7607a2d5d3","Resize":"ui.2956e06ac0651084","Background":"ui.ea2b8a878841df59","Expand":"edit.expand","Upscale":"ui.ddd081f58488b065","Change Lighting":"ui.487ac2d5362bfb2d","Change Camera":"ui.eb5801f4b31ebbd2","Sketch to Image":"editor.sketch_image","Translate":"nav.translate"})[label],null,label))+"\""+__svLocaleBind(label,null,'title')+" onclick=\"SYLVEX.setEditWorkspaceMode(event,'"+(id)+"')\"><i>"+({edit:'✣',sketch:'✎',retouch:'◉',resize:'▣',background:'▧',expand:'⤢',upscale:'⌕',lighting:'☼',camera:'⦿',translate:'文'}[id])+"</i><span"+__svLocaleBind(label,0)+">"+(__svLocaleText(({"Edit":"tools.edit","Retouch":"ui.16c14d7607a2d5d3","Resize":"ui.2956e06ac0651084","Background":"ui.ea2b8a878841df59","Expand":"edit.expand","Upscale":"ui.ddd081f58488b065","Change Lighting":"ui.487ac2d5362bfb2d","Change Camera":"ui.eb5801f4b31ebbd2","Sketch to Image":"editor.sketch_image","Translate":"nav.translate"})[label],null,label))+"</span></button>")).join('');
   root.dataset.mode=mode;root.dataset.sidebar=String(state.sidebarOpen);root.dataset.busy=String(editWorkspaceLocked());
   root.dataset.drawing=String(mode==='sketch'&&!!state.sketch?.editing);
-  root.setAttribute('aria-label','Edit image');root.setAttribute('aria-busy',String(editWorkspaceLocked()));
-  const generate='<button type="button" class="edit-workspace-generate" '+(editWorkspaceValidation()||editWorkspaceLocked()?'disabled':'')+' onclick="SYLVEX.generateEditWorkspace(event)">'+(state.busy?'Processing…':state.uploading?'Uploading…':mode==='resize'?'Apply · Free':mode==='upscale'?(state.upscale.model==='sylvex_sr'?'Restore':'Upscale'):'Generate')+'</button>';
-  const range=(label,key,min,max,step,value,group='camera',unit='°')=>'<label class="edit-workspace-range"><span>'+label+'</span><input '+(group==='camera'?'data-camera-input="'+key+'" ':'')+'aria-label="'+label+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" oninput="SYLVEX.updateEditWorkspaceRange(event,\''+group+'\',\''+key+'\')"><output data-range-output="'+group+'-'+key+'">'+value+unit+'</output></label>';
+  __svLocaleAttr(root,"aria-label",()=>(__svLocaleText("edit.image_edit",null,"Edit image")));root.setAttribute('aria-busy',String(editWorkspaceLocked()));
+  const generate=("<button type=\"button\" class=\"edit-workspace-generate\" "+(editWorkspaceValidation()||editWorkspaceLocked()?'disabled':'')+" onclick=\"SYLVEX.generateEditWorkspace(event)\" data-i18n-lookup=\"[0]\">"+(state.busy?__svLocaleText("tools.processing",null,"Processing…"):state.uploading?__svLocaleText("copy.uploading",null,"Uploading…"):mode==='resize'?__svLocaleText("ui.d9171a42802fe8a3",null,"Apply · Free"):mode==='upscale'?(state.upscale.model==='sylvex_sr'?__svLocaleText("ui.a76e13b9839270eb",null,"Restore"):__svLocaleText("ui.ddd081f58488b065",null,"Upscale")):__svLocaleText("generate_btn",null,"Generate"))+"</button>");
+  const range=(label,key,min,max,step,value,group='camera',unit='°')=>("<label class=\"edit-workspace-range\"><span>"+(label)+"</span><input "+(group==='camera'?'data-camera-input="'+key+'" ':'')+"aria-label=\""+(label)+"\" type=\"range\" min=\""+(min)+"\" max=\""+(max)+"\" step=\""+(step)+"\" value=\""+(value)+"\" oninput=\"SYLVEX.updateEditWorkspaceRange(event,'"+(group)+"','"+(key)+"')\"><output data-range-output=\""+(group)+"-"+(key)+"\">"+(value)+""+(unit)+"</output></label>");
   let panel='';let action='';
   if(mode==='camera'){
-    panel='<div class="edit-camera-panel-title"><h3>Положение камеры</h3><span>GPT Image 2.5 Sunburst</span></div><div id="editCameraOrbit" class="edit-workspace-orbit"></div><p class="edit-camera-help">Перетащите точки на орбитах или настройте ползунки. Камера всегда смотрит на фото.</p><div class="edit-workspace-presets">'+[['Спереди',0,0],['Сверху',0,90],['Слева',270,0],['Сзади',180,0],['Снизу',0,-30],['Справа',90,0]].map(([n,h,v])=>'<button type="button" data-camera-preset data-horizontal="'+h+'" data-vertical="'+v+'" aria-pressed="'+(state.camera.horizontal%360===h&&state.camera.vertical===v)+'" class="'+(state.camera.horizontal%360===h&&state.camera.vertical===v?'active':'')+'" onclick="SYLVEX.setEditCameraPreset(event,'+h+','+v+')">'+n+'</button>').join('')+'</div>'+range('Горизонталь','horizontal',0,360,.1,state.camera.horizontal)+range('Высота','vertical',-30,90,.1,state.camera.vertical)+range('Приближение','zoom',0,10,.1,state.camera.zoom,'camera',' / 10')+'<div class="edit-camera-limits"><span>−30° снизу · 90° сверху</span><span>0 далеко · 10 близко</span></div>'+generate;
+    panel=("<div class=\"edit-camera-panel-title\"><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.camera_position&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Положение камеры</h3><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.58dbd06329484885&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">GPT Image 2.5 Sunburst</span></div><div id=\"editCameraOrbit\" class=\"edit-workspace-orbit\"></div><p class=\"edit-camera-help\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a13ca2ea554ed43d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Перетащите точки на орбитах или настройте ползунки. Камера всегда смотрит на фото.</p><div class=\"edit-workspace-presets\">"+([['Спереди',0,0],['Сверху',0,90],['Слева',270,0],['Сзади',180,0],['Снизу',0,-30],['Справа',90,0]].map(([n,h,v])=>'<button type="button" data-camera-preset data-horizontal="'+h+'" data-vertical="'+v+'" aria-pressed="'+(state.camera.horizontal%360===h&&state.camera.vertical===v)+'" class="'+(state.camera.horizontal%360===h&&state.camera.vertical===v?'active':'')+'" onclick="SYLVEX.setEditCameraPreset(event,'+h+','+v+')">'+n+'</button>').join(''))+"</div>"+(range('Горизонталь','horizontal',0,360,.1,state.camera.horizontal))+""+(range('Высота','vertical',-30,90,.1,state.camera.vertical))+""+(range('Приближение','zoom',0,10,.1,state.camera.zoom,'camera',' / 10'))+"<div class=\"edit-camera-limits\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.vertical_angle&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">−30° снизу · 90° сверху</span><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.near_far&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">0 далеко · 10 близко</span></div>"+(generate)+"");
   } else if(mode==='lighting'){
     panel=editLightingPanel(generate);
   } else if(mode==='upscale'){
     panel=editUpscalePanel(generate,range);
   } else if(mode==='translate'){
     const languages=['German · Deutsch','Filipino · Filipino','Ukrainian · Українська','Bulgarian · Български','Indonesian · Bahasa Indonesia','Czech · Čeština','Romanian · Română','English','French · Français','Spanish · Español','Russian · Русский','Turkish · Türkçe','Arabic · العربية','Italian · Italiano','Portuguese · Português','Japanese · 日本語','Korean · 한국어','Chinese · 中文'];
-    panel='<h3>Translate Image</h3><label class="edit-workspace-translate-search">Translate to <input placeholder="⌕  Search language" oninput="SYLVEX.filterEditLanguages(event)"></label><div class="edit-workspace-language-list">'+languages.map((name,index)=>'<button type="button" data-language="'+safe(name.toLowerCase())+'" class="'+(state.translateLanguage===name?'active':'')+'" onclick="SYLVEX.selectEditLanguage(event,\''+safe(name)+'\')"><span>'+name.split(' · ')[0]+'<small>'+(name.split(' · ')[1]||name)+'</small></span><b>'+(state.translateLanguage===name?'●':'○')+'</b></button>').join('')+'</div>'+generate;
+    panel=("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.translate_image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Translate Image</h3><label class=\"edit-workspace-translate-search\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.translate_to&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}\">Translate to <input placeholder=\"⌕  Search language\" oninput=\"SYLVEX.filterEditLanguages(event)\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.c96cebbe6a65b41a&quot;}\"></label><div class=\"edit-workspace-language-list\">"+(languages.map((name,index)=>("<button type=\"button\" data-language=\""+(safe(name.toLowerCase()))+"\" class=\""+(state.translateLanguage===name?'active':'')+"\" onclick=\"SYLVEX.selectEditLanguage(event,'"+(safe(name))+"')\"><span>"+(name.split(' · ')[0])+"<small>"+(name.split(' · ')[1]||name)+"</small></span><b data-i18n-lookup=\"[0]\">"+(state.translateLanguage===name?'●':'○')+"</b></button>")).join(''))+"</div>"+(generate)+"");
   }
-  if(mode==='edit')action='<textarea maxlength="8000" id="editWorkspacePrompt" placeholder="What do you want to change?" oninput="SYLVEX.updateEditWorkspacePrompt(event)">'+safe(state.prompt)+'</textarea><div class="edit-workspace-action-row">'+editModelPickerHtml(state)+'<button type="button" class="edit-extra-ref-add" title="Добавить референс" aria-label="Добавить референс" onclick="SYLVEX.openEditExtraReference(event)">+</button>'+editExtraReferencesHtml(state)+generate+'</div>';
-  if(mode==='retouch')action='<textarea maxlength="8000" id="editWorkspacePrompt" placeholder="Draw a selection and describe what you want to change" oninput="SYLVEX.updateEditWorkspacePrompt(event)">'+safe(state.prompt)+'</textarea><div class="edit-workspace-action-row"><button class="'+(state.brushMode==='replace'?'active':'')+'" onclick="SYLVEX.setEditBrushMode(event,\'replace\')">Replace</button><button class="'+(state.brushMode==='erase'?'active':'')+'" onclick="SYLVEX.setEditBrushMode(event,\'erase\')">Erase</button><span>✎</span><input type="range" min="4" max="80" value="'+state.brushSize+'" oninput="SYLVEX.updateEditBrushSize(event)"><output id="editBrushSizeOutput">'+state.brushSize+'</output><button data-mask-action="undo" title="Undo stroke" aria-label="Undo stroke" onclick="SYLVEX.clearEditWorkspaceMask(event,true)">↶</button><button data-mask-action="redo" title="Redo stroke" aria-label="Redo stroke" onclick="SYLVEX.redoEditWorkspaceMask(event)">↷</button><button data-mask-action="clear" onclick="SYLVEX.clearEditWorkspaceMask(event)">Clear selection</button>'+generate+'</div>';
+  if(mode==='edit')action=("<textarea maxlength=\"8000\" id=\"editWorkspacePrompt\" placeholder=\"What do you want to change?\" oninput=\"SYLVEX.updateEditWorkspacePrompt(event)\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.31e555439e4c1464&quot;}\">"+(safe(state.prompt))+"</textarea><div class=\"edit-workspace-action-row\">"+(editModelPickerHtml(state))+"<button type=\"button\" class=\"edit-extra-ref-add\" title=\"Добавить референс\" aria-label=\"Добавить референс\" onclick=\"SYLVEX.openEditExtraReference(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;surface.add_reference&quot;,&quot;aria-label&quot;:&quot;surface.add_reference&quot;}\">+</button>"+(editExtraReferencesHtml(state))+""+(generate)+"</div>");
+  if(mode==='retouch')action=("<textarea maxlength=\"8000\" id=\"editWorkspacePrompt\" placeholder=\"Draw a selection and describe what you want to change\" oninput=\"SYLVEX.updateEditWorkspacePrompt(event)\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.0ce95d35b50a6a29&quot;}\">"+(safe(state.prompt))+"</textarea><div class=\"edit-workspace-action-row\"><button class=\""+(state.brushMode==='replace'?'active':'')+"\" onclick=\"SYLVEX.setEditBrushMode(event,'replace')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;flow.replace&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Replace</button><button class=\""+(state.brushMode==='erase'?'active':'')+"\" onclick=\"SYLVEX.setEditBrushMode(event,'erase')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.511a2da097facd41&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Erase</button><span>✎</span><input type=\"range\" min=\"4\" max=\"80\" value=\""+(state.brushSize)+"\" oninput=\"SYLVEX.updateEditBrushSize(event)\"><output id=\"editBrushSizeOutput\">"+(state.brushSize)+"</output><button data-mask-action=\"undo\" title=\"Undo stroke\" aria-label=\"Undo stroke\" onclick=\"SYLVEX.clearEditWorkspaceMask(event,true)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;guide.undo_stroke&quot;,&quot;aria-label&quot;:&quot;guide.undo_stroke&quot;}\">↶</button><button data-mask-action=\"redo\" title=\"Redo stroke\" aria-label=\"Redo stroke\" onclick=\"SYLVEX.redoEditWorkspaceMask(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;guide.redo_stroke&quot;,&quot;aria-label&quot;:&quot;guide.redo_stroke&quot;}\">↷</button><button data-mask-action=\"clear\" onclick=\"SYLVEX.clearEditWorkspaceMask(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.clear_selection&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Clear selection</button>"+(generate)+"</div>");
   if(mode==='background')action=editBackgroundPanel(generate);
   if(mode==='sketch'){
     const editing=!!state.sketch?.editing;
-    const canvasControl='<button type="button" onclick="SYLVEX.toggleEditSketch(event)">'+(editing?'Close canvas':'Edit drawing')+'</button>';
-    action='<textarea maxlength="8000" id="editWorkspacePrompt" aria-label="Sketch description" placeholder="Describe the scene, materials or lighting (optional)" oninput="SYLVEX.updateEditWorkspacePrompt(event)">'+safe(state.prompt)+'</textarea><div class="edit-workspace-action-row">'+canvasControl+'<span class="edit-workspace-model-label">Sketch → realistic photo</span>'+generate+'</div>';
+    const canvasControl=("<button type=\"button\" onclick=\"SYLVEX.toggleEditSketch(event)\" data-i18n-lookup=\"[0]\">"+(editing?__svLocaleText("ui.7f40071ec4849bea",null,"Close canvas"):__svLocaleText("ui.685f43342d4ffb88",null,"Edit drawing"))+"</button>");
+    action=("<textarea maxlength=\"8000\" id=\"editWorkspacePrompt\" aria-label=\"Sketch description\" placeholder=\"Describe the scene, materials or lighting (optional)\" oninput=\"SYLVEX.updateEditWorkspacePrompt(event)\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.a118436c875708be&quot;,&quot;aria-label&quot;:&quot;ui.0c18a57adbf023bb&quot;}\">"+(safe(state.prompt))+"</textarea><div class=\"edit-workspace-action-row\">"+(canvasControl)+"<span class=\"edit-workspace-model-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.73e2338ac83f6fd3&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Sketch → realistic photo</span>"+(generate)+"</div>");
   }
-  if(mode==='resize')action='<p>Set exact output dimensions · Free</p><div class="edit-workspace-action-row"><label>W <input aria-label="Resize width" type="number" min="1" max="8192" value="'+state.resize.width+'" onchange="SYLVEX.updateEditWorkspaceField(event,\'resize\',\'width\')"> px</label><label>H <input aria-label="Resize height" type="number" min="1" max="8192" value="'+state.resize.height+'" onchange="SYLVEX.updateEditWorkspaceField(event,\'resize\',\'height\')"> px</label><label>Keep ratio <input type="checkbox" '+(state.resize.locked?'checked':'')+' onchange="SYLVEX.updateEditWorkspaceField(event,\'resize\',\'locked\')"></label><button onclick="SYLVEX.resetEditResize(event)">Reset</button>'+generate+'</div>';
+  if(mode==='resize')action=("<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0aaca48f5a77e100&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Set exact output dimensions · Free</p><div class=\"edit-workspace-action-row\"><label data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.fcb5f40df9be6bae&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;},&quot;2&quot;:{&quot;key&quot;:&quot;ui.6ee2cc105a677431&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\">W <input aria-label=\"Resize width\" type=\"number\" min=\"1\" max=\"8192\" value=\""+(state.resize.width)+"\" onchange=\"SYLVEX.updateEditWorkspaceField(event,'resize','width')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.e933bbb6ead88d33&quot;}\"> px</label><label data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.44bd7ae60f478fae&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;},&quot;2&quot;:{&quot;key&quot;:&quot;ui.6ee2cc105a677431&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\">H <input aria-label=\"Resize height\" type=\"number\" min=\"1\" max=\"8192\" value=\""+(state.resize.height)+"\" onchange=\"SYLVEX.updateEditWorkspaceField(event,'resize','height')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.fd99fad4173616bc&quot;}\"> px</label><label data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b69028ef80f10164&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}\">Keep ratio <input type=\"checkbox\" "+(state.resize.locked?'checked':'')+" onchange=\"SYLVEX.updateEditWorkspaceField(event,'resize','locked')\"></label><button onclick=\"SYLVEX.resetEditResize(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.reset&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Reset</button>"+(generate)+"</div>");
   if(mode==='expand')action=editExpandPanel(generate);
-  const imageTools=(state.history.length?'<button onclick="SYLVEX.undoEditWorkspace(event)" title="Undo last edit">↶ Undo</button>':'')+(state.beforeUrl?'<button onclick="SYLVEX.compareEditWorkspace(event)" aria-pressed="'+state.showBefore+'">'+(state.showBefore?'Show result':'Before / after')+'</button>':'')+(selectedNode?'<button onclick="SYLVEX.useEditWorkspaceResult(event)">Use in Studio</button>':'')+'<button type="button" class="edit-workspace-change-image" onclick="document.getElementById(\'editWorkspaceFile\').click()">＋ Image</button>';
+  const imageTools=(state.history.length?"<button onclick=\"SYLVEX.undoEditWorkspace(event)\" title=\"Undo last edit\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.cae65e054ea46279&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\" data-i18n-attrs=\"{&quot;title&quot;:&quot;editor.undo_edit&quot;}\">↶ Undo</button>":'')+(state.beforeUrl?("<button onclick=\"SYLVEX.compareEditWorkspace(event)\" aria-pressed=\""+(state.showBefore)+"\" data-i18n-lookup=\"[0]\">"+(state.showBefore?__svLocaleText("ui.743bfed89f64c837",null,"Show result"):__svLocaleText("ui.97784a266895087e",null,"Before / after"))+"</button>"):'')+(selectedNode?"<button onclick=\"SYLVEX.useEditWorkspaceResult(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.use_studio&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Use in Studio</button>":'')+"<button type=\"button\" class=\"edit-workspace-change-image\" onclick=\"document.getElementById('editWorkspaceFile').click()\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.47bfe642f845866e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">＋ Image</button>";
   const surface='<section class="edit-workspace-stage"><div class="edit-workspace-grid"></div><div class="edit-workspace-world"></div></section>';
-  const controls=editWorkspaceSidebar()+(panel?'<aside class="edit-workspace-panel edit-workspace-panel-'+mode+'">'+panel+'</aside>':'')+(action?'<section class="edit-workspace-action edit-workspace-action-'+mode+'">'+action+'</section>':'')+'<div class="edit-workspace-status" role="status" aria-live="polite"></div><nav class="edit-workspace-dock">'+tabs+'</nav><div class="edit-workspace-canvas-actions">'+imageTools+'<button title="Reset images to their default display size" onclick="SYLVEX.resetEditWorkspaceSize(event)">Default size</button><button title="Zoom out" aria-label="Zoom out" onclick="SYLVEX.adjustEditWorkspaceZoom(event,-25)">−</button><button title="Fit images to canvas (0)" onclick="SYLVEX.fitEditWorkspace(event)"><span data-view-zoom>'+Math.round(state.zoom)+'%</span> · Fit</button><button title="Zoom in" aria-label="Zoom in" onclick="SYLVEX.adjustEditWorkspaceZoom(event,25)">＋</button><button title="Download selected image" '+(!selectedNode?'disabled':'')+' onclick="SYLVEX.downloadEditWorkspaceResult(event)">⇩</button></div><button class="edit-workspace-close" aria-label="Close" onclick="SYLVEX.closeEditWorkspace(event)">×</button><input id="editWorkspaceFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="SYLVEX.onEditWorkspaceFile(event)"><input id="editWorkspaceRefFile" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="SYLVEX.onEditExtraReferenceFile(event)">';
+  const controls=editWorkspaceSidebar()+(panel?'<aside class="edit-workspace-panel edit-workspace-panel-'+mode+'">'+panel+'</aside>':'')+(action?'<section class="edit-workspace-action edit-workspace-action-'+mode+'">'+action+'</section>':'')+'<div class="edit-workspace-status" role="status" aria-live="polite"></div><nav class="edit-workspace-dock">'+tabs+'</nav><div class="edit-workspace-canvas-actions">'+imageTools+"<button title=\"Reset images to their default display size\" onclick=\"SYLVEX.resetEditWorkspaceSize(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.default_size&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.939d6844395184ef&quot;}\">Default size</button><button title=\"Zoom out\" aria-label=\"Zoom out\" onclick=\"SYLVEX.adjustEditWorkspaceZoom(event,-25)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;edit.zoom_out&quot;,&quot;aria-label&quot;:&quot;edit.zoom_out&quot;}\">−</button><button title=\"Fit images to canvas (0)\" onclick=\"SYLVEX.fitEditWorkspace(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;editor_notice.fit_canvas&quot;}\"><span data-view-zoom>"+Math.round(state.zoom)+"%</span> · <span data-i18n=\"boundary.fit\">Fit</span></button><button title=\"Zoom in\" aria-label=\"Zoom in\" onclick=\"SYLVEX.adjustEditWorkspaceZoom(event,25)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;edit.zoom_in&quot;,&quot;aria-label&quot;:&quot;edit.zoom_in&quot;}\">＋</button><button title=\"Download selected image\" "+(!selectedNode?'disabled':'')+" onclick=\"SYLVEX.downloadEditWorkspaceResult(event)\">⇩</button></div><button class=\"edit-workspace-close\" aria-label=\"Close\" onclick=\"SYLVEX.closeEditWorkspace(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button><input id=\"editWorkspaceFile\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\" hidden onchange=\"SYLVEX.onEditWorkspaceFile(event)\"><input id=\"editWorkspaceRefFile\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\" multiple hidden onchange=\"SYLVEX.onEditExtraReferenceFile(event)\">";
   const main=root.querySelector('.edit-workspace-main');
   if(main){
     // Keep the stage, its images and the pending card mounted throughout a job.
@@ -8732,7 +8720,7 @@ function renderEditWorkspace() {
     syncEditSketchSource(state);
     const host=document.createElement('section');host.className='edit-sketch-workbench';root.querySelector('.edit-workspace-main').appendChild(host);
     if(typeof SYLVEXSketch!=='undefined')root._editSketch=new SYLVEXSketch.Editor(host,state.sketch,updateEditWorkspaceReady,editWorkspaceToast);
-    else host.textContent='Drawing tools could not load. Refresh the page to try again.';
+    else __svLocaleAssign(host,"textContent",()=>(__svLocaleText("wfmore.drawing_unavailable",null,"Drawing tools could not load. Refresh the page to try again.")));
     host.inert=editWorkspaceLocked();
   }
   syncEditWorkspaceChain(root);
@@ -8790,8 +8778,7 @@ function editModelPickerHtml(state){
     if(!group){group={provider:model.provider,models:[]};groups.push(group)}
     group.models.push(model);
   }
-  return '<div class="edit-model-picker"><button type="button" class="edit-model-current" aria-haspopup="listbox" aria-expanded="false" aria-label="Edit image model" onclick="SYLVEX.toggleEditModelMenu(event)"><span class="edit-model-icon">'+editModelIconHtml(current)+'</span><span>'+safe(current.label)+'</span><svg class="edit-model-chevron" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>'
-    +'<div class="edit-model-menu" role="listbox" hidden>'+groups.map(group=>'<div class="edit-model-group"><small>'+safe(group.provider)+'</small>'+group.models.map(model=>'<button type="button" role="option" aria-selected="'+(model.id===current.id)+'" class="'+(model.id===current.id?'active':'')+'" onclick="SYLVEX.pickEditWorkspaceModel(event,\''+safe(model.id)+'\')"><span class="edit-model-icon">'+editModelIconHtml(model)+'</span><span>'+safe(model.label)+'</span></button>').join('')+'</div>').join('')+'</div></div>';
+  return ("<div class=\"edit-model-picker\"><button type=\"button\" class=\"edit-model-current\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-label=\"Edit image model\" onclick=\"SYLVEX.toggleEditModelMenu(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.edit_image_model&quot;}\"><span class=\"edit-model-icon\">"+(editModelIconHtml(current))+"</span><span>"+(safe(current.label))+"</span><svg class=\"edit-model-chevron\" viewBox=\"0 0 10 6\" aria-hidden=\"true\"><path d=\"M1 1l4 4 4-4\"/></svg></button><div class=\"edit-model-menu\" role=\"listbox\" hidden>"+(groups.map(group=>("<div class=\"edit-model-group\"><small>"+(safe(group.provider))+"</small>"+(group.models.map(model=>("<button type=\"button\" role=\"option\" aria-selected=\""+(model.id===current.id)+"\" class=\""+(model.id===current.id?'active':'')+"\" onclick=\"SYLVEX.pickEditWorkspaceModel(event,'"+(safe(model.id))+"')\"><span class=\"edit-model-icon\">"+(editModelIconHtml(model))+"</span><span>"+(safe(model.label))+"</span></button>")).join(''))+"</div>")).join(''))+"</div></div>");
 }
 function toggleEditModelMenu(e){
   if(e){e.preventDefault();e.stopPropagation()}if(editWorkspaceLocked())return;
@@ -8808,11 +8795,11 @@ function pickEditWorkspaceModel(e,id){
 const EDIT_EXTRA_REFERENCE_LIMIT=3;
 function editExtraReferencesHtml(state){
   const safe=value=>S.escapeHtml(String(value||''));
-  return (state.extraReferences||[]).map((ref,index)=>'<span class="edit-extra-ref"><img src="'+safe(ref.preview||ref.url)+'" alt=""><button type="button" aria-label="Убрать референс" onclick="SYLVEX.removeEditExtraReference(event,'+index+')">×</button></span>').join('');
+  return (state.extraReferences||[]).map((ref,index)=>("<span class=\"edit-extra-ref\"><img src=\""+(safe(ref.preview||ref.url))+"\" alt=\"\"><button type=\"button\" aria-label=\"Убрать референс\" onclick=\"SYLVEX.removeEditExtraReference(event,"+(index)+")\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.remove_reference&quot;}\">×</button></span>")).join('');
 }
 function openEditExtraReference(e){
   if(e){e.preventDefault();e.stopPropagation()}if(editWorkspaceLocked())return;
-  if((editWorkspaceState.extraReferences||[]).length>=EDIT_EXTRA_REFERENCE_LIMIT)return editWorkspaceToast('Можно добавить до '+EDIT_EXTRA_REFERENCE_LIMIT+' референсов.');
+  if((editWorkspaceState.extraReferences||[]).length>=EDIT_EXTRA_REFERENCE_LIMIT)return editWorkspaceToast(__svLocaleJoinText("ui.c88c7bb09d7190cb",{value0:(''+(EDIT_EXTRA_REFERENCE_LIMIT))},"Можно добавить до {value0} референсов."));
   document.getElementById('editWorkspaceRefFile')?.click();
 }
 async function onEditExtraReferenceFile(e){
@@ -8822,11 +8809,11 @@ async function onEditExtraReferenceFile(e){
   s.uploading=true;renderEditWorkspace();
   try{
     for(const file of files.slice(0,Math.max(0,EDIT_EXTRA_REFERENCE_LIMIT-s.extraReferences.length))){
-      if(!['image/jpeg','image/png','image/webp'].includes(file.type)){editWorkspaceToast('Choose a JPEG, PNG or WebP image.');continue}
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)){editWorkspaceToast(__svLocaleText("ui.db45c4738071ce5a",null,"Choose a JPEG, PNG or WebP image."));continue}
       const url=await uploadProStudioMediaFile(file,'image');
       if(url)s.extraReferences.push({url,preview:URL.createObjectURL(file),name:file.name});
     }
-  }catch(error){editWorkspaceToast(error.message||'Could not upload the image.')}
+  }catch(error){editWorkspaceToast(__svLocaleError(error.message)||__svLocaleText("ui.d148f2b76f540910",null,"Could not upload the image."))}
   finally{s.uploading=false;renderEditWorkspace();}
 }
 function removeEditExtraReference(e,index){
@@ -8882,11 +8869,11 @@ function updateEditWorkspacePrompt(e){
   }
   updateEditWorkspaceReady();
 }
-function addEditWorkspaceLight(e){if(editWorkspaceLocked())return;if(e){e.preventDefault();e.stopPropagation()}const state=editWorkspaceState.light,current=state.layers[state.active];if(state.layers.length>=8)return editWorkspaceToast('Максимум 8 источников света.');state.layers.push(editLightValues({...current,horizontal:(current.horizontal+90)%360,brightness:1,enabled:true}));state.active=state.layers.length-1;renderEditWorkspace()}
+function addEditWorkspaceLight(e){if(editWorkspaceLocked())return;if(e){e.preventDefault();e.stopPropagation()}const state=editWorkspaceState.light,current=state.layers[state.active];if(state.layers.length>=8)return editWorkspaceToast(__svLocaleText("ui.6835992088dc2a64",null,"Максимум 8 источников света."));state.layers.push(editLightValues({...current,horizontal:(current.horizontal+90)%360,brightness:1,enabled:true}));state.active=state.layers.length-1;renderEditWorkspace()}
 function selectEditWorkspaceLight(e,index){if(editWorkspaceLocked())return;if(e){e.preventDefault();e.stopPropagation()}if(index<0||index>=editWorkspaceState.light.layers.length)return;editWorkspaceState.light.active=index;renderEditWorkspace()}
 function toggleEditWorkspaceLight(e){if(editWorkspaceLocked())return;if(e){e.preventDefault();e.stopPropagation()}const l=editWorkspaceState.light.layers[editWorkspaceState.light.active];if(l)l.enabled=l.enabled===false;renderEditWorkspace()}
 function removeEditWorkspaceLight(e){if(editWorkspaceLocked())return;if(e){e.preventDefault();e.stopPropagation()}const s=editWorkspaceState.light;if(s.layers.length<=1)return;s.layers.splice(s.active,1);s.active=Math.min(s.active,s.layers.length-1);renderEditWorkspace()}
-function updateEditLightHex(e){if(editWorkspaceLocked())return;const input=e?.currentTarget,value=String(input?.value||'').trim();if(!/^#[0-9a-f]{6}$/i.test(value)){editWorkspaceToast('Введите цвет в формате #RRGGBB.');if(input)input.value=editWorkspaceState.light.layers[editWorkspaceState.light.active].color.toUpperCase();return;}updateEditLight({color:value});}
+function updateEditLightHex(e){if(editWorkspaceLocked())return;const input=e?.currentTarget,value=String(input?.value||'').trim();if(!/^#[0-9a-f]{6}$/i.test(value)){editWorkspaceToast(__svLocaleText("ui.82cb47f93c4b8950",null,"Введите цвет в формате #RRGGBB."));if(input)input.value=editWorkspaceState.light.layers[editWorkspaceState.light.active].color.toUpperCase();return;}updateEditLight({color:value});}
 function clampEditUpscaleDimensions(width,height,sourceWidth=width,sourceHeight=height){
   if(![width,height,sourceWidth,sourceHeight].every(v=>Number.isFinite(v)&&v>0))return{width:0,height:0};
   // Topaz receives outputHeight and derives width. Use this same rounding
@@ -8911,45 +8898,43 @@ function setEditUpscaleModel(e,model){
 }
 function editUpscaleModelSelector(){
   const model=editWorkspaceState.upscale.model;
-  return '<div class="edit-sr-model-selector" role="group" aria-label="Enhancement model"><button type="button" class="'+(model==='topaz'?'active':'')+'" onclick="SYLVEX.setEditUpscaleModel(event,\'topaz\')"><b>Topaz</b><small>Fast automatic upscale</small></button><button type="button" class="'+(model==='sylvex_sr'?'active':'')+'" onclick="SYLVEX.setEditUpscaleModel(event,\'sylvex_sr\')"><b>Sylvex Restore</b><small>GPT Image restoration</small></button></div>';
+  return ("<div class=\"edit-sr-model-selector\" role=\"group\" aria-label=\"Enhancement model\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;surface.enhancement_model&quot;}\"><button type=\"button\" class=\""+(model==='topaz'?'active':'')+"\" onclick=\"SYLVEX.setEditUpscaleModel(event,'topaz')\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.f65f0c34174e4351&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Topaz</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;actionmore.auto_upscale&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Fast automatic upscale</small></button><button type=\"button\" class=\""+(model==='sylvex_sr'?'active':'')+"\" onclick=\"SYLVEX.setEditUpscaleModel(event,'sylvex_sr')\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.56cd77fbaa7720db&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Sylvex Restore</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;actionmore.gpt_restoration&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">GPT Image restoration</small></button></div>");
 }
 function editSylvexRegionCard(){
   const r=editSylvexRestoreState(),region=editSylvexRegion();
-  if(!region)return '<div class="edit-sr-empty-card"><b>Optional manual areas</b><span>Generate immediately for full-photo restoration, or select an area to attach a reference or instruction.</span></div>';
-  return '<section class="edit-sr-region-card"><header><span class="purple">'+S.escapeHtml(String(region.region_id||'').replace('region_',''))+'</span><div><b>Region '+S.escapeHtml(String(region.region_id||'').replace('region_',''))+'</b><small>Coordinates are saved automatically</small></div><button type="button" aria-label="Delete region" onclick="SYLVEX.deleteEditSylvexRegion(event)">×</button></header>'+
-    '<div class="edit-sr-reference"><button type="button" onclick="SYLVEX.openEditSylvexReference(event,\''+S.escapeHtml(region.region_id)+'\')">'+(region.reference_asset_id?'<img src="'+S.escapeHtml(region.reference_asset_id)+'" alt="Region reference"><span>Replace reference</span>':'<span>＋ Add photo reference</span>')+'</button>'+(region.reference_asset_id?'<button type="button" aria-label="Remove reference" onclick="SYLVEX.removeEditSylvexReference(event)">×</button>':'')+'</div>'+
-    '<label>Instruction <span class="edit-sr-optional">optional</span><textarea maxlength="500" rows="3" placeholder="Describe what to restore, change or keep unchanged" oninput="SYLVEX.updateEditSylvexRegion(event,\'text_instruction\')">'+S.escapeHtml(region.text_instruction||'')+'</textarea><small>'+String(region.text_instruction||'').length+'/500</small></label></section>';
+  if(!region)return "<div class=\"edit-sr-empty-card\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;help.optional_areas&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Optional manual areas</b><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3c9daed06e5d4c58&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Generate immediately for full-photo restoration, or select an area to attach a reference or instruction.</span></div>";
+  return ("<section class=\"edit-sr-region-card\"><header><span class=\"purple\">"+(S.escapeHtml(String(region.region_id||'').replace('region_','')))+"</span><div><b data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4a5ca908d3d27f6f&quot;,&quot;source&quot;:&quot;Region {value1}&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">Region "+(S.escapeHtml(String(region.region_id||'').replace('region_','')))+"</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.665f4aa3b2d41eb7&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Coordinates are saved automatically</small></div><button type=\"button\" aria-label=\"Delete region\" onclick=\"SYLVEX.deleteEditSylvexRegion(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;detail.delete_region&quot;}\">×</button></header><div class=\"edit-sr-reference\"><button type=\"button\" onclick=\"SYLVEX.openEditSylvexReference(event,'"+(S.escapeHtml(region.region_id))+"')\">"+(region.reference_asset_id?("<img src=\""+(S.escapeHtml(region.reference_asset_id))+"\" alt=\"Region reference\" data-i18n-attrs=\"{&quot;alt&quot;:&quot;ui.08e93595294bf5c6&quot;}\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.replace_reference&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Replace reference</span>"):"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;public.photo_reference&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">＋ Add photo reference</span>")+"</button>"+(region.reference_asset_id?"<button type=\"button\" aria-label=\"Remove reference\" onclick=\"SYLVEX.removeEditSylvexReference(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.remove_reference&quot;}\">×</button>":'')+"</div><label data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.112f3ccb1b36a86a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}\">Instruction <span class=\"edit-sr-optional\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ec91fdd9256cb75a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">optional</span><textarea maxlength=\"500\" rows=\"3\" placeholder=\"Describe what to restore, change or keep unchanged\" oninput=\"SYLVEX.updateEditSylvexRegion(event,'text_instruction')\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.11e3b6ce1123a67d&quot;}\">"+(S.escapeHtml(region.text_instruction||''))+"</textarea><small>"+(String(region.text_instruction||'').length)+"/500</small></label></section>");
 }
 function editSylvexPanel(generate){
   const s=editWorkspaceState,r=editSylvexRestoreState(),ready=!!(s.width&&s.height),scale=ready?Number((s.upscale.height/s.height).toFixed(2)):0,referenceCount=r.regions.filter(region=>region.reference_asset_id).length;
-  const toolbar=ready?'<div class="edit-sr-toolbar"><button type="button" class="'+(r.addingRegion?'active':'')+'" onclick="SYLVEX.startEditSylvexRegion(event)">'+(r.addingRegion?'Cancel selection':'Select area')+'</button><button type="button" '+(!r.regions.length?'disabled ':'')+'onclick="SYLVEX.resetEditSylvexRestore(event)">Clear areas</button></div>':'';
-  const tabs=r.regions.length?'<div class="edit-sr-region-tabs">'+r.regions.map(region=>'<button type="button" class="'+(region.region_id===r.selectedRegionId?'active ':'')+'purple" onclick="SYLVEX.selectEditSylvexRegion(event,\''+S.escapeHtml(region.region_id)+'\')">'+S.escapeHtml(String(region.region_id||'').replace('region_',''))+'</button>').join('')+'</div>':'';
-  return '<div class="edit-camera-panel-title"><h3>Sylvex Restore</h3><span>GPT Image</span></div><div class="edit-upscale-options"><p class="edit-upscale-help">Restore the whole photo immediately, or mark important areas and attach matching references or instructions.</p><div class="edit-workspace-segment" aria-label="Output scale">'+[1,2,4].map(v=>'<button type="button" aria-pressed="'+(ready&&s.upscale.height===s.height*v)+'" class="'+(ready&&s.upscale.height===s.height*v?'active':'')+'" '+(ready?'':'disabled')+' onclick="SYLVEX.setEditUpscaleScale(event,'+v+')">'+v+'×</button>').join('')+'</div><div class="edit-upscale-summary"><span>Source</span><b>'+(ready?s.width+' × '+s.height+' px':'Upload an image')+'</b><span>Result</span><b>'+(ready?s.upscale.width+' × '+s.upscale.height+' px · '+scale+'×':'—')+'</b></div>'+toolbar+tabs+editSylvexRegionCard()+'<p class="edit-sr-reference-limit">'+referenceCount+' of 4 photo references · Text-only areas do not use this limit.</p></div><div class="edit-upscale-summary"><span>Cost</span><b data-upscale-cost aria-live="polite">'+(ready?'Calculating…':'—')+'</b></div>'+generate+'<input id="editSrReferenceInput" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="SYLVEX.onEditSylvexReference(event)">';
+  const toolbar=ready?("<div class=\"edit-sr-toolbar\"><button type=\"button\" class=\""+(r.addingRegion?'active':'')+"\" onclick=\"SYLVEX.startEditSylvexRegion(event)\" data-i18n-lookup=\"[0]\">"+(r.addingRegion?__svLocaleText("ui.ea08f67cf2f1cbc9",null,"Cancel selection"):__svLocaleText("ui.50b0e0f1192653fa",null,"Select area"))+"</button><button type=\"button\" "+(!r.regions.length?'disabled ':'')+"onclick=\"SYLVEX.resetEditSylvexRestore(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.87ad2dceb0fb44b4&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Clear areas</button></div>"):'';
+  const tabs=r.regions.length?("<div class=\"edit-sr-region-tabs\">"+(r.regions.map(region=>'<button type="button" class="'+(region.region_id===r.selectedRegionId?'active ':'')+'purple" onclick="SYLVEX.selectEditSylvexRegion(event,\''+S.escapeHtml(region.region_id)+'\')">'+S.escapeHtml(String(region.region_id||'').replace('region_',''))+'</button>').join(''))+"</div>"):'';
+  return ("<div class=\"edit-camera-panel-title\"><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.56cd77fbaa7720db&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Sylvex Restore</h3><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8e4c83a192cad796&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">GPT Image</span></div><div class=\"edit-upscale-options\"><p class=\"edit-upscale-help\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8398cb2d6b29f550&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Restore the whole photo immediately, or mark important areas and attach matching references or instructions.</p><div class=\"edit-workspace-segment\" aria-label=\"Output scale\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;guide.output_scale&quot;}\">"+([1,2,4].map(v=>'<button type="button" aria-pressed="'+(ready&&s.upscale.height===s.height*v)+'" class="'+(ready&&s.upscale.height===s.height*v?'active':'')+'" '+(ready?'':'disabled')+' onclick="SYLVEX.setEditUpscaleScale(event,'+v+')">'+v+'×</button>').join(''))+"</div><div class=\"edit-upscale-summary\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.source&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Source</span><b>"+(ready?s.width+' × '+s.height+__svLocaleText("ui.6ee2cc105a677431",null," px"):__svLocaleText("ui.25d0eba68bdc1688",null,"Upload an image"))+"</b><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.result&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Result</span><b>"+(ready?s.upscale.width+' × '+s.upscale.height+__svLocaleText("ui.e27419e200a3fd80",null," px · ")+scale+'×':'—')+"</b></div>"+(toolbar)+""+(tabs)+""+(editSylvexRegionCard())+"<p class=\"edit-sr-reference-limit\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.424f03fa112f0270&quot;,&quot;source&quot;:&quot;{value6} of 4 photo references · Text-only areas do not use this limit.&quot;,&quot;variable&quot;:&quot;value6&quot;}}\">"+(referenceCount)+" of 4 photo references · Text-only areas do not use this limit.</p></div><div class=\"edit-upscale-summary\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.cost&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Cost</span><b data-upscale-cost aria-live=\"polite\" data-i18n-lookup=\"[0]\">"+(ready?__svLocaleText("guide.calculating",null,"Calculating…"):'—')+"</b></div>"+(generate)+"<input id=\"editSrReferenceInput\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\" hidden onchange=\"SYLVEX.onEditSylvexReference(event)\">");
 }
 function editUpscalePanel(generate,range){
   const s=editWorkspaceState,u=s.upscale,ready=!!(s.width&&s.height),disabled=ready?'':' disabled';
   const selector=editUpscaleModelSelector();if(u.model==='sylvex_sr')return selector+editSylvexPanel(generate);
   const scale=ready?Number((u.height/s.height).toFixed(2)):0;
-  return selector+'<div class="edit-camera-panel-title"><h3>Enhance quality</h3><span>Topaz · High Fidelity V2</span></div><div class="edit-upscale-options"><p class="edit-upscale-help">Upscale the photo and adjust detail. 1× improves quality without enlarging it.</p><div class="edit-workspace-segment" aria-label="Output scale">'+[1,2,4].map(v=>'<button type="button" aria-pressed="'+(ready&&u.height===s.height*v)+'" class="'+(ready&&u.height===s.height*v?'active':'')+'"'+disabled+' onclick="SYLVEX.setEditUpscaleScale(event,'+v+')">'+v+'×</button>').join('')+'</div><div class="edit-upscale-summary"><span>Source</span><b>'+(ready?s.width+' × '+s.height+' px':'Upload an image')+'</b><span>Result</span><b>'+(ready?u.width+' × '+u.height+' px · '+scale+'×':'—')+'</b></div><div class="edit-workspace-dimensions"><label>W <input aria-label="Result width" type="number" min="1" max="24000" step="1"'+disabled+' value="'+u.width+'" onchange="SYLVEX.updateEditWorkspaceField(event,\'upscale\',\'width\')"> px</label><span>×</span><label>H <input aria-label="Result height" type="number" min="1" max="24000" step="1"'+disabled+' value="'+u.height+'" onchange="SYLVEX.updateEditWorkspaceField(event,\'upscale\',\'height\')"> px</label></div><p class="edit-upscale-help">Aspect ratio is preserved · up to 100 MP and 24,000 px per side.</p><details class="edit-workspace-settings" open><summary>Enhancement settings</summary><div class="edit-upscale-controls">'+range('Sharpness','sharpness',0,100,1,u.sharpness,'upscale','')+range('Denoise','denoise',0,100,1,u.denoise,'upscale','')+range('Enhance strength','modelStrength',1,100,1,u.modelStrength,'upscale','')+range('Fix compression','fixCompression',0,100,1,u.fixCompression,'upscale','')+'<label class="edit-workspace-select-row">Enhance area<select aria-label="Enhance area" onchange="SYLVEX.updateEditWorkspaceField(event,\'upscale\',\'subject\')">'+[['All','Whole image'],['Foreground','Foreground'],['Background','Background']].map(([value,label])=>'<option value="'+value+'" '+(u.subject===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label><label class="edit-workspace-switch-row">Face enhancement<input aria-label="Face enhancement" type="checkbox" '+(u.faceEnhancement?'checked':'')+' onchange="SYLVEX.updateEditWorkspaceField(event,\'upscale\',\'faceEnhancement\')"></label><fieldset class="edit-upscale-faces" '+(u.faceEnhancement?'':'disabled')+'><legend class="sr-only">Face settings</legend>'+range('Face detail','strength',0,100,1,u.strength,'upscale','')+range('Face creativity','creativity',0,100,1,u.creativity,'upscale','')+'<p class="edit-upscale-help">Low creativity helps preserve the original facial features.</p></fieldset></div></details></div><div class="edit-upscale-summary"><span>Cost</span><b data-upscale-cost aria-live="polite">'+(ready?'Calculating…':'—')+'</b></div>'+generate;
+  return selector+"<div class=\"edit-camera-panel-title\"><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.enhance_quality&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Enhance quality</h3><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3c75f124467106f5&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Topaz · High Fidelity V2</span></div><div class=\"edit-upscale-options\"><p class=\"edit-upscale-help\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.48c366d2a9a74454&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Upscale the photo and adjust detail. 1× improves quality without enlarging it.</p><div class=\"edit-workspace-segment\" aria-label=\"Output scale\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;guide.output_scale&quot;}\">"+[1,2,4].map(v=>'<button type="button" aria-pressed="'+(ready&&u.height===s.height*v)+'" class="'+(ready&&u.height===s.height*v?'active':'')+'"'+disabled+' onclick="SYLVEX.setEditUpscaleScale(event,'+v+')">'+v+'×</button>').join('')+"</div><div class=\"edit-upscale-summary\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.source&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Source</span><b>"+(ready?s.width+' × '+s.height+' px':'Upload an image')+"</b><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.result&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Result</span><b>"+(ready?u.width+' × '+u.height+' px · '+scale+'×':'—')+'</b></div><div class="edit-workspace-dimensions"><label>W <input aria-label="Result width" type="number" min="1" max="24000" step="1"'+disabled+' value="'+u.width+'" onchange="SYLVEX.updateEditWorkspaceField(event,\'upscale\',\'width\')"> px</label><span>×</span><label>H <input aria-label="Result height" type="number" min="1" max="24000" step="1"'+disabled+' value="'+u.height+"\" onchange=\"SYLVEX.updateEditWorkspaceField(event,'upscale','height')\"> px</label></div><p class=\"edit-upscale-help\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.5a003f92f5ec6d6b&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Aspect ratio is preserved · up to 100 MP and 24,000 px per side.</p><details class=\"edit-workspace-settings\" open><summary data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.enhancement_settings&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Enhancement settings</summary><div class=\"edit-upscale-controls\">"+range('Sharpness','sharpness',0,100,1,u.sharpness,'upscale','')+range('Denoise','denoise',0,100,1,u.denoise,'upscale','')+range('Enhance strength','modelStrength',1,100,1,u.modelStrength,'upscale','')+range('Fix compression','fixCompression',0,100,1,u.fixCompression,'upscale','')+"<label class=\"edit-workspace-select-row\">Enhance area<select aria-label=\"Enhance area\" onchange=\"SYLVEX.updateEditWorkspaceField(event,'upscale','subject')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;guide.enhance_area&quot;}\">"+[['All','Whole image'],['Foreground','Foreground'],['Background','Background']].map(([value,label])=>'<option value="'+value+'" '+(u.subject===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label><label class="edit-workspace-switch-row">Face enhancement<input aria-label="Face enhancement" type="checkbox" '+(u.faceEnhancement?'checked':'')+' onchange="SYLVEX.updateEditWorkspaceField(event,\'upscale\',\'faceEnhancement\')"></label><fieldset class="edit-upscale-faces" '+(u.faceEnhancement?'':'disabled')+'><legend class="sr-only">Face settings</legend>'+range('Face detail','strength',0,100,1,u.strength,'upscale','')+range('Face creativity','creativity',0,100,1,u.creativity,'upscale','')+"<p class=\"edit-upscale-help\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.412b4fbee0f7a6d4&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Low creativity helps preserve the original facial features.</p></fieldset></div></details></div><div class=\"edit-upscale-summary\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.cost&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Cost</span><b data-upscale-cost aria-live=\"polite\">"+(ready?'Calculating…':'—')+'</b></div>'+generate;
 }
 function resetEditSylvexRestore(e){if(e){e.preventDefault();e.stopPropagation()}if(editWorkspaceLocked())return;const s=editWorkspaceState,current=s.upscale.sylvex?.finalEnhance||createEditSylvexRestoreState().finalEnhance;s.upscale.sylvex={...createEditSylvexRestoreState(),sourceUrl:s.sourceUrl,imageWidth:s.width,imageHeight:s.height,finalEnhance:{...current}};renderEditWorkspace();scheduleEditWorkspaceSave();}
 function selectEditSylvexRegion(e,id){if(e){e.preventDefault();e.stopPropagation()}const r=editSylvexRestoreState();r.selectedRegionId=id;r.addingRegion=false;renderEditWorkspace();}
-function startEditSylvexRegion(e){if(e){e.preventDefault();e.stopPropagation()}if(editWorkspaceLocked())return;const r=editSylvexRestoreState();if(r.regions.length>=12)return editWorkspaceToast('You can use up to 12 regions.');r.addingRegion=!r.addingRegion;renderEditWorkspace();if(r.addingRegion)editWorkspaceToast('Drag a rectangle over the image.');}
+function startEditSylvexRegion(e){if(e){e.preventDefault();e.stopPropagation()}if(editWorkspaceLocked())return;const r=editSylvexRestoreState();if(r.regions.length>=12)return editWorkspaceToast(__svLocaleText("ui.064d53bba6c2d889",null,"You can use up to 12 regions."));r.addingRegion=!r.addingRegion;renderEditWorkspace();if(r.addingRegion)editWorkspaceToast(__svLocaleText("ui.8c29c084c488401f",null,"Drag a rectangle over the image."));}
 function updateEditSylvexRegion(e,key){
   const region=editSylvexRegion();if(!region||!e?.currentTarget)return;const value=String(e.currentTarget.value||'').slice(0,500);region[key]=value;region.user_action=region.reference_asset_id?'upload_reference':value.trim()?'enter_text':'auto_restore';
   const counter=e.currentTarget.parentElement?.querySelector('small');if(counter)counter.textContent=value.length+'/500';updateEditWorkspaceReady();
   scheduleEditWorkspaceSave();
 }
 function deleteEditSylvexRegion(e){if(e){e.preventDefault();e.stopPropagation()}const r=editSylvexRestoreState(),region=editSylvexRegion();if(!region)return;r.regions=r.regions.filter(item=>item.region_id!==region.region_id);r.selectedRegionId=r.regions[0]?.region_id||'';renderEditWorkspace();scheduleEditWorkspaceSave();}
-function openEditSylvexReference(e,id){if(e){e.preventDefault();e.stopPropagation()}if(e?.currentTarget?.dataset?.dragged)return;const r=editSylvexRestoreState();if(id)r.selectedRegionId=id;const region=editSylvexRegion();if(!region)return;if(!region.reference_asset_id&&r.regions.filter(item=>item.reference_asset_id).length>=4)return editWorkspaceToast('You can use up to 4 photo references.');const input=document.getElementById('editSrReferenceInput');if(input){input.value='';input.click();}}
-async function onEditSylvexReference(e){const file=e?.target?.files?.[0],r=editSylvexRestoreState(),region=editSylvexRegion();if(!file||!region)return;if(!region.reference_asset_id&&r.regions.filter(item=>item.reference_asset_id).length>=4)return editWorkspaceToast('You can use up to 4 photo references.');if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>50*1024*1024)return editWorkspaceToast('Choose a JPEG, PNG or WebP image under 50 MB.');try{region.reference_asset_id=await uploadProStudioMediaFile(file,'image');region.user_action='upload_reference';renderEditWorkspace();scheduleEditWorkspaceSave();}catch(error){editWorkspaceToast(error?.message||'Could not upload the reference.')}}
+function openEditSylvexReference(e,id){if(e){e.preventDefault();e.stopPropagation()}if(e?.currentTarget?.dataset?.dragged)return;const r=editSylvexRestoreState();if(id)r.selectedRegionId=id;const region=editSylvexRegion();if(!region)return;if(!region.reference_asset_id&&r.regions.filter(item=>item.reference_asset_id).length>=4)return editWorkspaceToast(__svLocaleText("ui.2bf00ff07492fb85",null,"You can use up to 4 photo references."));const input=document.getElementById('editSrReferenceInput');if(input){input.value='';input.click();}}
+async function onEditSylvexReference(e){const file=e?.target?.files?.[0],r=editSylvexRestoreState(),region=editSylvexRegion();if(!file||!region)return;if(!region.reference_asset_id&&r.regions.filter(item=>item.reference_asset_id).length>=4)return editWorkspaceToast(__svLocaleText("ui.2bf00ff07492fb85",null,"You can use up to 4 photo references."));if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>50*1024*1024)return editWorkspaceToast(__svLocaleText("ui.b3ad1061553c6028",null,"Choose a JPEG, PNG or WebP image under 50 MB."));try{region.reference_asset_id=await uploadProStudioMediaFile(file,'image');region.user_action='upload_reference';renderEditWorkspace();scheduleEditWorkspaceSave();}catch(error){editWorkspaceToast(__svLocaleError(error?.message)||__svLocaleText("ui.7d503f421277b498",null,"Could not upload the reference."))}}
 function removeEditSylvexReference(e){if(e){e.preventDefault();e.stopPropagation()}const region=editSylvexRegion();if(region){region.reference_asset_id=null;region.user_action=String(region.text_instruction||'').trim()?'enter_text':'auto_restore';renderEditWorkspace();scheduleEditWorkspaceSave();}}
 function initEditSylvexRestoreOverlay(){
   const overlay=document.querySelector('#editWorkspace .edit-sr-overlay');if(!overlay)return;let start=null,pointerId=null;
   const point=e=>{const rect=overlay.getBoundingClientRect();return{x:Math.max(0,Math.min(rect.width,e.clientX-rect.left)),y:Math.max(0,Math.min(rect.height,e.clientY-rect.top)),w:rect.width,h:rect.height};};
   overlay.onpointerdown=e=>{const r=editSylvexRestoreState();if(!r.addingRegion||e.target!==overlay)return;e.preventDefault();e.stopPropagation();start=point(e);pointerId=e.pointerId;overlay.setPointerCapture(pointerId);};
   overlay.onpointermove=e=>{if(!start||e.pointerId!==pointerId)return;e.preventDefault();e.stopPropagation();const p=point(e),draft=overlay.querySelector('.edit-sr-draft'),x=Math.min(start.x,p.x),y=Math.min(start.y,p.y);if(!draft)return;draft.hidden=false;Object.assign(draft.style,{left:x/start.w*100+'%',top:y/start.h*100+'%',width:Math.abs(p.x-start.x)/start.w*100+'%',height:Math.abs(p.y-start.y)/start.h*100+'%'});};
-  overlay.onpointerup=e=>{if(!start||e.pointerId!==pointerId)return;e.preventDefault();e.stopPropagation();const p=point(e),r=editSylvexRestoreState(),x=Math.min(start.x,p.x),y=Math.min(start.y,p.y),w=Math.abs(p.x-start.x),h=Math.abs(p.y-start.y);start=null;pointerId=null;if(w<12||h<12)return editWorkspaceToast('Draw a larger region.');const maxId=r.regions.reduce((max,row)=>Math.max(max,Number(String(row.region_id).replace(/\D/g,''))||0),0),region={region_id:'region_'+(maxId+1),source:'user_added',region_type:'other',bbox:{x:Math.round(x/p.w*r.imageWidth),y:Math.round(y/p.h*r.imageHeight),width:Math.round(w/p.w*r.imageWidth),height:Math.round(h/p.h*r.imageHeight)},confidence:null,importance_score:1,issue_type:'user_defined',issue_summary:'User manually marked this region.',suggested_action:null,user_action:'auto_restore',reference_asset_id:null,text_instruction:null,protection_mode:null,guideX:null,guideY:null};r.regions.push(region);r.selectedRegionId=region.region_id;r.addingRegion=false;renderEditWorkspace();scheduleEditWorkspaceSave();};
+  overlay.onpointerup=e=>{if(!start||e.pointerId!==pointerId)return;e.preventDefault();e.stopPropagation();const p=point(e),r=editSylvexRestoreState(),x=Math.min(start.x,p.x),y=Math.min(start.y,p.y),w=Math.abs(p.x-start.x),h=Math.abs(p.y-start.y);start=null;pointerId=null;if(w<12||h<12)return editWorkspaceToast(__svLocaleText("ui.4d62772d3811679d",null,"Draw a larger region."));const maxId=r.regions.reduce((max,row)=>Math.max(max,Number(String(row.region_id).replace(/\D/g,''))||0),0),region={region_id:'region_'+(maxId+1),source:'user_added',region_type:'other',bbox:{x:Math.round(x/p.w*r.imageWidth),y:Math.round(y/p.h*r.imageHeight),width:Math.round(w/p.w*r.imageWidth),height:Math.round(h/p.h*r.imageHeight)},confidence:null,importance_score:1,issue_type:'user_defined',issue_summary:'User manually marked this region.',suggested_action:null,user_action:'auto_restore',reference_asset_id:null,text_instruction:null,protection_mode:null,guideX:null,guideY:null};r.regions.push(region);r.selectedRegionId=region.region_id;r.addingRegion=false;renderEditWorkspace();scheduleEditWorkspaceSave();};
 }
 async function animateEditSylvexGuidesIntoSource(){
   const s=editWorkspaceState,r=editSylvexRestoreState(),root=document.getElementById('editWorkspace'),active=s.chain.find(node=>node.id===s.activeNodeId);if(!root||!active||!r.regions.length)return;
@@ -8971,7 +8956,7 @@ async function refreshEditUpscaleEstimate(){
   const {width,height}=s.upscale,isSylvex=s.upscale.model==='sylvex_sr',restore=editSylvexRestoreState();
   const restoreOptions=isSylvex?{enhancePhotoModel:'sylvex_sr',sylvexRestoreRegions:serializeSylvexRestoreRegions(restore.regions),sylvexRestoreFinalEnhance:{...restore.finalEnhance}}:{};
   const key=isSylvex?JSON.stringify(['sylvex_sr',restoreOptions.sylvexRestoreRegions.map(row=>[row.region_id,row.reference_asset_id,row.text_instruction]),restoreOptions.sylvexRestoreFinalEnhance]):width+'x'+height;
-  const paint=()=>{if(s.mode!=='upscale')return;const node=document.querySelector('[data-upscale-cost]');if(node)node.textContent=s.upscaleEstimate?.credits!=null?s.upscaleEstimate.credits+' ⚡':s.upscaleEstimate?.loading?'Calculating…':'Confirmed at generation';};
+  const paint=()=>{if(s.mode!=='upscale')return;const node=document.querySelector('[data-upscale-cost]');if(node)__svLocaleAssign(node,"textContent",()=>(s.upscaleEstimate?.credits!=null?s.upscaleEstimate.credits+' ⚡':s.upscaleEstimate?.loading?__svLocaleText("guide.calculating",null,"Calculating…"):__svLocaleText("status.confirmed_generation",null,"Confirmed at generation")));};
   if(s.upscaleEstimate?.key===key){paint();return;}
   const estimate={key,credits:null,loading:true};s.upscaleEstimate=estimate;paint();
   try{
@@ -9005,17 +8990,7 @@ function editBackgroundColorText(color){
 function editBackgroundPanel(generate){
   const s=editWorkspaceState,b=s.background,safe=v=>S.escapeHtml(String(v||'')),replacing=s.backgroundMode!=='transparent';
   const color=/^#[0-9a-f]{6}$/i.test(b.color)?b.color:'#ffffff';
-  return '<div class="edit-background-controls" data-background-choice="'+s.backgroundMode+'" style="--background-choice-color:'+color+';--background-choice-text:'+editBackgroundColorText(color)+'">'+
-    '<div class="edit-background-description"><textarea maxlength="8000" id="editWorkspacePrompt" aria-label="Background description" placeholder="Describe the new background, or choose a photo or color" oninput="SYLVEX.updateEditWorkspacePrompt(event)">'+safe(s.prompt)+'</textarea></div>'+
-    '<div class="edit-background-footer"><div class="edit-background-toolbar" role="group" aria-label="Background mode">'+
-    '<button type="button" class="edit-background-mode" data-background-mode="transparent" aria-pressed="'+!replacing+'" onclick="SYLVEX.setEditBackgroundMode(event,\'transparent\')">Remove background</button>'+
-    '<div class="edit-background-replacement">'+
-    '<div class="edit-background-choice"><button type="button" class="edit-background-mode edit-background-replace" data-background-mode="replace" aria-pressed="'+replacing+'" onclick="SYLVEX.setEditBackgroundMode(event,\'replace\')">'+
-    (b.url?'<img class="edit-background-choice-image" src="'+safe(b.url)+'" alt="">':'')+'<span>Replace background</span></button>'+
-    '<button type="button" class="edit-background-upload" aria-label="Upload background photo" title="Upload background photo" onclick="document.getElementById(\'editBackgroundFile\').click()">+</button>'+
-    '<button type="button" class="edit-background-clear" aria-label="Clear selected background" title="Clear selected background" onclick="SYLVEX.clearEditBackgroundImage(event)">×</button></div>'+
-    '<label class="edit-background-color" title="Choose background color"><input type="color" aria-label="Background color" data-background-color value="'+color+'" oninput="SYLVEX.updateEditBackgroundColor(event)"></label>'+
-    '<input id="editBackgroundFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="SYLVEX.onEditBackgroundFile(event)"></div></div>'+generate+'</div></div>';
+  return ("<div class=\"edit-background-controls\" data-background-choice=\""+(s.backgroundMode)+"\" style=\"--background-choice-color:"+(color)+";--background-choice-text:"+(editBackgroundColorText(color))+"\"><div class=\"edit-background-description\"><textarea maxlength=\"8000\" id=\"editWorkspacePrompt\" aria-label=\"Background description\" placeholder=\"Describe the new background, or choose a photo or color\" oninput=\"SYLVEX.updateEditWorkspacePrompt(event)\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.d0091d1587388d5c&quot;,&quot;aria-label&quot;:&quot;ui.535f6791f112ad83&quot;}\">"+(safe(s.prompt))+"</textarea></div><div class=\"edit-background-footer\"><div class=\"edit-background-toolbar\" role=\"group\" aria-label=\"Background mode\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.background_mode&quot;}\"><button type=\"button\" class=\"edit-background-mode\" data-background-mode=\"transparent\" aria-pressed=\""+(!replacing)+"\" onclick=\"SYLVEX.setEditBackgroundMode(event,'transparent')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.remove_background&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Remove background</button><div class=\"edit-background-replacement\"><div class=\"edit-background-choice\"><button type=\"button\" class=\"edit-background-mode edit-background-replace\" data-background-mode=\"replace\" aria-pressed=\""+(replacing)+"\" onclick=\"SYLVEX.setEditBackgroundMode(event,'replace')\">"+(b.url?'<img class="edit-background-choice-image" src="'+safe(b.url)+'" alt="">':'')+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.replace_background&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Replace background</span></button><button type=\"button\" class=\"edit-background-upload\" aria-label=\"Upload background photo\" title=\"Upload background photo\" onclick=\"document.getElementById('editBackgroundFile').click()\" data-i18n-attrs=\"{&quot;title&quot;:&quot;status.upload_bg_photo&quot;,&quot;aria-label&quot;:&quot;status.upload_bg_photo&quot;}\">+</button><button type=\"button\" class=\"edit-background-clear\" aria-label=\"Clear selected background\" title=\"Clear selected background\" onclick=\"SYLVEX.clearEditBackgroundImage(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;editor_notice.clear_background&quot;,&quot;aria-label&quot;:&quot;editor_notice.clear_background&quot;}\">×</button></div><label class=\"edit-background-color\" title=\"Choose background color\" data-i18n-attrs=\"{&quot;title&quot;:&quot;status.choose_bg_color&quot;}\"><input type=\"color\" aria-label=\"Background color\" data-background-color value=\""+(color)+"\" oninput=\"SYLVEX.updateEditBackgroundColor(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.3e314dafdf7c6c51&quot;}\"></label><input id=\"editBackgroundFile\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\" hidden onchange=\"SYLVEX.onEditBackgroundFile(event)\"></div></div>"+(generate)+"</div></div>");
 }
 function setEditBackgroundMode(e,mode){
   if(editWorkspaceLocked()||!['transparent','replace','color','image'].includes(mode))return;
@@ -9048,8 +9023,8 @@ async function onEditBackgroundFile(e){
 }
 async function loadEditBackgroundImage(file){
   const s=editWorkspaceState;if(editWorkspaceLocked())return;
-  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type))return editWorkspaceToast('Choose a JPEG, PNG or WebP image.');
-  if(file.size>50*1024*1024)return editWorkspaceToast('The image must be smaller than 50 MB.');
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type))return editWorkspaceToast(__svLocaleText("ui.db45c4738071ce5a",null,"Choose a JPEG, PNG or WebP image."));
+  if(file.size>50*1024*1024)return editWorkspaceToast(__svLocaleText("ui.1e7ddd11d5c232ef",null,"The image must be smaller than 50 MB."));
   const version=++s.uploadVersion,preview=URL.createObjectURL(file);s.uploading=true;renderEditWorkspace();
   try{
     const probe=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Could not read the image.'));img.src=preview;});
@@ -9057,7 +9032,7 @@ async function loadEditBackgroundImage(file){
     const url=await uploadProStudioMediaFile(file,'image');
     if(s.uploadVersion!==version)return;
     s.background={...s.background,url,name:file.name};s.backgroundMode='image';
-  }catch(error){editWorkspaceToast(error.message||'Could not upload the background.');}
+  }catch(error){editWorkspaceToast(__svLocaleError(error.message)||__svLocaleText("ui.f425fd71669d317b",null,"Could not upload the background."));}
   finally{URL.revokeObjectURL(preview);if(s.uploadVersion===version){s.uploading=false;renderEditWorkspace();}}
 }
 function clearEditBackgroundImage(e){
@@ -9113,10 +9088,10 @@ async function generateEditWorkspace(e){
   if(e){e.preventDefault();e.stopPropagation()}
   const state=editWorkspaceState;if(editWorkspaceLocked())return;
   if(state.chain.some(node=>node.status==='pending'&&node.jobId)){void recoverEditSessionJob();return;}
-  const reason=editWorkspaceValidation();if(reason)return editWorkspaceToast(reason);
+  const reason=editWorkspaceValidation();if(reason)return editWorkspaceToast(__svLocalePhrase(reason));
   let sketchReferenceUrl='';
   if(state.mode==='sketch'){
-    try{sketchReferenceUrl=await prepareEditSketchReference();}catch(error){editWorkspaceToast(error.message||'Could not prepare the drawing.');renderEditWorkspace();return;}
+    try{sketchReferenceUrl=await prepareEditSketchReference();}catch(error){editWorkspaceToast(__svLocaleError(error.message)||__svLocaleText("ui.3d3d771653f82e3d",null,"Could not prepare the drawing."));renderEditWorkspace();return;}
   }
   const mode=state.mode,isSylvex=mode==='upscale'&&state.upscale.model==='sylvex_sr',restore=isSylvex?editSylvexRestoreState():null;
   if(isSylvex)await animateEditSylvexGuidesIntoSource();
@@ -9144,7 +9119,7 @@ async function generateEditWorkspace(e){
     if(historyIndex>=0)generationMessages[historyIndex]={role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,refs,providerResult,imageOptions)};
     else generationMessages.push({role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,refs,providerResult,imageOptions)});
     loadConversations();
-    editWorkspaceToast('Генерация завершена');
+    editWorkspaceToast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
   }catch(error){
     if(isSylvex)restore.guidesHidden=false;
     if(chainResult.status==='pending'&&(!chainResult.jobId||['failed','cancelled','timeout'].includes(error.terminalStatus)))chainResult.status='failed';
@@ -9254,20 +9229,14 @@ function applyCatalogImageGenerationOptions(imageOptions, catalogGeneration) {
 function replaceObjectObjectsRowHtml() {
   const items = imageObjects();
   const selectedId = replaceObjectState.selectedObjectId;
-  return '<section class="replace-object-objects-row"><header><b>Существующие объекты</b></header>'
-    + '<div class="preset-carousel"><button type="button" class="preset-carousel-arrow prev" aria-label="Назад" onclick="SYLVEX.scrollPresetCarousel(event,this,-1)">‹</button><div class="replace-object-objects-grid preset-carousel-track">'
-    + '<button type="button" class="replace-object-object-card is-create" onclick="SYLVEX.createPhotoToolReference(event,\'object\')"><span class="replace-object-object-thumb is-placeholder"><span class="replace-object-object-plus">＋</span></span><span>Создать объект</span></button>'
-    + items.map((rawItem) => {
+  return ("<section class=\"replace-object-objects-row\"><header><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;help.existing_objects&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Существующие объекты</b></header><div class=\"preset-carousel\"><button type=\"button\" class=\"preset-carousel-arrow prev\" aria-label=\"Назад\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,-1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\">‹</button><div class=\"replace-object-objects-grid preset-carousel-track\"><button type=\"button\" class=\"replace-object-object-card is-create\" onclick=\"SYLVEX.createPhotoToolReference(event,'object')\"><span class=\"replace-object-object-thumb is-placeholder\"><span class=\"replace-object-object-plus\">＋</span></span><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.create_object&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Создать объект</span></button>"+(items.map((rawItem) => {
       const item = normalizeVisualItem(rawItem) || {};
       const id = String(item.id || '');
       const label = item.name || item.label || id;
       const preview = visualPreviewUrl(item);
       const selected = selectedId === id;
-      return '<button type="button" class="replace-object-object-card ' + (selected ? 'selected' : '') + '" aria-pressed="' + selected + '" data-object-id="' + S.escapeHtml(id) + '" onclick="SYLVEX.selectReplaceObjectObject(event,\'' + S.escapeHtml(id) + '\')">'
-        + '<span class="replace-object-object-thumb ' + (preview ? '' : 'is-placeholder') + '">' + (preview ? '<img src="' + S.escapeHtml(preview) + '" alt="' + S.escapeHtml(label) + '" loading="lazy">' : '') + '</span>'
-        + '<span>' + S.escapeHtml(label) + '</span></button>';
-    }).join('')
-    + '</div><button type="button" class="preset-carousel-arrow next" aria-label="Вперёд" onclick="SYLVEX.scrollPresetCarousel(event,this,1)">›</button></div></section>';
+      return ("<button type=\"button\" class=\"replace-object-object-card "+(selected ? 'selected' : '')+"\" aria-pressed=\""+(selected)+"\" data-object-id=\""+(S.escapeHtml(id))+"\" onclick=\"SYLVEX.selectReplaceObjectObject(event,'"+(S.escapeHtml(id))+"')\"><span class=\"replace-object-object-thumb "+(preview ? '' : 'is-placeholder')+"\">"+(preview ? '<img src="' + S.escapeHtml(preview) + '" alt="' + S.escapeHtml(label) + '" loading="lazy">' : '')+"</span><span>"+(S.escapeHtml(label))+"</span></button>");
+    }).join(''))+"</div><button type=\"button\" class=\"preset-carousel-arrow next\" aria-label=\"Вперёд\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.forward&quot;}\">›</button></div></section>");
 }
 
 function selectReplaceObjectObject(e, id) {
@@ -9292,7 +9261,7 @@ function selectReplaceObjectObject(e, id) {
 
 
 
-function photoToolCatalogPreviewHtml(config){const source=String(config.preview||config.demo||''),isVideo=/\.mp4(?:$|\?)/i.test(source);return '<div class="photo-tool-demo">'+(source?(isVideo?'<video src="'+S.escapeHtml(source)+'" muted playsinline preload="metadata"></video>':'<img src="'+S.escapeHtml(source)+'" alt="">'):'<div class="photo-tool-demo-placeholder"><span></span><b>Обложка</b></div>')+'</div>'}
+function photoToolCatalogPreviewHtml(config){const source=String(config.preview||config.demo||''),isVideo=/\.mp4(?:$|\?)/i.test(source);return ("<div class=\"photo-tool-demo\">"+(source?(isVideo?'<video src="'+S.escapeHtml(source)+'" muted playsinline preload="metadata"></video>':'<img src="'+S.escapeHtml(source)+'" alt="">'):"<div class=\"photo-tool-demo-placeholder\"><span></span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.cover&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Обложка</b></div>")+"</div>")}
 function photoToolReferenceUrls(kind){if(kind==='character')return (imageState.characterReferences||[]).map(item=>typeof item==='string'?item:(item.url||item.image_url||'')).filter(Boolean);if(kind==='object')return (imageState.objectReferences||[]).map(item=>typeof item==='string'?item:(item.url||item.image_url||'')).filter(Boolean);return []}
 
 
@@ -9300,9 +9269,9 @@ function ensureReplaceObjectMaskEditor() {
   let modal=document.getElementById('replaceObjectMaskEditorModal');if(modal)return modal;
   modal=document.createElement('div');modal.id='replaceObjectMaskEditorModal';modal.className='photo-tool-modal replace-object-mask-editor-modal';
   modal.innerHTML='<section class="photo-tool-dialog replace-object-mask-editor-dialog" role="dialog" aria-modal="true" onclick="event.stopPropagation()">'
-    +'<header class="photo-tool-head"><div><small>Замена предмета</small><h3>Укажите предмет для замены</h3><p>Поставьте отметку внутри предмета. Генерация определит весь предмет и заменит его целиком.</p></div><button type="button" aria-label="Закрыть без сохранения" onclick="SYLVEX.closeReplaceObjectMaskEditor(event)">×</button></header>'
-    +'<div class="replace-object-mask-canvas-wrap"><div class="replace-object-editor-loading">Открываем фото…</div><canvas id="replaceObjectPhotoCanvas" aria-label="Фото для отметки области замены"></canvas></div>'
-    +'<div class="replace-object-mask-toolbar"><label class="replace-object-brush-size"><span>Кисть</span><input id="replaceObjectBrushSize" type="range" min="10" max="64" value="28" oninput="SYLVEX.setReplaceObjectBrushSize(event)"><b id="replaceObjectBrushSizeValue">28 px</b></label><button id="replaceObjectUndoButton" type="button" onclick="SYLVEX.undoReplaceObjectMask(event)">Отменить</button><button id="replaceObjectClearButton" type="button" onclick="SYLVEX.clearReplaceObjectMask(event)">Очистить</button><button type="button" class="save" onclick="SYLVEX.saveReplaceObjectMask(event)">Сохранить фото</button></div></section>';
+    +"<header class=\"photo-tool-head\"><div><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.replace_object&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Замена предмета</small><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;guide.replace_object&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Укажите предмет для замены</h3><p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b4cfa016eccc475e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Поставьте отметку внутри предмета. Генерация определит весь предмет и заменит его целиком.</p></div><button type=\"button\" aria-label=\"Закрыть без сохранения\" onclick=\"SYLVEX.closeReplaceObjectMaskEditor(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;public.close_unsaved&quot;}\">×</button></header>"
+    +"<div class=\"replace-object-mask-canvas-wrap\"><div class=\"replace-object-editor-loading\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.opening_photo&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Открываем фото…</div><canvas id=\"replaceObjectPhotoCanvas\" aria-label=\"Фото для отметки области замены\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.4546806c0b86a597&quot;}\"></canvas></div>"
+    +"<div class=\"replace-object-mask-toolbar\"><label class=\"replace-object-brush-size\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.brush&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Кисть</span><input id=\"replaceObjectBrushSize\" type=\"range\" min=\"10\" max=\"64\" value=\"28\" oninput=\"SYLVEX.setReplaceObjectBrushSize(event)\"><b id=\"replaceObjectBrushSizeValue\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.102d5f9a922cf9e1&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">28 px</b></label><button id=\"replaceObjectUndoButton\" type=\"button\" onclick=\"SYLVEX.undoReplaceObjectMask(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.undo&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отменить</button><button id=\"replaceObjectClearButton\" type=\"button\" onclick=\"SYLVEX.clearReplaceObjectMask(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.clear&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Очистить</button><button type=\"button\" class=\"save\" onclick=\"SYLVEX.saveReplaceObjectMask(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.save_photo&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сохранить фото</button></div></section>";
   modal.onclick=closeReplaceObjectMaskEditor;document.body.appendChild(modal);return modal;
 }
 
@@ -9313,8 +9282,8 @@ function openReplaceObjectMaskEditor(e) {
   const state=photoToolStateFor(activePhotoTool);if(!state||!state.files[0])return;
   const modal=ensureReplaceObjectMaskEditor(),token=++replaceObjectEditorRuntime.token,sourceUrl=state.files[0].url;
   const removing=activePhotoTool==='remove_object',title=modal.querySelector('.photo-tool-head h3'),kicker=modal.querySelector('.photo-tool-head small');
-  if(title)title.textContent=removing?'Отметьте предмет для удаления':'Укажите предмет для замены';
-  if(kicker)kicker.textContent=removing?'Удаление предмета':'Замена предмета';
+  if(title)__svLocaleAssign(title,"textContent",()=>(removing?__svLocaleText("ui.ba41a97f40c04687",null,"Отметьте предмет для удаления"):__svLocaleText("guide.replace_object",null,"Укажите предмет для замены")));
+  if(kicker)__svLocaleAssign(kicker,"textContent",()=>(removing?__svLocaleText("edit.remove_object",null,"Удаление предмета"):__svLocaleText("edit.replace_object",null,"Замена предмета")));
   modal.classList.add('show');modal.setAttribute('aria-busy','true');
   // BUG-1: reopening before the previous instance was ever explicitly
   // closed (closeReplaceObjectMaskEditor is the only other place that
@@ -9327,7 +9296,7 @@ function openReplaceObjectMaskEditor(e) {
   loadReplaceObjectEditorImage(sourceUrl).then(image=>{
     if(token!==replaceObjectEditorRuntime.token||!modal.classList.contains('show'))return;
     window.requestAnimationFrame(()=>initReplaceObjectMaskCanvas(image,token));
-  }).catch(()=>{if(token===replaceObjectEditorRuntime.token){modal.removeAttribute('aria-busy');const loading=modal.querySelector('.replace-object-editor-loading');if(loading){loading.hidden=false;loading.textContent='Не удалось открыть фото. Попробуйте загрузить его ещё раз.'}toast('Не удалось открыть фото. Попробуйте загрузить его ещё раз.')}});
+  }).catch(()=>{if(token===replaceObjectEditorRuntime.token){modal.removeAttribute('aria-busy');const loading=modal.querySelector('.replace-object-editor-loading');if(loading){loading.hidden=false;__svLocaleAssign(loading,"textContent",()=>(__svLocaleText("wfmore.open_photo",null,"Не удалось открыть фото. Попробуйте загрузить его ещё раз.")))}toast(__svLocaleText("wfmore.open_photo",null,"Не удалось открыть фото. Попробуйте загрузить его ещё раз."))}});
 }
 
 function loadReplaceObjectEditorImage(url) {
@@ -9339,13 +9308,13 @@ function initReplaceObjectMaskCanvas(image,token) {
   if(!canvas||!modal||token!==runtime.token||!image||!image.naturalWidth||!image.naturalHeight)return;
   if(!wrap)return;
   wrap.style.width='';wrap.style.height='';
-  try{canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;if(canvas.width!==image.naturalWidth||canvas.height!==image.naturalHeight||!canvas.getContext('2d'))throw new Error('canvas_unavailable')}catch{modal.removeAttribute('aria-busy');const loading=modal.querySelector('.replace-object-editor-loading');if(loading){loading.hidden=false;loading.textContent='Фото слишком большое для редактора на этом устройстве.'}toast('Фото слишком большое для редактора на этом устройстве.');return}
+  try{canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;if(canvas.width!==image.naturalWidth||canvas.height!==image.naturalHeight||!canvas.getContext('2d'))throw new Error('canvas_unavailable')}catch{modal.removeAttribute('aria-busy');const loading=modal.querySelector('.replace-object-editor-loading');if(loading){loading.hidden=false;__svLocaleAssign(loading,"textContent",()=>(__svLocaleText("ui.f498e54e9f338e67",null,"Фото слишком большое для редактора на этом устройстве.")))}toast(__svLocaleText("ui.f498e54e9f338e67",null,"Фото слишком большое для редактора на этом устройстве."));return}
   canvas.style.pointerEvents='';
   const saveButton=modal.querySelector('.replace-object-mask-toolbar .save');if(saveButton)saveButton.disabled=false;
   runtime.image=image;
   const finish=()=>{
     if(token!==runtime.token)return;
-    try{fitReplaceObjectEditorToViewport();renderReplaceObjectEditor()}catch{modal.removeAttribute('aria-busy');const loading=modal.querySelector('.replace-object-editor-loading');if(loading){loading.hidden=false;loading.textContent='Не удалось подготовить фото на этом устройстве.'}toast('Не удалось подготовить фото на этом устройстве.');return}
+    try{fitReplaceObjectEditorToViewport();renderReplaceObjectEditor()}catch{modal.removeAttribute('aria-busy');const loading=modal.querySelector('.replace-object-editor-loading');if(loading){loading.hidden=false;__svLocaleAssign(loading,"textContent",()=>(__svLocaleText("wfmore.prepare_photo",null,"Не удалось подготовить фото на этом устройстве.")))}toast(__svLocaleText("wfmore.prepare_photo",null,"Не удалось подготовить фото на этом устройстве."));return}
     modal.removeAttribute('aria-busy');
     const loading=modal.querySelector('.replace-object-editor-loading');if(loading)loading.hidden=true;
     const slider=document.getElementById('replaceObjectBrushSize');if(slider)slider.value=String(runtime.brushSize);updateReplaceObjectBrushSizeLabel();
@@ -9414,13 +9383,13 @@ function setReplaceObjectBrushSize(e) {
 }
 
 function updateReplaceObjectBrushSizeLabel() {
-  const label=document.getElementById('replaceObjectBrushSizeValue');if(label)label.textContent=Math.round(replaceObjectEditorRuntime.brushSize)+' px';
+  const label=document.getElementById('replaceObjectBrushSizeValue');if(label)__svLocaleAssign(label,"textContent",()=>(Math.round(replaceObjectEditorRuntime.brushSize)+__svLocaleText("ui.6ee2cc105a677431",null," px")));
 }
 
 function saveReplaceObjectMask(e) {
   if(e){e.preventDefault();e.stopPropagation()}
   const runtime=replaceObjectEditorRuntime,state=photoToolStateFor(activePhotoTool);if(!runtime.canvas||!state)return;
-  if(!runtime.strokes.length&&!(state.markedPhotoStrokes&&state.markedPhotoStrokes.length)){toast('Сначала отметьте кистью предмет на фото');return}
+  if(!runtime.strokes.length&&!(state.markedPhotoStrokes&&state.markedPhotoStrokes.length)){toast(__svLocaleText("ui.efabe7b520aea5b8",null,"Сначала отметьте кистью предмет на фото"));return}
   state.markedPhotoStrokes=runtime.strokes.map(stroke=>({width:stroke.width,points:stroke.points.map(point=>({x:Math.round(point.x*10)/10,y:Math.round(point.y*10)/10}))}));
   state.markedPhotoSize={width:runtime.canvas.width,height:runtime.canvas.height};
   finishSaveReplaceObjectPhoto();
@@ -9475,37 +9444,21 @@ function hideEditOnThisScreen() {
 // quick tools - each opening exactly as from the cards.
 function photoToolIconGridHtml() {
   const icon = (key) => (typeof S.photoToolIconHtml === 'function' ? S.photoToolIconHtml(key) : '');
-  return '<div class="photo-tool-catalog photo-tool-icon-grid">'
-    + Object.entries(PHOTO_TOOL_CONFIG).filter(([key]) => key !== 'edit_workspace').map(([key, config]) =>
-      '<button type="button" class="photo-tool-icon-tile" onclick="SYLVEX.openPhotoToolModal(event,\'' + key + '\')">'
-      + '<span class="photo-tool-icon"><img src="' + S.escapeHtml(config.preview) + '" alt="" loading="lazy" decoding="async"></span><b>' + S.escapeHtml(config.shortTitle) + '</b></button>'
-    ).join('')
-    + mediaToolBlocks.map((block) =>
-      '<button type="button" class="photo-tool-icon-tile" onclick="SYLVEX.openMediaToolBlock(event,' + Number(block.id) + ')">'
-      + '<span class="photo-tool-icon">' + icon('') + '</span><b>' + S.escapeHtml(block.name) + '</b></button>'
-    ).join('')
-    + '</div>';
+  return ("<div class=\"photo-tool-catalog photo-tool-icon-grid\">"+(Object.entries(PHOTO_TOOL_CONFIG).filter(([key]) => key !== 'edit_workspace').map(([key, config]) =>
+      ("<button type=\"button\" class=\"photo-tool-icon-tile\" onclick=\"SYLVEX.openPhotoToolModal(event,'"+(key)+"')\"><span class=\"photo-tool-icon\"><img src=\""+(S.escapeHtml(config.preview))+"\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span><b>"+(S.escapeHtml(config.shortTitle))+"</b></button>")
+    ).join(''))+""+(mediaToolBlocks.map((block) =>
+      ("<button type=\"button\" class=\"photo-tool-icon-tile\" onclick=\"SYLVEX.openMediaToolBlock(event,"+(Number(block.id))+")\"><span class=\"photo-tool-icon\">"+(icon(''))+"</span><b>"+(S.escapeHtml(block.name))+"</b></button>")
+    ).join(''))+"</div>");
 }
 
 function renderPhotoToolCatalog() {
   const body = document.getElementById('photoToolModalBody');
   if (!body) return;
-  body.innerHTML = '<header class="photo-tool-head"><div><small>Фото-инструменты</small><h3>Что сделать с фотографией?</h3></div>'
-    + '<button type="button" aria-label="Закрыть" onclick="SYLVEX.closePhotoToolModal(event)">×</button></header>'
-    + (S.isStandardStudio && S.isStandardStudio() ? photoToolIconGridHtml() : ('<div class="photo-tool-catalog">'
-    + Object.entries(PHOTO_TOOL_CONFIG).filter(([key]) => key !== 'edit_workspace').map(([key, config]) =>
-      '<button type="button" class="photo-tool-catalog-card" onclick="SYLVEX.openPhotoToolModal(event,\'' + key + '\')">'
-      + photoToolCatalogPreviewHtml(config)
-      + '<span><b>' + S.escapeHtml(config.shortTitle) + '</b><small>' + S.escapeHtml(config.description) + '</small></span>'
-      + '</button>'
-    ).join('')
-    + mediaToolBlocks.map((block) =>
-      '<button type="button" class="photo-tool-catalog-card" onclick="SYLVEX.openMediaToolBlock(event,' + Number(block.id) + ')">'
-      + photoToolCatalogPreviewHtml({ preview:block.preview_url })
-      + '<span><b>' + S.escapeHtml(block.name) + '</b><small>' + S.escapeHtml(block.description) + '</small></span>'
-      + '</button>'
-    ).join('')
-    + '</div>'));
+  body.innerHTML = ("<header class=\"photo-tool-head\"><div><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;label.photo_tools&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Фото-инструменты</small><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.219c02d0b80a9fec&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Что сделать с фотографией?</h3></div><button type=\"button\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closePhotoToolModal(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button></header>"+(S.isStandardStudio && S.isStandardStudio() ? photoToolIconGridHtml() : (("<div class=\"photo-tool-catalog\">"+(Object.entries(PHOTO_TOOL_CONFIG).filter(([key]) => key !== 'edit_workspace').map(([key, config]) =>
+      ("<button type=\"button\" class=\"photo-tool-catalog-card\" onclick=\"SYLVEX.openPhotoToolModal(event,'"+(key)+"')\">"+(photoToolCatalogPreviewHtml(config))+"<span><b>"+(S.escapeHtml(config.shortTitle))+"</b><small>"+(S.escapeHtml(config.description))+"</small></span></button>")
+    ).join(''))+""+(mediaToolBlocks.map((block) =>
+      ("<button type=\"button\" class=\"photo-tool-catalog-card\" onclick=\"SYLVEX.openMediaToolBlock(event,"+(Number(block.id))+")\">"+(photoToolCatalogPreviewHtml({ preview:block.preview_url }))+"<span><b>"+(S.escapeHtml(block.name))+"</b><small>"+(S.escapeHtml(block.description))+"</small></span></button>")
+    ).join(''))+"</div>")))+"");
   loadMediaToolBlocks();
 }
 
@@ -9531,7 +9484,7 @@ function openMediaToolBlock(e, id) {
 // screen; the result also lands in the Pro Studio history.
 function openMediaBlock(block, extra) {
   globalThis.SylvexAnalytics?.track('item_select', { item: 'block:' + block.id, kind: block.block_type === 'tool' ? 'tool' : block.block_type === 'style' ? 'style' : block.block_type === 'video' ? 'template' : 'reference' });
-  if (!window.SylvexMediaBlocks) { toast('Обновите приложение, чтобы открыть этот блок', 'error'); return; }
+  if (!window.SylvexMediaBlocks) { toast(__svLocaleText("ui.7e88cc9729690524",null,"Обновите приложение, чтобы открыть этот блок"), 'error'); return; }
   window.SylvexMediaBlocks.open(block, Object.assign({}, extra || {}, {
     lang: uiLang(),
     onShop: () => switchView('shop'),
@@ -9561,10 +9514,7 @@ function logoSvgDownloadUrl(jobId) {
   return '/api/public/prostudio/download/'+encodeURIComponent(jobId)+'?'+params.toString();
 }
 function logoCatalogHtml() {
-  return '<section class="logo-reference-catalog"><header><b>Визуальный референс</b><small>Выберите направление оформления</small></header>'
-    + '<div class="preset-carousel"><button type="button" class="preset-carousel-arrow prev" aria-label="Назад" onclick="SYLVEX.scrollPresetCarousel(event,this,-1)">‹</button><div class="logo-reference-grid preset-carousel-track">'
-    + LOGO_REFERENCES.map((item)=>'<button type="button" class="logo-reference-card '+(logoState.selectedReferenceId===item.id?'selected':'')+'" aria-pressed="'+(logoState.selectedReferenceId===item.id)+'" data-ref-id="'+S.escapeHtml(item.id)+'" onclick="SYLVEX.selectLogoReference(event,\''+item.id+'\')"><img src="'+item.asset+'" alt="'+S.escapeHtml(item.name)+'" loading="lazy"><span>'+S.escapeHtml(item.name)+'</span></button>').join('')
-    + '</div><button type="button" class="preset-carousel-arrow next" aria-label="Вперёд" onclick="SYLVEX.scrollPresetCarousel(event,this,1)">›</button></div></section>';
+  return ("<section class=\"logo-reference-catalog\"><header><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.visual_reference&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Визуальный референс</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.2e15680c355b10cd&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите направление оформления</small></header><div class=\"preset-carousel\"><button type=\"button\" class=\"preset-carousel-arrow prev\" aria-label=\"Назад\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,-1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\">‹</button><div class=\"logo-reference-grid preset-carousel-track\">"+(LOGO_REFERENCES.map((item)=>("<button type=\"button\" class=\"logo-reference-card "+(logoState.selectedReferenceId===item.id?'selected':'')+"\" aria-pressed=\""+(logoState.selectedReferenceId===item.id)+"\" data-ref-id=\""+(S.escapeHtml(item.id))+"\" onclick=\"SYLVEX.selectLogoReference(event,'"+(item.id)+"')\"><img src=\""+(item.asset)+"\" alt=\""+(S.escapeHtml(item.name))+"\" loading=\"lazy\"><span>"+(S.escapeHtml(item.name))+"</span></button>")).join(''))+"</div><button type=\"button\" class=\"preset-carousel-arrow next\" aria-label=\"Вперёд\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.forward&quot;}\">›</button></div></section>");
 }
 function selectLogoReference(e,id) {
   if(e){e.preventDefault();e.stopPropagation()}
@@ -9617,14 +9567,14 @@ function updateHairBeardReferencePrompt(e) {
   const state = photoToolState.hair_beard;
   const button = document.querySelector('#photoToolModalBody .photo-tool-generate');
   if (button && state) button.disabled = state.generating || hairBeardState.generatingReference || (!state.files[0] && !hairBeardState.referencePrompt.trim());
-  if (button && !button.disabled && activePhotoTool === 'hair_beard') button.textContent = !state.files[0] && hairBeardState.referencePrompt.trim() ? 'Создать' : 'Сгенерировать';
+  if (button && !button.disabled && activePhotoTool === 'hair_beard') __svLocaleAssign(button,"textContent",()=>(!state.files[0] && hairBeardState.referencePrompt.trim() ? __svLocaleText("generate_btn",null,"Создать") : __svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать")));
 }
 
 const HAIR_BEARD_COLOR_FIELDS = {
-  hair: { label:'Волосы', default:'#38291f', instruction:'Цвет волос' },
-  beard: { label:'Борода', default:'#38291f', instruction:'Цвет бороды' },
-  mustache: { label:'Усы', default:'#38291f', instruction:'Цвет усов' },
-  eyebrows: { label:'Брови', default:'#38291f', instruction:'Цвет бровей' },
+  hair: { get label(){return __svLocaleText("ui.67ee53b2b8d34d6c",null,"Волосы");}, default:'#38291f', instruction:'Цвет волос' },
+  beard: { get label(){return __svLocaleText("ui.bd017af4c706f6bb",null,"Борода");}, default:'#38291f', instruction:'Цвет бороды' },
+  mustache: { get label(){return __svLocaleText("ui.f27968a872a4ee16",null,"Усы");}, default:'#38291f', instruction:'Цвет усов' },
+  eyebrows: { get label(){return __svLocaleText("ui.ebc3a594a283349e",null,"Брови");}, default:'#38291f', instruction:'Цвет бровей' },
 };
 
 const HAIR_BEARD_COLOR_PARTS = ['hair','beard','mustache','eyebrows'];
@@ -9653,32 +9603,19 @@ function hairBeardColorDotsHtml() {
 // beside it, a picker for the chosen part - shade square, hue, HEX,
 // eyedropper, reset and a palette.
 function hairBeardColorsHtml() {
-  return '<details class="ptool-dropdown hair-beard-colors"><summary><span>Цвет</span><i class="ptool-dots" id="hairBeardColorDots">' + hairBeardColorDotsHtml() + '</i></summary>'
-    + '<div class="ptool-dropdown-panel ptool-color">' + hairBeardColorPanelInnerHtml() + '</div></details>';
+  return ("<details class=\"ptool-dropdown hair-beard-colors\"><summary><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.color&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Цвет</span><i class=\"ptool-dots\" id=\"hairBeardColorDots\">"+(hairBeardColorDotsHtml())+"</i></summary><div class=\"ptool-dropdown-panel ptool-color\">"+(hairBeardColorPanelInnerHtml())+"</div></details>");
 }
 
 function hairBeardColorPanelInnerHtml() {
   const active = hairBeardState.colorPart;
   const parts = HAIR_BEARD_COLOR_PARTS.map((part) => {
     const color = hairBeardState.colors[part];
-    return '<div class="ptool-color-part' + (part === active ? ' is-active' : '') + '" data-color-part="' + part + '">'
-      + '<button type="button" class="ptool-color-reset"' + (color ? '' : ' disabled') + ' aria-label="Как на фото" title="Как на фото" onclick="SYLVEX.setHairBeardColor(event,\'' + part + '\',\'\')">×</button>'
-      + '<button type="button" class="ptool-color-name" onclick="SYLVEX.selectHairBeardColorPart(event,\'' + part + '\')"><i class="' + (color ? '' : 'is-original') + '" style="--swatch:' + (color || 'transparent') + '"></i><b>' + S.escapeHtml(HAIR_BEARD_COLOR_FIELDS[part].label) + '</b></button></div>';
+    return ("<div class=\"ptool-color-part"+(part === active ? ' is-active' : '')+"\" data-color-part=\""+(part)+"\"><button type=\"button\" class=\"ptool-color-reset\""+(color ? '' : ' disabled')+" aria-label=\"Как на фото\" title=\"Как на фото\" onclick=\"SYLVEX.setHairBeardColor(event,'"+(part)+"','')\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.bf13b86cae7fee10&quot;,&quot;aria-label&quot;:&quot;ui.bf13b86cae7fee10&quot;}\">×</button><button type=\"button\" class=\"ptool-color-name\" onclick=\"SYLVEX.selectHairBeardColorPart(event,'"+(part)+"')\"><i class=\""+(color ? '' : 'is-original')+"\" style=\"--swatch:"+(color || 'transparent')+"\"></i><b>"+(S.escapeHtml(HAIR_BEARD_COLOR_FIELDS[part].label))+"</b></button></div>");
   }).join('');
   const color = hairBeardState.colors[active];
   const hsv = hairBeardColorHsv(color);
   const eyedropper = typeof window !== 'undefined' && 'EyeDropper' in window;
-  return '<div class="ptool-color-parts">' + parts + '</div>'
-    + '<div class="ptool-color-editor">'
-    + '<div class="ptool-color-sv" style="--hue:' + Math.round(hsv.h) + '" onpointerdown="SYLVEX.startHairBeardColorDrag(event)"><i style="left:' + (hsv.s * 100).toFixed(1) + '%;top:' + ((1 - hsv.v) * 100).toFixed(1) + '%"></i></div>'
-    + '<input class="ptool-color-hue" type="range" min="0" max="359" value="' + Math.round(hsv.h) + '" aria-label="Оттенок" oninput="SYLVEX.setHairBeardHue(event)">'
-    + '<div class="ptool-color-row">'
-    + '<button type="button" class="ptool-color-tool" aria-label="Как на фото" title="Как на фото" onclick="SYLVEX.setHairBeardColor(event,\'' + active + '\',\'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-    + '<label class="ptool-color-hex"><i class="' + (color ? '' : 'is-original') + '" style="--swatch:' + (color || 'transparent') + '"></i><input type="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="как на фото" value="' + (color || '') + '" aria-label="HEX" onchange="SYLVEX.setHairBeardHex(event)"></label>'
-    + (eyedropper ? '<button type="button" class="ptool-color-tool" aria-label="Пипетка" title="Пипетка" onclick="SYLVEX.pickHairBeardColorWithEyedropper(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4M16.5 3.5a2.1 2.1 0 013 3l-2 2-3-3 2-2zM14 8l-8.5 8.5L5 19l2.5-.5L16 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '')
-    + '</div>'
-    + '<div class="ptool-color-grid">' + HAIR_BEARD_COLOR_SWATCHES.map(([hex, name]) => '<button type="button" class="' + (color === hex ? 'active' : '') + '" style="--swatch:' + hex + '" title="' + name + '" aria-label="' + name + '" onclick="SYLVEX.setHairBeardColor(event,\'' + active + '\',\'' + hex + '\')"></button>').join('') + '</div>'
-    + '</div>';
+  return ("<div class=\"ptool-color-parts\">"+(parts)+"</div><div class=\"ptool-color-editor\"><div class=\"ptool-color-sv\" style=\"--hue:"+(Math.round(hsv.h))+"\" onpointerdown=\"SYLVEX.startHairBeardColorDrag(event)\"><i style=\"left:"+((hsv.s * 100).toFixed(1))+"%;top:"+(((1 - hsv.v) * 100).toFixed(1))+"%\"></i></div><input class=\"ptool-color-hue\" type=\"range\" min=\"0\" max=\"359\" value=\""+(Math.round(hsv.h))+"\" aria-label=\"Оттенок\" oninput=\"SYLVEX.setHairBeardHue(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.c0af6f40b2993b58&quot;}\"><div class=\"ptool-color-row\"><button type=\"button\" class=\"ptool-color-tool\" aria-label=\"Как на фото\" title=\"Как на фото\" onclick=\"SYLVEX.setHairBeardColor(event,'"+(active)+"','')\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.bf13b86cae7fee10&quot;,&quot;aria-label&quot;:&quot;ui.bf13b86cae7fee10&quot;}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><label class=\"ptool-color-hex\"><i class=\""+(color ? '' : 'is-original')+"\" style=\"--swatch:"+(color || 'transparent')+"\"></i><input type=\"text\" maxlength=\"7\" spellcheck=\"false\" autocomplete=\"off\" placeholder=\"как на фото\" value=\""+(color || '')+"\" aria-label=\"HEX\" onchange=\"SYLVEX.setHairBeardHex(event)\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.bf13b86cae7fee10&quot;,&quot;aria-label&quot;:&quot;ui.4d4a964e0320d8e1&quot;}\"></label>"+(eyedropper ? "<button type=\"button\" class=\"ptool-color-tool\" aria-label=\"Пипетка\" title=\"Пипетка\" onclick=\"SYLVEX.pickHairBeardColorWithEyedropper(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;edit.eyedropper&quot;,&quot;aria-label&quot;:&quot;edit.eyedropper&quot;}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 5.5l4 4M16.5 3.5a2.1 2.1 0 013 3l-2 2-3-3 2-2zM14 8l-8.5 8.5L5 19l2.5-.5L16 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>" : '')+"</div><div class=\"ptool-color-grid\">"+(HAIR_BEARD_COLOR_SWATCHES.map(([hex, name]) => '<button type="button" class="' + (color === hex ? 'active' : '') + '" style="--swatch:' + hex + '" title="' + name + '" aria-label="' + name + '" onclick="SYLVEX.setHairBeardColor(event,\'' + active + '\',\'' + hex + '\')"></button>').join(''))+"</div></div>");
 }
 
 function hexToHsvColor(hex) {
@@ -9796,8 +9733,8 @@ function closePhotoToolDropdowns(e) {
 function hairBeardCatalogHtml() {
   const tabs = Object.entries(HAIR_BEARD_CATEGORY_LABELS).map(([id,label]) => '<button type="button" class="hair-beard-tab '+(hairBeardState.category===id?'active':'')+'" aria-pressed="'+(hairBeardState.category===id)+'" onclick="SYLVEX.selectHairBeardCategory(event,\''+id+'\')">'+label+'</button>').join('');
   const presets = HAIR_BEARD_PRESETS.filter(item=>item.category===hairBeardState.category).concat(hairBeardState.customPresets.filter(item=>item.category===hairBeardState.category));
-  const cards = presets.map(item=>'<button type="button" class="hair-beard-card '+(hairBeardState.selectedPresetId===item.id?'selected':'')+(item.custom?' custom':'')+'" aria-pressed="'+(hairBeardState.selectedPresetId===item.id)+'" data-preset-id="'+S.escapeHtml(item.id)+'" onclick="SYLVEX.selectHairBeardPreset(event,\''+S.escapeHtml(item.id)+'\')"><span class="hair-beard-card-image"><img src="'+S.escapeHtml(item.referenceAsset)+'" alt="'+S.escapeHtml(item.label||HAIR_BEARD_PRESET_LABELS[item.id]||item.name)+' reference" loading="lazy" decoding="async"></span><span class="hair-beard-card-name">'+S.escapeHtml(item.label||HAIR_BEARD_PRESET_LABELS[item.id]||item.name)+'</span><span class="hair-beard-card-check" aria-hidden="true">✓</span></button>').join('');
-  return '<section class="hair-beard-catalog" aria-label="Hairstyle and facial hair references"><nav class="hair-beard-tabs" aria-label="Preset category">'+tabs+'</nav><div class="preset-carousel"><button type="button" class="preset-carousel-arrow prev" aria-label="Назад" onclick="SYLVEX.scrollPresetCarousel(event,this,-1)">‹</button><div class="hair-beard-grid preset-carousel-track">'+cards+'</div><button type="button" class="preset-carousel-arrow next" aria-label="Вперёд" onclick="SYLVEX.scrollPresetCarousel(event,this,1)">›</button></div>'+'</section>';
+  const cards = presets.map(item=>("<button type=\"button\" class=\"hair-beard-card "+(hairBeardState.selectedPresetId===item.id?'selected':'')+""+(item.custom?' custom':'')+"\" aria-pressed=\""+(hairBeardState.selectedPresetId===item.id)+"\" data-preset-id=\""+(S.escapeHtml(item.id))+"\" onclick=\"SYLVEX.selectHairBeardPreset(event,'"+(S.escapeHtml(item.id))+"')\"><span class=\"hair-beard-card-image\"><img src=\""+(S.escapeHtml(item.referenceAsset))+"\" alt=\""+(S.escapeHtml(item.label||HAIR_BEARD_PRESET_LABELS[item.id]||item.name))+" reference\" loading=\"lazy\" decoding=\"async\"></span><span class=\"hair-beard-card-name\">"+(S.escapeHtml(item.label||HAIR_BEARD_PRESET_LABELS[item.id]||item.name))+"</span><span class=\"hair-beard-card-check\" aria-hidden=\"true\">✓</span></button>")).join('');
+  return ("<section class=\"hair-beard-catalog\" aria-label=\"Hairstyle and facial hair references\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.7f82c91d4bde9a7c&quot;}\"><nav class=\"hair-beard-tabs\" aria-label=\"Preset category\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.preset_category&quot;}\">"+(tabs)+"</nav><div class=\"preset-carousel\"><button type=\"button\" class=\"preset-carousel-arrow prev\" aria-label=\"Назад\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,-1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\">‹</button><div class=\"hair-beard-grid preset-carousel-track\">"+(cards)+"</div><button type=\"button\" class=\"preset-carousel-arrow next\" aria-label=\"Вперёд\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.forward&quot;}\">›</button></div></section>");
 }
 
 function tattooReferenceById(id) {
@@ -9824,8 +9761,8 @@ function updateTattooPrompt(e) {
 
 function tattooCatalogHtml() {
   const references = TATTOO_REFERENCES.concat(tattooState.customReferences);
-  const cards = references.map(item => '<button type="button" class="tattoo-reference-card '+(tattooState.selectedReferenceId===item.id?'selected':'')+'" aria-pressed="'+(tattooState.selectedReferenceId===item.id)+'" data-ref-id="'+S.escapeHtml(item.id)+'" onclick="SYLVEX.selectTattooReference(event,\''+S.escapeHtml(item.id)+'\')"><span><img src="'+S.escapeHtml(item.referenceAsset)+'" alt="'+S.escapeHtml(item.name)+'" loading="lazy" decoding="async"></span><b>'+S.escapeHtml(item.name)+'</b></button>').join('');
-  return '<section class="tattoo-catalog" aria-label="Каталог референсов тату"><header><b>Референсы тату</b><small>Выберите рисунок</small></header><div class="preset-carousel"><button type="button" class="preset-carousel-arrow prev" aria-label="Назад" onclick="SYLVEX.scrollPresetCarousel(event,this,-1)">‹</button><div class="tattoo-reference-grid preset-carousel-track">'+cards+'</div><button type="button" class="preset-carousel-arrow next" aria-label="Вперёд" onclick="SYLVEX.scrollPresetCarousel(event,this,1)">›</button></div></section>';
+  const cards = references.map(item => ("<button type=\"button\" class=\"tattoo-reference-card "+(tattooState.selectedReferenceId===item.id?'selected':'')+"\" aria-pressed=\""+(tattooState.selectedReferenceId===item.id)+"\" data-ref-id=\""+(S.escapeHtml(item.id))+"\" onclick=\"SYLVEX.selectTattooReference(event,'"+(S.escapeHtml(item.id))+"')\"><span><img src=\""+(S.escapeHtml(item.referenceAsset))+"\" alt=\""+(S.escapeHtml(item.name))+"\" loading=\"lazy\" decoding=\"async\"></span><b>"+(S.escapeHtml(item.name))+"</b></button>")).join('');
+  return ("<section class=\"tattoo-catalog\" aria-label=\"Каталог референсов тату\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;actionmore.tattoo_catalog&quot;}\"><header><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.tattoo_refs&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Референсы тату</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.choose_art&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите рисунок</small></header><div class=\"preset-carousel\"><button type=\"button\" class=\"preset-carousel-arrow prev\" aria-label=\"Назад\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,-1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\">‹</button><div class=\"tattoo-reference-grid preset-carousel-track\">"+(cards)+"</div><button type=\"button\" class=\"preset-carousel-arrow next\" aria-label=\"Вперёд\" onclick=\"SYLVEX.scrollPresetCarousel(event,this,1)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.forward&quot;}\">›</button></div></section>");
 }
 
 // Whether the Generate button should be enabled for the currently active
@@ -9865,9 +9802,9 @@ function photoToolGenerateButtonLabel(state) {
   const hasHairText = Boolean(String(hairBeardState.referencePrompt || '').trim());
   const hasTattooPhoto = Boolean(state.files && state.files[0]);
   const hasTattooText = Boolean(String(tattooState.prompt || '').trim());
-  if ((activePhotoTool === 'hair_beard' && !hasHairPhoto && hasHairText) || (activePhotoTool === 'tattoo' && !hasTattooPhoto && hasTattooText)) return 'Создать референс';
-  if (activePhotoTool === 'logo') return 'Создать логотип';
-  return 'Сгенерировать';
+  if ((activePhotoTool === 'hair_beard' && !hasHairPhoto && hasHairText) || (activePhotoTool === 'tattoo' && !hasTattooPhoto && hasTattooText)) return __svLocaleText("editor.create_reference",null,"Создать референс");
+  if (activePhotoTool === 'logo') return __svLocaleText("editor.create_logo",null,"Создать логотип");
+  return __svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать");
 }
 
 // Updates the existing Generate button in place (disabled state + label)
@@ -9902,7 +9839,7 @@ function updatePresetCardSelection(cardSelector, attr, nextId) {
 function sylvexRestoreColor(region) {
   return region.source==='user_added'?'purple':region.region_type==='face'?'green':region.region_type==='text'?'blue':region.region_type==='object'?'orange':'purple';
 }
-function validateSylvexRestorePlan(state){if(state.regions.length>12)return 'You can use up to 12 regions.';if(state.regions.filter(region=>region.reference_asset_id).length>4)return 'You can use up to 4 photo references.';return ''}
+function validateSylvexRestorePlan(state){if(state.regions.length>12)return __svLocaleText("ui.064d53bba6c2d889",null,"You can use up to 12 regions.");if(state.regions.filter(region=>region.reference_asset_id).length>4)return __svLocaleText("ui.2bf00ff07492fb85",null,"You can use up to 4 photo references.");return ''}
 function serializeSylvexRestoreRegions(regions){return regions.map(region=>{const instruction=String(region.text_instruction||'').slice(0,500),reference=region.reference_asset_id||null;return{region_id:region.region_id,source:'user_added',region_type:region.region_type||'other',bbox:Object.assign({},region.bbox),confidence:null,importance_score:1,issue_type:'user_defined',issue_summary:'User manually marked this region.',suggested_action:null,user_action:reference?'upload_reference':instruction.trim()?'enter_text':'auto_restore',reference_asset_id:reference,text_instruction:instruction||null,protection_mode:null}})}
 
 // =====================================================
@@ -9930,8 +9867,7 @@ const PHOTO_TOOL_NOTES = {
 
 function photoToolHeadHtml(tool, config) {
   const note = PHOTO_TOOL_NOTES[tool];
-  return '<header class="ptool-head"><b class="ptool-kicker">Быстрый инструмент</b><h3>' + S.escapeHtml(config.title) + '</h3>'
-    + (note ? '<p>' + S.escapeHtml(note) + '</p>' : '') + '</header>';
+  return ("<header class=\"ptool-head\"><b class=\"ptool-kicker\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.quick_tool&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Быстрый инструмент</b><h3>"+(S.escapeHtml(config.title))+"</h3>"+(note ? '<p>' + S.escapeHtml(note) + '</p>' : '')+"</header>");
 }
 
 function photoToolBannerHtml(tool, config) {
@@ -9949,33 +9885,33 @@ function photoToolZones(tool) {
   const one = (url) => (url ? [{ url }] : []);
   const file = (index) => one(state.files[index] && state.files[index].url);
   if (tool === 'try_on') return [
-    { key:'person', label:'Человек', max:1, items:one(state.personImage) },
-    { key:'garments', label:'Одежда', max:3, items:state.garments.filter(Boolean).map((item) => ({ url:item.url })) },
+    { key:'person', get label(){return __svLocaleText("ui.bcb4b765448b1377",null,"Человек");}, max:1, items:one(state.personImage) },
+    { key:'garments', get label(){return __svLocaleText("ui.2b6e98b68b11ae27",null,"Одежда");}, max:3, items:state.garments.filter(Boolean).map((item) => ({ url:item.url })) },
   ];
   if (tool === 'replace_character') return [
-    { key:'source', label:'Основное фото', max:1, items:one(state.sourceImage) },
-    { key:'identity', label:'Новый персонаж', max:1, items:one(state.identityImage) },
+    { key:'source', get label(){return __svLocaleText("ui.6f179e805d699d3e",null,"Основное фото");}, max:1, items:one(state.sourceImage) },
+    { key:'identity', get label(){return __svLocaleText("wf.new_character",null,"Новый персонаж");}, max:1, items:one(state.identityImage) },
   ];
   if (tool === 'tattoo') {
     const selected = tattooState.selectedReferenceId ? tattooReferenceById(tattooState.selectedReferenceId) : null;
     return [
-      { key:'photo', label:'Ваше фото', max:1, items:file(0) },
-      { key:'tattoo', label:'Тату', max:1, items:one(tattooState.uploadedReference || (selected && selected.referenceAsset)), hint:'Загрузите рисунок или выберите тату ниже' },
+      { key:'photo', get label(){return __svLocaleText("ui.79acac4ba4ff1d76",null,"Ваше фото");}, max:1, items:file(0) },
+      { key:'tattoo', get label(){return __svLocaleText("edit.tattoo",null,"Тату");}, max:1, items:one(tattooState.uploadedReference || (selected && selected.referenceAsset)), get hint(){return __svLocaleText("ui.1257ba76cd22e69d",null,"Загрузите рисунок или выберите тату ниже");} },
     ];
   }
   if (tool === 'logo') {
     const selected = logoState.selectedReferenceId ? logoReferenceById(logoState.selectedReferenceId) : null;
-    return [{ key:'photo', label:'Ваше изображение', max:1, items:one(selected ? selected.asset : (state.files[0] && state.files[0].url)) }];
+    return [{ key:'photo', get label(){return __svLocaleText("ui.3d5cf992ff8c999d",null,"Ваше изображение");}, max:1, items:one(selected ? selected.asset : (state.files[0] && state.files[0].url)) }];
   }
   if (tool === 'replace_object') return [
-    { key:'photo', label:'Основное фото', max:1, openable:true, items:file(0), hint:'Нажмите на фото, чтобы отметить предмет', extra:photoToolMarkBadgeHtml(state) },
-    { key:'object', label:'Предмет для замены', max:1, items:file(1) },
+    { key:'photo', get label(){return __svLocaleText("ui.6f179e805d699d3e",null,"Основное фото");}, max:1, openable:true, items:file(0), get hint(){return __svLocaleText("ui.0be558b857615354",null,"Нажмите на фото, чтобы отметить предмет");}, extra:photoToolMarkBadgeHtml(state) },
+    { key:'object', get label(){return __svLocaleText("ui.6274223b7fa68f76",null,"Предмет для замены");}, max:1, items:file(1) },
   ];
   if (tool === 'remove_object') return [
-    { key:'photo', label:'Исходное фото', max:1, openable:true, items:file(0), hint:'Нажмите на фото, чтобы отметить предмет', extra:photoToolMarkBadgeHtml(state) },
+    { key:'photo', get label(){return __svLocaleText("ui.ed15ce5943b6ea24",null,"Исходное фото");}, max:1, openable:true, items:file(0), get hint(){return __svLocaleText("ui.0be558b857615354",null,"Нажмите на фото, чтобы отметить предмет");}, extra:photoToolMarkBadgeHtml(state) },
   ];
   if (tool === 'hair_beard') return [
-    { key:'photo', label:'Портрет', max:1, items:file(0), extra:hairBeardZoneBadgeHtml() },
+    { key:'photo', get label(){return __svLocaleText("ui.00bac7993964d3d1",null,"Портрет");}, max:1, items:file(0), extra:hairBeardZoneBadgeHtml() },
   ];
   return [{ key:'photo', label:(config.labels && config.labels[0]) || 'Фото', max:1, items:file(0) }];
 }
@@ -9983,18 +9919,10 @@ function photoToolZones(tool) {
 function photoToolZoneHtml(zone) {
   const items = zone.items || [];
   const full = items.length >= zone.max;
-  const refs = items.map((item, index) => '<figure class="ptool-ref' + (zone.openable ? ' is-openable' : '') + '"'
-      + (zone.openable ? ' role="button" tabindex="0" onclick="SYLVEX.openPhotoToolReference(event,\'' + zone.key + '\')"' : '') + '>'
-      + '<img src="' + S.escapeHtml(item.url) + '" alt="" />'
-      + '<button type="button" class="ptool-ref-x" aria-label="Убрать" onclick="SYLVEX.removePhotoToolZoneItem(event,\'' + zone.key + '\',' + index + ')">×</button>'
-      + '</figure>').join('');
+  const refs = items.map((item, index) => ("<figure class=\"ptool-ref"+(zone.openable ? ' is-openable' : '')+"\""+(zone.openable ? ' role="button" tabindex="0" onclick="SYLVEX.openPhotoToolReference(event,\'' + zone.key + '\')"' : '')+"><img src=\""+(S.escapeHtml(item.url))+"\" alt=\"\" /><button type=\"button\" class=\"ptool-ref-x\" aria-label=\"Убрать\" onclick=\"SYLVEX.removePhotoToolZoneItem(event,'"+(zone.key)+"',"+(index)+")\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;flow.remove&quot;}\">×</button></figure>")).join('');
   const add = full ? '' : '<button type="button" class="ptool-add" aria-label="Добавить: ' + S.escapeHtml(zone.label) + '" onclick="SYLVEX.addPhotoToolZoneItem(event,\'' + zone.key + '\')"><span aria-hidden="true">＋</span></button>';
   const hint = zone.hint && (zone.openable ? items.length : !items.length) ? '<small class="ptool-zone-hint">' + S.escapeHtml(zone.hint) + '</small>' : '';
-  return '<section class="ptool-zone' + (items.length ? ' has-items' : '') + '" data-zone="' + zone.key + '" data-max="' + zone.max + '">'
-    + '<header class="ptool-zone-head"><b>' + S.escapeHtml(zone.label) + '</b>' + (zone.max > 1 ? '<small>' + items.length + ' / ' + zone.max + '</small>' : '') + '</header>'
-    + '<div class="ptool-zone-body">' + refs + add + (zone.extra || '') + '</div>'
-    + hint
-    + '</section>';
+  return ("<section class=\"ptool-zone"+(items.length ? ' has-items' : '')+"\" data-zone=\""+(zone.key)+"\" data-max=\""+(zone.max)+"\"><header class=\"ptool-zone-head\"><b>"+(S.escapeHtml(zone.label))+"</b>"+(zone.max > 1 ? '<small>' + items.length + ' / ' + zone.max + '</small>' : '')+"</header><div class=\"ptool-zone-body\">"+(refs)+""+(add)+""+(zone.extra || '')+"</div>"+(hint)+"</section>");
 }
 
 function photoToolZonesInnerHtml(tool) {
@@ -10141,15 +10069,14 @@ function commitPhotoToolUpload() {
 // A marked area on the photo of Remove/Replace Object.
 function photoToolMarkBadgeHtml(state) {
   const marked = state && state.markedPhotoStrokes && state.markedPhotoStrokes.length;
-  return marked ? '<span class="ptool-zone-tag">Область отмечена</span>' : '';
+  return marked ? "<span class=\"ptool-zone-tag\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.region_marked&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Область отмечена</span>" : '';
 }
 
 // The picked hairstyle sits as a small icon in the portrait area's corner.
 function hairBeardZoneBadgeHtml() {
   const preset = hairBeardState.selectedPresetId ? hairBeardPresetById(hairBeardState.selectedPresetId) : null;
   if (!preset) return '';
-  return '<span class="ptool-zone-badge" title="' + S.escapeHtml(HAIR_BEARD_PRESET_LABELS[preset.id] || preset.name || '') + '"><img src="' + S.escapeHtml(preset.referenceAsset) + '" alt="" />'
-    + '<button type="button" aria-label="Убрать причёску" onclick="SYLVEX.clearHairBeardPreset(event)">×</button></span>';
+  return ("<span class=\"ptool-zone-badge\" title=\""+(S.escapeHtml(HAIR_BEARD_PRESET_LABELS[preset.id] || preset.name || ''))+"\"><img src=\""+(S.escapeHtml(preset.referenceAsset))+"\" alt=\"\" /><button type=\"button\" aria-label=\"Убрать причёску\" onclick=\"SYLVEX.clearHairBeardPreset(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.remove_hair&quot;}\">×</button></span>");
 }
 
 function clearHairBeardPreset(e) {
@@ -10190,7 +10117,7 @@ function photoToolPromptHtml(tool) {
   if (tool === 'hair_beard') return '<textarea id="photoToolExtraPrompt" rows="2" placeholder="Дополнительные пожелания" oninput="SYLVEX.updateHairBeardReferencePrompt(event)">' + S.escapeHtml(hairBeardState.referencePrompt) + '</textarea>';
   if (tool === 'tattoo') return '<textarea id="photoToolExtraPrompt" rows="2" placeholder="Опишите тату (необязательно)" oninput="SYLVEX.updateTattooPrompt(event)">' + S.escapeHtml(tattooState.prompt) + '</textarea>';
   if (tool === 'logo') return '<textarea id="photoToolExtraPrompt" rows="2" placeholder="Опишите логотип" oninput="SYLVEX.updateLogoPrompt(event)">' + S.escapeHtml(logoState.prompt) + '</textarea>';
-  if (tool === 'animate_photo') return '<textarea id="photoToolExtraPrompt" rows="2" maxlength="' + ANIMATE_PHOTO_PROMPT_MAX_LENGTH + '" placeholder="Опишите движение (необязательно)" oninput="SYLVEX.updateAnimatePhotoPromptCounter()"></textarea><small class="photo-tool-char-counter" id="photoToolPromptCounter">0/' + ANIMATE_PHOTO_PROMPT_MAX_LENGTH + '</small>';
+  if (tool === 'animate_photo') return ("<textarea id=\"photoToolExtraPrompt\" rows=\"2\" maxlength=\""+(ANIMATE_PHOTO_PROMPT_MAX_LENGTH)+"\" placeholder=\"Опишите движение (необязательно)\" oninput=\"SYLVEX.updateAnimatePhotoPromptCounter()\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.b1d9b8775471db02&quot;}\"></textarea><small class=\"photo-tool-char-counter\" id=\"photoToolPromptCounter\">0/"+(ANIMATE_PHOTO_PROMPT_MAX_LENGTH)+"</small>");
   if (tool === 'remove_object') return '<textarea id="photoToolExtraPrompt" rows="2" placeholder="Что удалить (необязательно)" oninput="SYLVEX.updateRemoveObjectReadiness()"></textarea>';
   if (tool === 'replace_object' || tool === 'face_retouch') return '<textarea id="photoToolExtraPrompt" rows="2" placeholder="Пожелания (необязательно)"></textarea>';
   return '';
@@ -10215,18 +10142,7 @@ function renderPhotoToolModal() {
     renderPhotoToolCatalog();
     return;
   }
-  body.innerHTML = '<div class="ptool-layout" data-tool="' + tool + '">'
-    + photoToolBannerHtml(tool, config)
-    + '<button type="button" class="ptool-close" aria-label="Закрыть" onclick="SYLVEX.closePhotoToolModal(event)">×</button>'
-    + '<div class="ptool-work" onclick="SYLVEX.closePhotoToolDropdowns(event)">'
-    + photoToolHeadHtml(tool, config)
-    + '<div class="ptool-zones" id="ptoolZones">' + photoToolZonesInnerHtml(tool) + '</div>'
-    + photoToolPromptHtml(tool)
-    + photoToolPresetsHtml(tool)
-    + '<button class="photo-tool-generate" type="button" ' + (!photoToolIsReady(tool) || state.generating ? 'disabled ' : '') + 'onclick="' + photoToolGenerateAction(tool) + '">'
-    + photoToolGenerateButtonLabel(state)
-    + '</button>'
-    + '</div></div>';
+  body.innerHTML = ("<div class=\"ptool-layout\" data-tool=\""+(tool)+"\">"+(photoToolBannerHtml(tool, config))+"<button type=\"button\" class=\"ptool-close\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closePhotoToolModal(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button><div class=\"ptool-work\" onclick=\"SYLVEX.closePhotoToolDropdowns(event)\">"+(photoToolHeadHtml(tool, config))+"<div class=\"ptool-zones\" id=\"ptoolZones\">"+(photoToolZonesInnerHtml(tool))+"</div>"+(photoToolPromptHtml(tool))+""+(photoToolPresetsHtml(tool))+"<button class=\"photo-tool-generate\" type=\"button\" "+(!photoToolIsReady(tool) || state.generating ? 'disabled ' : '')+"onclick=\""+(photoToolGenerateAction(tool))+"\">"+(photoToolGenerateButtonLabel(state))+"</button></div></div>");
   mountPhotoToolPresetPages();
 }
 
@@ -10332,12 +10248,12 @@ async function generateTryOnTool(e) {
   if (!state || state.generating) return;
   const modelImageUrl = state.personImage;
   if (!modelImageUrl) {
-    toast('Выберите персонажа, фото из медиа или загрузите фото человека');
+    toast(__svLocaleText("ui.3fd26f299b09a253",null,"Выберите персонажа, фото из медиа или загрузите фото человека"));
     return;
   }
   const garmentUrls = state.garments.filter(Boolean).map((item) => item.url);
   if (!garmentUrls.length) {
-    toast('Загрузите хотя бы одну фотографию одежды');
+    toast(__svLocaleText("ui.149ec2e7b4f93881",null,"Загрузите хотя бы одну фотографию одежды"));
     return;
   }
   const displayPrompt = 'Виртуальная примерка одежды';
@@ -10373,7 +10289,7 @@ async function generateTryOnTool(e) {
     };
     resetTryOnState();
     if (activePhotoTool === generationTool) closePhotoToolModal();
-    toast('Обработка завершена');
+    toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
     state.generating = false;
@@ -10576,7 +10492,7 @@ async function onPhotoToolFiles(e) {
   const start = Math.max(0, Number(input.dataset.slot || 0));
   const files = Array.from(input.files || []).slice(0, config.max - start);
   if (!files.length) return;
-  if ((input.files || []).length > files.length) toast('Для этой функции можно выбрать не больше ' + config.max + ' фото');
+  if ((input.files || []).length > files.length) toast(__svLocaleJoinText("ui.0ff2dc4a95e8d917",{value0:(''+(config.max))},"Для этой функции можно выбрать не больше {value0} фото"));
   try {
     const loaded = await Promise.all(files.map(readPhotoToolFile));
     loaded.forEach((file, offset) => {
@@ -10590,7 +10506,7 @@ async function onPhotoToolFiles(e) {
     state.files = state.files.slice(0, config.max);
     renderPhotoToolModal();
   } catch (error) {
-    toast((error && error.message) || 'Не удалось загрузить фото');
+    toast((error && __svLocaleError(error.message)) || __svLocaleText("wf.upload_photo_failed",null,"Не удалось загрузить фото"));
   }
 }
 
@@ -10703,7 +10619,7 @@ async function generateTattooReference(e) {
     tattooState.selectedReferenceId = reference.id;
     generationMessages[loadingIndex] = {role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,refs,result,{modelId:HAIR_BEARD_IMAGE_MODEL,model:HAIR_BEARD_IMAGE_MODEL,provider:'openai',quality:'high',referenceImageUrls:refs.slice(),photo_tool:'tattoo_reference',catalog_prompt_hidden:true,catalog_display_prompt:'',catalog_reference_hidden:false})};
     renderPhotoToolModal();
-    toast('Референс тату добавлен в каталог и галерею Pro Studio');
+    toast(__svLocaleText("ui.408a248e95e725f0",null,"Референс тату добавлен в каталог и галерею Pro Studio"));
     loadConversations();
   } catch (error) {
     generationMessages[loadingIndex] = resolveFailureMessage(error,{fallback:'Не удалось создать референс тату. Попробуйте ещё раз.',mode:'image',prompt});
@@ -10765,7 +10681,7 @@ async function generateHairBeardReference(e) {
       metadata:imageGenerationMetadata(prompt, refs, result, { modelId:HAIR_BEARD_IMAGE_MODEL, model:HAIR_BEARD_IMAGE_MODEL, provider:'openai', quality:'high', referenceImageUrls:refs.slice(), photo_tool:'hair_beard_reference', catalog_prompt_hidden:true, catalog_display_prompt:'', catalog_reference_hidden:false }),
     };
     renderPhotoToolModal();
-    toast('Референс добавлен в список и галерею Pro Studio');
+    toast(__svLocaleText("ui.e03bc7fe406b9f2a",null,"Референс добавлен в список и галерею Pro Studio"));
     loadConversations();
   } catch (error) {
     generationMessages[loadingIndex] = resolveFailureMessage(error, { fallback:'Не удалось создать референс. Попробуйте ещё раз.', mode:'image', prompt });
@@ -10808,7 +10724,7 @@ async function generatePhotoTool(e) {
   const hairDirectText = kind === 'hair_beard' && Boolean(state.files[0]) && Boolean(extra);
   const refs = state.files.filter(Boolean).map((item) => item.url);
   if (refs.length < config.min) {
-    toast('Загрузите необходимые фотографии');
+    toast(__svLocaleText("ui.d9c2c86615cbd03e",null,"Загрузите необходимые фотографии"));
     return;
   }
   if (kind === 'hair_beard' && !hairDirectText && hairBeardState.selectedPresetId) {
@@ -10863,12 +10779,12 @@ async function generatePhotoTool(e) {
     if (kind === 'hair_beard' || kind === 'tattoo') {
       state.generating = false;
       renderPhotoToolModal();
-      toast('Обработка завершена');
+      toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     } else {
       state.files = [];
       state.generating = false;
       if (activePhotoTool === generationTool) closePhotoToolModal();
-      toast('Обработка завершена');
+      toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     }
     loadConversations();
   } catch (error) {
@@ -10898,7 +10814,7 @@ async function generateLogoTool(e, toolState, userBrief) {
   const generationTool = activePhotoTool;
   if (!toolState || toolState.generating) return;
   const brief=String(userBrief||'').trim();
-  if(!brief){toast('Опишите логотип');return;}
+  if(!brief){toast(__svLocaleText("editor.describe_logo",null,"Опишите логотип"));return;}
   const selected=logoReferenceById(logoState.selectedReferenceId);
   const uploadedRefs=(toolState.files||[]).filter(Boolean).map((file)=>String(file.url||'')).filter(Boolean);
   const refs=uploadedRefs.concat(selected?[selected.asset]:[]);
@@ -10933,7 +10849,7 @@ async function generateLogoTool(e, toolState, userBrief) {
       photo_tool:'logo',logo_reference_id:selected?selected.id:'',logo_reference_name:selected?selected.name:'',
       catalog_reference_url:selected?selected.asset:'',svg_url:svgUrl,svg_download_url:svgUrl,
     })};
-    toast('Логотип создан: PNG-preview и SVG сохранены');
+    toast(__svLocaleText("ui.347e5d90b957e7ef",null,"Логотип создан: PNG-preview и SVG сохранены"));
     loadConversations();
   }catch(error){
     generationMessages[loadingIndex]=resolveFailureMessage(error,{fallback:'Не удалось создать логотип. Попробуйте ещё раз.',mode:'image',prompt:userBrief});
@@ -10963,8 +10879,8 @@ async function generateReplaceObjectTool(state, instruction) {
   const generationTool = activePhotoTool;
   const source=state.files[0]&&state.files[0].url;
   const replacement=state.files[1]&&state.files[1].url;
-  if(!source||!replacement){toast('Загрузите исходное фото и предмет для замены');return}
-  if(!state.markedPhotoStrokes||!state.markedPhotoStrokes.length){toast('Нажмите на фото и отметьте предмет перед генерацией');return}
+  if(!source||!replacement){toast(__svLocaleText("ui.98b1c36951fefb75",null,"Загрузите исходное фото и предмет для замены"));return}
+  if(!state.markedPhotoStrokes||!state.markedPhotoStrokes.length){toast(__svLocaleText("ui.6cc5e17bfb565826",null,"Нажмите на фото и отметьте предмет перед генерацией"));return}
   const displayPrompt=instruction||'Замена отмеченного предмета';
   const prompt=photoToolPrompt('replace_object',instruction);
   const references=[source,replacement],model='gpt_image_2_5_sunburst';
@@ -10982,7 +10898,7 @@ async function generateReplaceObjectTool(state, instruction) {
     if(!images.length)throw new Error('Модель не вернула изображение');
     addGeneratedImages(images,thumbs);
     generationMessages[loadingIndex]={role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,references,result,Object.assign({},options,{mask_applied:true}))};
-    toast('Предмет заменён');
+    toast(__svLocaleText("editor.object_replaced",null,"Предмет заменён"));
     loadConversations();
   }catch(error){
     generationMessages[loadingIndex]=resolveFailureMessage(error,{fallback:'Не удалось заменить предмет. Попробуйте ещё раз.',mode:'image',prompt:displayPrompt});
@@ -10998,7 +10914,7 @@ async function generateRemoveObjectTool(state) {
   const generationTool = activePhotoTool;
   const sourceUrl = state.files[0] && state.files[0].url;
   if (!sourceUrl) {
-    toast('Загрузите фото');
+    toast(__svLocaleText("wf.upload_photo",null,"Загрузите фото"));
     return;
   }
   const extraEl = document.getElementById('photoToolExtraPrompt');
@@ -11007,7 +10923,7 @@ async function generateRemoveObjectTool(state) {
   if (!hasMask && !instruction) {
     // Core validation rule: image alone is never enough - mask and/or text
     // is required before a provider request is ever sent.
-    toast('Отметьте область на фото или опишите, что нужно удалить');
+    toast(__svLocaleText("ui.aeb47daf808d4d66",null,"Отметьте область на фото или опишите, что нужно удалить"));
     return;
   }
   const displayPrompt = instruction || 'Удаление объекта на фото';
@@ -11048,7 +10964,7 @@ async function generateRemoveObjectTool(state) {
     state.markedPhotoSize = null;
     state.generating = false;
     if (activePhotoTool === generationTool) closePhotoToolModal();
-    toast('Обработка завершена');
+    toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
     state.generating = false;
@@ -11070,7 +10986,7 @@ async function generateWatermarkRemovalTool(state) {
   const generationMessages = chatMessages;
   const generationTool = activePhotoTool;
   const sourceUrl = state.files[0] && state.files[0].url;
-  if (!sourceUrl) { toast('Загрузите фото'); return; }
+  if (!sourceUrl) { toast(__svLocaleText("wf.upload_photo",null,"Загрузите фото")); return; }
   const displayPrompt = 'Удаление водяного знака на фото';
   state.generating = true;
   renderPhotoToolModal();
@@ -11100,7 +11016,7 @@ async function generateWatermarkRemovalTool(state) {
     state.generating = false;
     state.files = [];
     if (activePhotoTool === generationTool) closePhotoToolModal();
-    toast('Водяной знак удалён');
+    toast(__svLocaleText("studio.watermark_removed",null,"Водяной знак удалён"));
     loadConversations();
   } catch (error) {
     state.generating = false;
@@ -11131,7 +11047,7 @@ async function generateRemoveBgTool(state) {
   const generationTool = activePhotoTool;
   const sourceUrl = state.files[0] && state.files[0].url;
   if (!sourceUrl) {
-    toast('Загрузите фото');
+    toast(__svLocaleText("wf.upload_photo",null,"Загрузите фото"));
     return;
   }
   const displayPrompt = 'Удаление фона';
@@ -11167,7 +11083,7 @@ async function generateRemoveBgTool(state) {
     state.files = [];
     state.generating = false;
     if (activePhotoTool === generationTool) closePhotoToolModal();
-    toast('Обработка завершена');
+    toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
     state.generating = false;
@@ -11209,7 +11125,7 @@ async function generateEnhancePhotoTool(state) {
   const generationTool = activePhotoTool;
   const sourceUrl = state.files[0] && state.files[0].url;
   if (!sourceUrl) {
-    toast('Загрузите фото');
+    toast(__svLocaleText("wf.upload_photo",null,"Загрузите фото"));
     return;
   }
   const displayPrompt = 'Улучшение фото';
@@ -11245,7 +11161,7 @@ async function generateEnhancePhotoTool(state) {
     state.files = [];
     state.generating = false;
     if (activePhotoTool === generationTool) closePhotoToolModal();
-    toast('Обработка завершена');
+    toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
     state.generating = false;
@@ -11289,7 +11205,7 @@ async function generateAnimatePhotoTool(state) {
   const generationTool = activePhotoTool;
   const sourceUrl = state.files[0] && state.files[0].url;
   if (!sourceUrl) {
-    toast('Загрузите фото');
+    toast(__svLocaleText("wf.upload_photo",null,"Загрузите фото"));
     return;
   }
   const extraEl = document.getElementById('photoToolExtraPrompt');
@@ -11297,7 +11213,7 @@ async function generateAnimatePhotoTool(state) {
   if (userPrompt.length > ANIMATE_PHOTO_PROMPT_MAX_LENGTH) {
     // Re-validated independently of the textarea's own maxlength - never
     // silently truncate, always reject before any provider request.
-    toast('Описание слишком длинное (максимум 250 символов)');
+    toast(__svLocaleText("ui.f9f53bf98ea9312f",null,"Описание слишком длинное (максимум 250 символов)"));
     return;
   }
   const displayPrompt = userPrompt || 'Оживление фото';
@@ -11338,7 +11254,7 @@ async function generateAnimatePhotoTool(state) {
     state.files = [];
     state.generating = false;
     if (activePhotoTool === generationTool) closePhotoToolModal();
-    toast('Обработка завершена');
+    toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
     state.generating = false;
@@ -11451,11 +11367,11 @@ async function generateCharacterReplaceTool(e) {
   const sourceUrl = state.sourceImage;
   const identityUrl = state.identityImage;
   if (!sourceUrl) {
-    toast('Загрузите основное фото');
+    toast(__svLocaleText("status.upload_main_photo",null,"Загрузите основное фото"));
     return;
   }
   if (!identityUrl) {
-    toast('Выберите персонажа, фото из истории или загрузите фото');
+    toast(__svLocaleText("ui.2b224fc5123217ea",null,"Выберите персонажа, фото из истории или загрузите фото"));
     return;
   }
   const displayPrompt = 'Замена персонажа';
@@ -11495,7 +11411,7 @@ async function generateCharacterReplaceTool(e) {
     state.generating = false;
     resetCharacterReplaceState();
     if (activePhotoTool === generationTool) closePhotoToolModal();
-    toast('Обработка завершена');
+    toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
     state.generating = false;
@@ -11560,12 +11476,7 @@ function visualPickerCardHtml(item, kind) {
   const selected = kind === 'character' ? imageState.characterId === item.id : imageState.objectId === item.id;
   const canDelete = isCustomVisualItem(item);
   const preview = visualPreviewUrl(item);
-  return '<div class="visual-picker-card ' + (selected ? 'selected' : '') + '" role="button" tabindex="0" onclick="SYLVEX.pickVisualReference(event,\'' + kind + '\',\'' + S.escapeHtml(item.id) + '\')">'
-    + '<span class="visual-picker-thumb">' + (preview ? '<img src="' + S.escapeHtml(preview) + '" alt="' + S.escapeHtml(item.name) + '" loading="lazy" decoding="async" />' : '<span class="visual-picker-placeholder">＋</span>') + '</span>'
-    + '<span class="visual-picker-name">' + S.escapeHtml(item.name) + '</span>'
-    + '<span class="visual-picker-check">✓</span>'
-    + (canDelete ? '<button class="visual-delete-btn" type="button" aria-label="Удалить" onclick="SYLVEX.deleteVisualReference(event,\'' + kind + '\',\'' + S.escapeHtml(item.id) + '\')">×</button>' : '')
-    + '</div>';
+  return ("<div class=\"visual-picker-card "+(selected ? 'selected' : '')+"\" role=\"button\" tabindex=\"0\" onclick=\"SYLVEX.pickVisualReference(event,'"+(kind)+"','"+(S.escapeHtml(item.id))+"')\"><span class=\"visual-picker-thumb\">"+(preview ? '<img src="' + S.escapeHtml(preview) + '" alt="' + S.escapeHtml(item.name) + '" loading="lazy" decoding="async" />' : '<span class="visual-picker-placeholder">＋</span>')+"</span><span class=\"visual-picker-name\">"+(S.escapeHtml(item.name))+"</span><span class=\"visual-picker-check\">✓</span>"+(canDelete ? ("<button class=\"visual-delete-btn\" type=\"button\" aria-label=\"Удалить\" onclick=\"SYLVEX.deleteVisualReference(event,'"+(kind)+"','"+(S.escapeHtml(item.id))+"')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.delete&quot;}\">×</button>") : '')+"</div>");
 }
 
 // =====================================================
@@ -11725,18 +11636,14 @@ function charRefCardId(refId) {
 // (not-yet-committed) selection - see characterDetailPendingIds.
 function characterDetailReferenceGridHtml(item) {
   const library = characterReferenceLibraryFor(item);
-  if (!library.length) return '<p class="character-detail-empty">Нет сохранённых референсов.</p>';
+  if (!library.length) return "<p class=\"character-detail-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor_notice.no_references&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Нет сохранённых референсов.</p>";
   const selectedIds = characterDetailPendingIds || [];
   const cards = library.map((entry) => {
     const checked = selectedIds.includes(entry.id);
     const safeUrl = S.escapeHtml(entry.url);
     const safeRole = S.escapeHtml(entry.role || 'Доп.');
     const safeId = S.escapeHtml(entry.id);
-    return '<div id="' + charRefCardId(entry.id) + '" class="image-style-card ' + (checked ? 'selected' : '') + '" data-ref-id="' + safeId + '" role="button" tabindex="0" onclick="SYLVEX.toggleCharacterDetailReferenceId(event,\'' + safeId + '\')">'
-      + '<span class="image-style-thumb"><img src="' + safeUrl + '" alt="" loading="lazy" decoding="async" /></span>'
-      + '<span class="image-style-label">' + safeRole + '</span>'
-      + '<span class="image-style-check">✓</span>'
-      + '</div>';
+    return ("<div id=\""+(charRefCardId(entry.id))+"\" class=\"image-style-card "+(checked ? 'selected' : '')+"\" data-ref-id=\""+(safeId)+"\" role=\"button\" tabindex=\"0\" onclick=\"SYLVEX.toggleCharacterDetailReferenceId(event,'"+(safeId)+"')\"><span class=\"image-style-thumb\"><img src=\""+(safeUrl)+"\" alt=\"\" loading=\"lazy\" decoding=\"async\" /></span><span class=\"image-style-label\">"+(safeRole)+"</span><span class=\"image-style-check\">✓</span></div>");
   }).join('');
   return '<div class="image-style-panel-grid character-detail-reference-grid">' + cards + '</div>';
 }
@@ -11782,7 +11689,7 @@ async function deleteCharacterHistoryEntry(e, characterId, historyId) {
     const data = await res.json().catch(() => ({}));
     if (!(data && data.ok === true && data.deleted === true)) throw new Error('history_delete_failed');
   } catch (err) {
-    toast('Не удалось удалить запись истории');
+    toast(__svLocaleText("feedback.delete_history",null,"Не удалось удалить запись истории"));
     return;
   }
   const cache = characterDetailHistoryCache[characterId];
@@ -11796,19 +11703,16 @@ function characterDetailHistoryHtml(characterId) {
   const cache = characterDetailHistoryCache[characterId];
   if (!cache || cache.loading) {
     loadCharacterDetailHistory(characterId);
-    return '<p class="character-detail-empty">Загрузка истории…</p>';
+    return "<p class=\"character-detail-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.loading_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загрузка истории…</p>";
   }
-  if (!cache.items.length) return '<p class="character-detail-empty">Пока нет генераций с этим персонажем.</p>';
+  if (!cache.items.length) return "<p class=\"character-detail-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.f3188d3eefafd785&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пока нет генераций с этим персонажем.</p>";
   const safeCharacterId = S.escapeHtml(characterId);
   const cards = cache.items.map((entry) => {
     const preview = entry.preview_url || entry.media_url || '';
     const safePreview = S.escapeHtml(preview);
     const safePrompt = S.escapeHtml(entry.prompt || '');
     const safeHistoryId = S.escapeHtml(String(entry.id || ''));
-    return '<div class="image-style-card character-detail-history-card" title="' + safePrompt + '">'
-      + '<span class="image-style-thumb">' + (preview ? '<img src="' + safePreview + '" alt="" loading="lazy" decoding="async" />' : '<span class="image-style-placeholder-icon"></span>') + '</span>'
-      + (safeHistoryId ? '<button class="visual-delete-btn" type="button" aria-label="Удалить запись истории" onclick="SYLVEX.deleteCharacterHistoryEntry(event,\'' + safeCharacterId + '\',\'' + safeHistoryId + '\')">×</button>' : '')
-      + '</div>';
+    return ("<div class=\"image-style-card character-detail-history-card\" title=\""+(safePrompt)+"\"><span class=\"image-style-thumb\">"+(preview ? '<img src="' + safePreview + '" alt="" loading="lazy" decoding="async" />' : '<span class="image-style-placeholder-icon"></span>')+"</span>"+(safeHistoryId ? ("<button class=\"visual-delete-btn\" type=\"button\" aria-label=\"Удалить запись истории\" onclick=\"SYLVEX.deleteCharacterHistoryEntry(event,'"+(safeCharacterId)+"','"+(safeHistoryId)+"')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.2e5ff2c05d5c26fa&quot;}\">×</button>") : '')+"</div>");
   }).join('');
   return '<div class="image-style-panel-grid character-detail-history-grid">' + cards + '</div>';
 }
@@ -11850,7 +11754,7 @@ function refreshCharacterDetailSelectionUI() {
   });
 
   const countEl = document.getElementById('characterDetailSelectedCount');
-  if (countEl) countEl.textContent = '(' + selectedIds.length + ')';
+  if (countEl) __svLocaleAssign(countEl,"textContent",()=>(__svLocaleJoinText("ui.239f04bc27977c61",{value0:(''+(selectedIds.length))},"({value0})")));
 
   const allIds = defaultCharacterReferenceIds(library, characterDetailCap());
   const isAllSelected = allIds.length > 0
@@ -11876,7 +11780,7 @@ function toggleCharacterDetailReferenceId(e, refId) {
   } else {
     const cap = characterDetailCap();
     if (typeof cap === 'number' && ids.length >= cap) {
-      toast('Эта модель поддерживает не более ' + cap + ' референсов персонажа');
+      toast(__svLocaleJoinText("ui.c14408b2698510cf",{value0:(''+(cap))},"Эта модель поддерживает не более {value0} референсов персонажа"));
       return;
     }
     ids.push(refId);
@@ -11925,23 +11829,23 @@ function visualCharacterDetailHtml(rawItem) {
   return `
     <div class="visual-character-detail-shell">
       <div class="visual-character-detail-head">
-        <button class="visual-character-back" type="button" aria-label="Назад" onclick="SYLVEX.closeCharacterDetail(event)">‹</button>
+        <button class="visual-character-back" type="button" aria-label="Назад" onclick="SYLVEX.closeCharacterDetail(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;common.back&quot;}">‹</button>
         <h3>${S.escapeHtml(name)}</h3>
-        ${isCustom ? `<button class="visual-character-delete" type="button" aria-label="Удалить персонажа" onclick="SYLVEX.deleteVisualReference(event, 'character', '${S.escapeHtml(id)}')">🗑</button>` : ''}
+        ${isCustom ? `<button class="visual-character-delete" type="button" aria-label="Удалить персонажа" onclick="SYLVEX.deleteVisualReference(event, 'character', '${S.escapeHtml(id)}')" data-i18n-attrs="{&quot;aria-label&quot;:&quot;surface.delete_character&quot;}">🗑</button>` : ''}
       </div>
       <div class="visual-character-main-media">
-        ${preview ? `<img src="${S.escapeHtml(preview)}" alt="${S.escapeHtml(name)}" loading="lazy" decoding="async" />` : '<span class="image-style-placeholder-icon">S</span>'}
+        ${preview ? `<img src="${S.escapeHtml(preview)}" alt="${S.escapeHtml(name)}" loading="lazy" decoding="async" />` : "<span class=\"image-style-placeholder-icon\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</span>"}
       </div>
       ${showHistoryTab ? `
       <div class="character-detail-tabs">
-        <button class="character-detail-tab ${view === 'references' ? 'active' : ''}" type="button" onclick="SYLVEX.setCharacterDetailView(event,'references')">Референсы</button>
-        <button class="character-detail-tab ${view === 'history' ? 'active' : ''}" type="button" onclick="SYLVEX.setCharacterDetailView(event,'history')">История генераций</button>
+        <button class="character-detail-tab ${view === 'references' ? 'active' : ''}" type="button" onclick="SYLVEX.setCharacterDetailView(event,'references')" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;tools.references&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Референсы</button>
+        <button class="character-detail-tab ${view === 'history' ? 'active' : ''}" type="button" onclick="SYLVEX.setCharacterDetailView(event,'history')" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;gen_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">История генераций</button>
       </div>` : ''}
       ${view === 'references' ? `
       <div class="character-detail-select-all-row">
         <label class="character-detail-select-all">
           <input id="characterDetailSelectAllCheckbox" type="checkbox" ${isAllSelected ? 'checked' : ''} onchange="SYLVEX.toggleCharacterDetailSelectAll(event)">
-          <span>Выбрать все</span>
+          <span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;copy.all_selected&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Выбрать все</span>
         </label>
         <span id="characterDetailSelectedCount" class="character-detail-selected-count">(${selectedCount})</span>
       </div>` : ''}
@@ -11949,8 +11853,8 @@ function visualCharacterDetailHtml(rawItem) {
         ${view === 'references' ? characterDetailReferenceGridHtml(item) : characterDetailHistoryHtml(id)}
       </div>
       <div class="visual-character-actions">
-        <button class="character-detail-cancel" type="button" onclick="SYLVEX.cancelCharacterDetail(event)">Отмена</button>
-        <button id="characterDetailUseBtn" class="visual-character-select" type="button" ${selectedCount > 0 ? '' : 'hidden'} onclick="SYLVEX.confirmCharacterDetailSelection(event)">Использовать персонажа</button>
+        <button class="character-detail-cancel" type="button" onclick="SYLVEX.cancelCharacterDetail(event)" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Отмена</button>
+        <button id="characterDetailUseBtn" class="visual-character-select" type="button" ${selectedCount > 0 ? '' : 'hidden'} onclick="SYLVEX.confirmCharacterDetailSelection(event)" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;status.use_character&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Использовать персонажа</button>
       </div>
     </div>
   `;
@@ -12043,10 +11947,10 @@ function confirmCharacterDetailSelection(e) {
 }
 
 function deleteResourceKindLabel(kind) {
-  if (kind === 'character') return 'персонажа';
-  if (kind === 'object') return 'объект';
-  if (kind === 'voice') return 'озвучку';
-  return 'элемент';
+  if (kind === 'character') return __svLocaleText("label.character_noun",null,"персонажа");
+  if (kind === 'object') return __svLocaleText("ui.6d9a040709d54abe",null,"объект");
+  if (kind === 'voice') return __svLocaleText("label.voiceover_noun",null,"озвучку");
+  return __svLocaleText("label.element_noun",null,"элемент");
 }
 
 function closeResourceDeleteConfirm(result) {
@@ -12069,14 +11973,7 @@ function confirmResourceDelete(kind, name) {
   const kindLabel = deleteResourceKindLabel(kind);
   const title = 'Удалить ' + kindLabel + '?';
   const cleanName = String(name || '').trim();
-  modal.innerHTML = '<div class="resource-delete-confirm-card" onclick="event.stopPropagation()">'
-    + '<div class="resource-delete-confirm-title">' + S.escapeHtml(title) + '</div>'
-    + (cleanName ? '<div class="resource-delete-confirm-text">' + S.escapeHtml(cleanName) + '</div>' : '')
-    + '<div class="resource-delete-confirm-actions">'
-    + '<button class="resource-delete-cancel" type="button" onclick="SYLVEX.closeResourceDeleteConfirm(false)">Отмена</button>'
-    + '<button class="resource-delete-action" type="button" onclick="SYLVEX.closeResourceDeleteConfirm(true)">Удалить</button>'
-    + '</div>'
-    + '</div>';
+  modal.innerHTML = ("<div class=\"resource-delete-confirm-card\" onclick=\"event.stopPropagation()\"><div class=\"resource-delete-confirm-title\">"+(S.escapeHtml(title))+"</div>"+(cleanName ? '<div class="resource-delete-confirm-text">' + S.escapeHtml(cleanName) + '</div>' : '')+"<div class=\"resource-delete-confirm-actions\"><button class=\"resource-delete-cancel\" type=\"button\" onclick=\"SYLVEX.closeResourceDeleteConfirm(false)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button><button class=\"resource-delete-action\" type=\"button\" onclick=\"SYLVEX.closeResourceDeleteConfirm(true)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удалить</button></div></div>");
   modal.onclick = () => closeResourceDeleteConfirm(false);
   document.body.appendChild(modal);
   requestAnimationFrame(() => modal.classList.add('show'));
@@ -12142,10 +12039,7 @@ async function deleteUserVoice(e, resourceId, voiceId) {
 
 function visualCreatePhotoSlot(index) {
   const url = visualCreateDraft.photos[index] || '';
-  return '<button class="visual-photo-slot ' + (url ? 'has-photo' : '') + '" type="button" onclick="SYLVEX.pickVisualCreatePhoto(event,' + index + ')">'
-    + (url ? '<img src="' + S.escapeHtml(url) + '" alt="" />' : '<span>＋</span><b>Добавить фото</b>')
-    + (url ? '<em onclick="SYLVEX.removeVisualCreatePhoto(event,' + index + ')">×</em>' : '')
-    + '</button>';
+  return ("<button class=\"visual-photo-slot "+(url ? 'has-photo' : '')+"\" type=\"button\" onclick=\"SYLVEX.pickVisualCreatePhoto(event,"+(index)+")\">"+(url ? '<img src="' + S.escapeHtml(url) + '" alt="" />' : "<span>＋</span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.add_photo&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Добавить фото</b>")+""+(url ? '<em onclick="SYLVEX.removeVisualCreatePhoto(event,' + index + ')">×</em>' : '')+"</button>");
 }
 
 // =====================================================
@@ -12172,28 +12066,12 @@ function renderVisualCreateModal() {
   // multiple-angle slots, no manual reference selection during creation.
   const photoSlotIndexes = [0];
   const objectDescriptionHtml = !isCharacter
-    ? '<label class="visual-field"><span>Описание</span><textarea id="visualCreateDescription" placeholder="Например: чёрные солнцезащитные очки" oninput="SYLVEX.updateVisualCreateDraft(event,\'description\')" ' + (busy ? 'disabled' : '') + '>' + S.escapeHtml(description) + '</textarea></label>'
+    ? ("<label class=\"visual-field\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.description&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Описание</span><textarea id=\"visualCreateDescription\" placeholder=\"Например: чёрные солнцезащитные очки\" oninput=\"SYLVEX.updateVisualCreateDraft(event,'description')\" "+(busy ? 'disabled' : '')+" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.c510f12efd9b80e8&quot;}\">"+(S.escapeHtml(description))+"</textarea></label>")
     : '';
   const characterDescriptionHtml = isCharacter
-    ? '<label class="visual-field"><span>Описание (необязательно)</span><textarea id="visualCreateDescription" placeholder="Например: телосложение, одежда, причёска" oninput="SYLVEX.updateVisualCreateDraft(event,\'description\')" ' + (busy ? 'disabled' : '') + '>' + S.escapeHtml(description) + '</textarea></label>'
+    ? ("<label class=\"visual-field\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.optional_description&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Описание (необязательно)</span><textarea id=\"visualCreateDescription\" placeholder=\"Например: телосложение, одежда, причёска\" oninput=\"SYLVEX.updateVisualCreateDraft(event,'description')\" "+(busy ? 'disabled' : '')+" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.fb8968fd5e7a8b05&quot;}\">"+(S.escapeHtml(description))+"</textarea></label>")
     : '';
-  modal.innerHTML = '<div class="visual-create-card ' + (busy ? 'is-busy' : '') + '">'
-    + '<div class="visual-create-head"><button class="visual-create-back" type="button" onclick="SYLVEX.closeVisualCreateModal(event)" ' + (busy ? 'disabled' : '') + ' aria-label="Назад">‹</button><h3>' + title + '</h3></div>'
-    + '<label class="visual-field"><span>' + nameLabel + '</span><input id="visualCreateName" value="' + S.escapeHtml(name) + '" placeholder="' + namePlaceholder + '" oninput="SYLVEX.updateVisualCreateDraft(event,\'name\')" ' + (busy ? 'disabled' : '') + ' /></label>'
-    + (isCharacter ? '<label class="visual-field"><span>Пол *</span><select id="visualCreateGender" onchange="SYLVEX.updateVisualCreateDraft(event,\'gender\')" ' + (busy ? 'disabled' : '') + '><option value="">Выберите пол</option><option value="male" ' + (gender === 'male' ? 'selected' : '') + '>Мужской</option><option value="female" ' + (gender === 'female' ? 'selected' : '') + '>Женский</option></select></label>' : '')
-    + objectDescriptionHtml
-    + '<div class="visual-photo-grid">' + photoSlotIndexes.map(visualCreatePhotoSlot).join('') + '</div>'
-    + characterDescriptionHtml
-    + '<p class="visual-create-hint">' + hint + '</p>'
-    + '<button class="visual-create-save" type="button" ' + (canSave && !busy ? '' : 'disabled') + ' onclick="SYLVEX.saveVisualCreateDraft(event)">' + (busy ? 'Создаём...' : (isCharacter ? 'Создать персонажа' : 'Создать объект')) + '</button>'
-    + '<input id="visualCreateFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />'
-    + (busy ? '<div class="visual-create-loading-overlay" role="status" aria-live="polite">'
-      + '<div class="visual-create-loading ' + (visualCreateDraft.done ? 'done' : '') + '">'
-      + (visualCreateDraft.done ? '<strong>✓</strong>' : '<span></span>')
-      + '<b>' + S.escapeHtml(statusText || ((isCharacter ? 'Персонаж ' : 'Объект ') + name + ' создаётся')) + '</b>'
-      + (!visualCreateDraft.done ? '<small>Пожалуйста, не закрывайте окно</small>' : '')
-      + '</div></div>' : '')
-    + '</div>';
+  modal.innerHTML = ("<div class=\"visual-create-card "+(busy ? 'is-busy' : '')+"\"><div class=\"visual-create-head\"><button class=\"visual-create-back\" type=\"button\" onclick=\"SYLVEX.closeVisualCreateModal(event)\" "+(busy ? 'disabled' : '')+" aria-label=\"Назад\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\">‹</button><h3 data-i18n-lookup=\"[0]\">"+(__svLocalePhrase(title))+"</h3></div><label class=\"visual-field\"><span>"+(nameLabel)+"</span><input id=\"visualCreateName\" value=\""+(S.escapeHtml(name))+"\" placeholder=\""+(namePlaceholder)+"\" oninput=\"SYLVEX.updateVisualCreateDraft(event,'name')\" "+(busy ? 'disabled' : '')+" /></label>"+(isCharacter ? ("<label class=\"visual-field\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d861fc73c0114f14&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пол *</span><select id=\"visualCreateGender\" onchange=\"SYLVEX.updateVisualCreateDraft(event,'gender')\" "+(busy ? 'disabled' : '')+"><option value=\"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;guide.choose_gender&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите пол</option><option value=\"male\" "+(gender === 'male' ? 'selected' : '')+" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;flow.voice_gender_male&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Мужской</option><option value=\"female\" "+(gender === 'female' ? 'selected' : '')+" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;flow.voice_gender_female&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Женский</option></select></label>") : '')+""+(objectDescriptionHtml)+"<div class=\"visual-photo-grid\">"+(photoSlotIndexes.map(visualCreatePhotoSlot).join(''))+"</div>"+(characterDescriptionHtml)+"<p class=\"visual-create-hint\" data-i18n-lookup=\"[0]\">"+(__svLocalePhrase(hint))+"</p><button class=\"visual-create-save\" type=\"button\" "+(canSave && !busy ? '' : 'disabled')+" onclick=\"SYLVEX.saveVisualCreateDraft(event)\" data-i18n-lookup=\"[0]\">"+(busy ? __svLocaleText("wf.creating",null,"Создаём...") : (isCharacter ? __svLocaleText("ui.d77c1ba9c9705b10",null,"Создать персонажа") : __svLocaleText("editor.create_object",null,"Создать объект")))+"</button><input id=\"visualCreateFileInput\" type=\"file\" accept=\"image/png,image/jpeg,image/webp\" hidden />"+(busy ? ("<div class=\"visual-create-loading-overlay\" role=\"status\" aria-live=\"polite\"><div class=\"visual-create-loading "+(visualCreateDraft.done ? 'done' : '')+"\">"+(visualCreateDraft.done ? '<strong>✓</strong>' : '<span></span>')+"<b>"+(S.escapeHtml(statusText || ((isCharacter ? 'Персонаж ' : 'Объект ') + name + ' создаётся')))+"</b>"+(!visualCreateDraft.done ? "<small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.70dc2b08fb9768d7&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пожалуйста, не закрывайте окно</small>" : '')+"</div></div>") : '')+"</div>");
   modal.classList.add('show');
 }
 
@@ -12267,15 +12145,15 @@ function pickVisualCreatePhoto(e, index) {
     if (!files.length) return;
     if (visualCreateDraft.photos[index]) visualCreateDraft.photos[index] = '';
     const available = Math.max(0, cap - (visualCreateDraft.photos || []).filter(Boolean).length + (visualCreateDraft.photos[index] ? 1 : 0));
-    if (files.length > available) toast(cap === 1 ? 'Можно загрузить только одну фотографию' : 'Можно выбрать не больше ' + cap + ' фотографий');
+    if (files.length > available) toast(cap === 1 ? __svLocaleText("ui.84316896175f9b77",null,"Можно загрузить только одну фотографию") : __svLocaleJoinText("ui.bec274e3f08dace4",{value0:(''+(cap))},"Можно выбрать не больше {value0} фотографий"));
     const selected = files.slice(0, available);
     const valid = selected.filter((file) => {
       if (!/^image\/(png|jpeg|webp)$/i.test(file.type || '')) {
-        toast('Поддерживаются только JPG, PNG и WEBP');
+        toast(__svLocaleText("ui.7009c0a4e1883590",null,"Поддерживаются только JPG, PNG и WEBP"));
         return false;
       }
       if (file.size > 10 * 1024 * 1024) {
-        toast('Файл слишком большой');
+        toast(__svLocaleText("public.file_large",null,"Файл слишком большой"));
         return false;
       }
       return true;
@@ -12663,7 +12541,7 @@ function completeCharacterCreationJobCard(jobId, result) {
   renderImageControls();
   renderImageStylePanel();
   renderVideoReferencesPreview();
-  toast((item.name || 'Персонаж') + ' создан и сохранён в список персонажей');
+  toast((item.name || __svLocaleText("tools.character",null,"Персонаж")) + __svLocaleText("ui.525e8feba2578f56",null," создан и сохранён в список персонажей"));
 }
 
 function failCharacterCreationJobCard(jobId, err) {
@@ -12698,7 +12576,7 @@ async function retryFailedCharacterJob(e, id) {
   const description = (card && card.description) || '';
   const sourceThumbnail = (card && card.previewUrl) || '';
   if (!name || !gender || !sourceThumbnail) {
-    toast('Не удалось повторить создание - исходные данные недоступны');
+    toast(__svLocaleText("wfmore.retry_unavailable",null,"Не удалось повторить создание - исходные данные недоступны"));
     return;
   }
   removeCharacterCreationCard(jobId);
@@ -12736,7 +12614,7 @@ function deleteFailedCharacterJob(e, id) {
 // has nothing to open yet.
 function handlePendingCharacterCardClick(e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
-  toast('Персонаж ещё создаётся');
+  toast(__svLocaleText("public.character_creating",null,"Персонаж ещё создаётся"));
 }
 
 // Restores every unfinished/failed Character creation job after a page
@@ -13061,7 +12939,7 @@ function completeObjectCreationJobCard(jobId, result) {
   renderImageControls();
   renderImageStylePanel();
   renderVideoReferencesPreview();
-  toast((item.name || 'Объект') + ' создан и сохранён в список объектов');
+  toast((item.name || __svLocaleText("tools.object",null,"Объект")) + __svLocaleText("ui.854d7745fb14994d",null," создан и сохранён в список объектов"));
 }
 
 function failObjectCreationJobCard(jobId, err) {
@@ -13093,7 +12971,7 @@ async function retryFailedObjectJob(e, id) {
   const description = (card && card.description) || '';
   const sourceThumbnail = (card && card.previewUrl) || '';
   if (!name || !sourceThumbnail) {
-    toast('Не удалось повторить создание - исходные данные недоступны');
+    toast(__svLocaleText("wfmore.retry_unavailable",null,"Не удалось повторить создание - исходные данные недоступны"));
     return;
   }
   removeObjectCreationCard(jobId);
@@ -13129,7 +13007,7 @@ function deleteFailedObjectJob(e, id) {
 
 function handlePendingObjectCardClick(e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
-  toast('Объект ещё создаётся');
+  toast(__svLocaleText("public.object_creating",null,"Объект ещё создаётся"));
 }
 
 // Restores every unfinished/failed Object creation job after a page
@@ -13202,9 +13080,9 @@ async function saveVisualCreateDraft(e) {
   // Object creation takes exactly one source photo (no multiple-angle
   // slots), same as Character creation.
   const photos = (visualCreateDraft.photos || []).filter(Boolean).slice(0, 1);
-  if (name.length < 2) return toast(kind === 'character' ? 'Введите имя персонажа' : 'Введите название объекта');
-  if (kind === 'character' && !visualCreateDraft.gender) return toast('Выберите пол');
-  if (!photos.length) return toast('Добавьте фотографию');
+  if (name.length < 2) return toast(kind === 'character' ? __svLocaleText("wf.character_name",null,"Введите имя персонажа") : __svLocaleText("wf.object_name",null,"Введите название объекта"));
+  if (kind === 'character' && !visualCreateDraft.gender) return toast(__svLocaleText("guide.choose_gender",null,"Выберите пол"));
+  if (!photos.length) return toast(__svLocaleText("studio.add_photo",null,"Добавьте фотографию"));
   if (visualCreateDraft.saving) return;
 
   // Both Character and Object creation are background-card workflows,
@@ -13333,7 +13211,7 @@ async function deleteVisualReference(e, kind, id) {
   // server (which is what used to make it silently reappear on reload).
   const deleted = await deleteVisualItemFromBackend(kind, id);
   if (!deleted) {
-    toast(kind === 'character' ? 'Не удалось удалить персонажа' : 'Не удалось удалить объект');
+    toast(kind === 'character' ? __svLocaleText("feedback.delete_character",null,"Не удалось удалить персонажа") : __svLocaleText("feedback.delete_object",null,"Не удалось удалить объект"));
     return;
   }
   const storageKind = kind === 'character' ? 'characters' : 'objects';
@@ -13452,7 +13330,7 @@ async function addGeneratedImageToCharacterReferences(e) {
   const url = button ? String(button.dataset.imageUrl || '') : '';
   const characterId = button ? String(button.dataset.characterId || '') : '';
   if (!url || !characterId) return;
-  if (!window.confirm('Добавить это фото в референсы персонажа?')) return;
+  if (!window.confirm(__svLocaleText("ui.2ec1647bbd97c0c6",null,"Добавить это фото в референсы персонажа?"))) return;
   try {
     const res = await fetch('/api/public/prostudio/character/' + encodeURIComponent(characterId) + '/references', {
       method: 'POST',
@@ -13464,9 +13342,9 @@ async function addGeneratedImageToCharacterReferences(e) {
     if (imageState.characterId === characterId) {
       imageState.characterReferenceLibrary = characterReferenceLibraryFor(data.resource);
     }
-    toast('Фото добавлено в референсы персонажа');
+    toast(__svLocaleText("ui.a713b39dd9cead02",null,"Фото добавлено в референсы персонажа"));
   } catch (err) {
-    toast((err && err.message) || 'Не удалось добавить референс');
+    toast((err && __svLocaleError(err.message)) || __svLocaleText("feedback.add_reference",null,"Не удалось добавить референс"));
   }
 }
 
@@ -13521,7 +13399,7 @@ function openVideoStartUpload(e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    toast(isWebEmbed() ? 'Choose a video model that supports a Start Frame.' : 'Выберите видеомодель с поддержкой начального кадра.');
+    toast(isWebEmbed() ? __svLocaleText("ui.93916a9878a40af1",null,"Choose a video model that supports a Start Frame.") : __svLocaleText("ui.ea6759737da1e303",null,"Выберите видеомодель с поддержкой начального кадра."));
     return;
   }
   openUploadTarget(UPLOAD_TARGETS.VIDEO_START, e);
@@ -13537,7 +13415,7 @@ function openVideoEndUpload(e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    toast(isWebEmbed() ? 'Choose a video model that supports an End Frame.' : 'Выберите видеомодель с поддержкой конечного кадра.');
+    toast(isWebEmbed() ? __svLocaleText("ui.c73dcc48c9a07985",null,"Choose a video model that supports an End Frame.") : __svLocaleText("ui.8a5dd310afcfec3e",null,"Выберите видеомодель с поддержкой конечного кадра."));
     return;
   }
   openUploadTarget(UPLOAD_TARGETS.VIDEO_END, e);
@@ -13551,7 +13429,7 @@ function openVideoReferencesUpload(e) {
   closeVideoAddMenu();
   if (videoState.characterVisual) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    toast('Уберите персонажа, чтобы загрузить файл');
+    toast(__svLocaleText("ui.42c9fa4628bdff15",null,"Уберите персонажа, чтобы загрузить файл"));
     return;
   }
   // Generate section only takes reference images here; a model whose
@@ -13561,7 +13439,7 @@ function openVideoReferencesUpload(e) {
   const inputs = entry && entry.reference_inputs;
   if (inputs && inputs.image_slots === 0 && videoState.section !== 'edit' && videoState.section !== 'motion') {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    toast('Выбранная модель не принимает референс-фото. Используйте начальный кадр или другую модель.');
+    toast(__svLocaleText("ui.c123cddecf237d80",null,"Выбранная модель не принимает референс-фото. Используйте начальный кадр или другую модель."));
     return;
   }
   openUploadTarget(UPLOAD_TARGETS.VIDEO_REFERENCES, e);
@@ -13591,7 +13469,7 @@ function chooseVideoAddCharacter(e) {
   closeVideoAddMenu();
   if (videoHasUploadedReference() && !videoState.characterVisual) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    return toast('Уберите загруженный файл, чтобы выбрать персонажа');
+    return toast(__svLocaleText("ui.74dfdc89e6c6bb95",null,"Уберите загруженный файл, чтобы выбрать персонажа"));
   }
   if (!getVideoModelCapabilities(videoState.modelId).character.selectable) {
     return videoFeatureUnavailableToast('character');
@@ -14515,10 +14393,10 @@ function ensureImageStylePanel() {
     <div class="image-style-panel-card" onclick="event.stopPropagation()">
       <div class="image-style-panel-head">
         <div class="image-style-panel-title">
-            <span id="imageStylePanelTitle">Выбери стиль</span>
+            <span id="imageStylePanelTitle" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b918b022779840ae&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Выбери стиль</span>
             <span id="imageStyleInfoWrap" class="image-style-info-wrap">
-              <button class="image-style-info-mark" type="button" aria-label="Информация о стилях" onclick="SYLVEX.toggleImageStyleInfo(event)">!</button>
-              <span id="imageStyleInfoTooltip" class="image-style-info-tooltip">
+              <button class="image-style-info-mark" type="button" aria-label="Информация о стилях" onclick="SYLVEX.toggleImageStyleInfo(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;studio.style_info&quot;}">!</button>
+              <span id="imageStyleInfoTooltip" class="image-style-info-tooltip" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.2beca565ae150c66&quot;,&quot;before&quot;:&quot;\\n                &quot;,&quot;after&quot;:&quot;\\n              &quot;}}">
                 Стили универсальны: их можно применять не только к людям, но и к предметам, животным, машинам, интерьерам, городам, пейзажам и любым другим сценам. Выберите стиль, загрузите фото или опишите идею — SYLVEX применит выбранное визуальное направление ко всей генерации.
               </span>
             </span>
@@ -14552,9 +14430,9 @@ function characterCreationStageLabel(item) {
   const stage = item && item.stage;
   const completed = Number((item && item.completedReferences) || 0);
   const total = Number((item && item.totalReferences) || 4);
-  if (stage === 'saving') return 'Завершаем...';
+  if (stage === 'saving') return __svLocaleText("wf.finishing",null,"Завершаем...");
   if (completed > 0) return completed + '/' + total;
-  return 'Создаём...';
+  return __svLocaleText("wf.creating",null,"Создаём...");
 }
 
 // Same Character card markup/dimensions as a normal ready Character -
@@ -14571,10 +14449,10 @@ function characterCreationPendingCardHtml(item, id, label, preview, status) {
           ${preview ? `<img src="${S.escapeHtml(preview)}" alt="${S.escapeHtml(label)}" loading="lazy" decoding="async" />` : '<span class="image-style-placeholder-icon"></span>'}
         </span>
         <span class="image-style-label">${S.escapeHtml(label)}</span>
-        <span class="character-pending-status character-pending-status-failed">Не удалось</span>
+        <span class="character-pending-status character-pending-status-failed" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detail.failed&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Не удалось</span>
         <div class="character-pending-actions">
-          <button class="character-pending-retry" type="button" onclick="SYLVEX.retryFailedCharacterJob(event, '${S.escapeHtml(id)}')">Повторить</button>
-          <button class="character-pending-delete" type="button" onclick="SYLVEX.deleteFailedCharacterJob(event, '${S.escapeHtml(id)}')">Удалить</button>
+          <button class="character-pending-retry" type="button" onclick="SYLVEX.retryFailedCharacterJob(event, '${S.escapeHtml(id)}')" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.retry&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Повторить</button>
+          <button class="character-pending-delete" type="button" onclick="SYLVEX.deleteFailedCharacterJob(event, '${S.escapeHtml(id)}')" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Удалить</button>
         </div>
       </div>
     `;
@@ -14608,8 +14486,8 @@ function objectCardPendingStatus(item) {
 // once the reference is generated and the resource is being saved.
 function objectCreationStageLabel(item) {
   const stage = item && item.stage;
-  if (stage === 'saving') return 'Финализируем...';
-  return 'Создаём...';
+  if (stage === 'saving') return __svLocaleText("editor.finalizing",null,"Финализируем...");
+  return __svLocaleText("wf.creating",null,"Создаём...");
 }
 
 function objectCreationPendingCardHtml(item, id, label, preview, status) {
@@ -14621,10 +14499,10 @@ function objectCreationPendingCardHtml(item, id, label, preview, status) {
           ${preview ? `<img src="${S.escapeHtml(preview)}" alt="${S.escapeHtml(label)}" loading="lazy" decoding="async" />` : '<span class="image-style-placeholder-icon"></span>'}
         </span>
         <span class="image-style-label">${S.escapeHtml(label)}</span>
-        <span class="object-pending-status object-pending-status-failed">Не удалось</span>
+        <span class="object-pending-status object-pending-status-failed" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detail.failed&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Не удалось</span>
         <div class="object-pending-actions">
-          <button class="object-pending-retry" type="button" onclick="SYLVEX.retryFailedObjectJob(event, '${S.escapeHtml(id)}')">Повторить</button>
-          <button class="object-pending-delete" type="button" onclick="SYLVEX.deleteFailedObjectJob(event, '${S.escapeHtml(id)}')">Удалить</button>
+          <button class="object-pending-retry" type="button" onclick="SYLVEX.retryFailedObjectJob(event, '${S.escapeHtml(id)}')" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.retry&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Повторить</button>
+          <button class="object-pending-delete" type="button" onclick="SYLVEX.deleteFailedObjectJob(event, '${S.escapeHtml(id)}')" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Удалить</button>
         </div>
       </div>
     `;
@@ -14649,7 +14527,7 @@ function objectCreationPendingCardHtml(item, id, label, preview, status) {
 // The cross on the selected Character or Object: cancels the choice.
 function visualDeselectButtonHtml(kind) {
   const label = kind === 'object' ? 'Отменить выбор объекта' : 'Отменить выбор персонажа';
-  return '<button class="visual-deselect-btn" type="button" aria-label="' + label + '" data-tip="' + label + '" onclick="SYLVEX.clearVisualSelection(event,\'' + kind + '\')">×</button>';
+  return ("<button class=\"visual-deselect-btn\" type=\"button\" aria-label=\""+(__svLocalePhrase(label))+"\" data-tip=\""+(label)+"\" onclick=\"SYLVEX.clearVisualSelection(event,'"+(kind)+"')\">×</button>");
 }
 
 function clearVisualSelection(e, kind) {
@@ -14676,9 +14554,9 @@ function renderImageStylePanel() {
   const title = document.getElementById('imageStylePanelTitle');
   const info = document.getElementById('imageStyleInfoWrap');
   if (title) {
-    title.textContent = kind === 'character'
-      ? 'Выбери персонажа'
-      : (kind === 'object' ? 'Выбери объект' : 'Выбери стиль');
+    __svLocaleAssign(title,"textContent",()=>(kind === 'character'
+      ? __svLocaleText("botline.choose_character",null,"Выбери персонажа")
+      : (kind === 'object' ? __svLocaleText("ui.1d926d08af4d4665",null,"Выбери объект") : __svLocaleText("ui.b918b022779840ae",null,"Выбери стиль"))));
   }
   if (info) info.hidden = kind !== 'style';
 
@@ -14751,7 +14629,7 @@ function renderImageStylePanel() {
           </span>
           <span class="image-style-label">${S.escapeHtml(label)}</span>
           <span class="image-style-check">✓</span>
-          ${selected ? visualDeselectButtonHtml(createKind) : (canDelete ? `<button class="visual-delete-btn" type="button" aria-label="Удалить" onclick="SYLVEX.deleteVisualReference(event, '${createKind}', '${S.escapeHtml(id)}')">×</button>` : '')}
+          ${selected ? visualDeselectButtonHtml(createKind) : (canDelete ? `<button class="visual-delete-btn" type="button" aria-label="Удалить" onclick="SYLVEX.deleteVisualReference(event, '${createKind}', '${S.escapeHtml(id)}')" data-i18n-attrs="{&quot;aria-label&quot;:&quot;common.delete&quot;}">×</button>` : '')}
         </div>
       `;
     }).join('');
@@ -14780,7 +14658,7 @@ function renderImageStylePanel() {
         </span>
         <span class="image-style-label">${S.escapeHtml(label)}</span>
         <span class="image-style-check">✓</span>
-        ${selected ? visualDeselectButtonHtml(createKind) : (canDelete ? `<button class="visual-delete-btn" type="button" aria-label="Удалить" onclick="SYLVEX.deleteVisualReference(event, '${createKind}', '${S.escapeHtml(id)}')">×</button>` : '')}
+        ${selected ? visualDeselectButtonHtml(createKind) : (canDelete ? `<button class="visual-delete-btn" type="button" aria-label="Удалить" onclick="SYLVEX.deleteVisualReference(event, '${createKind}', '${S.escapeHtml(id)}')" data-i18n-attrs="{&quot;aria-label&quot;:&quot;common.delete&quot;}">×</button>` : '')}
       </div>
     `;
   }).join('');
@@ -14958,14 +14836,7 @@ function imageModelButton(model) {
   // Badges are kept in model data for later, but hidden in the current UI.
   const badge = '';
 
-  return '<button class="image-model-row ' + (active ? 'active sel' : '') + (off ? ' is-unavailable' : '') + '" aria-disabled="' + off + '" type="button" onclick="SYLVEX.pickImageOption(event,\'model\',\'' + S.escapeHtml(id) + '\')">'
-    + '<span class="image-model-icon">' + imageModelIconHtml(model) + '</span>'
-    + '<span class="image-model-text">'
-    + '<span class="image-model-name">' + S.escapeHtml(model.label || model.name || id) + badge + '</span>'
-    + (desc ? '<span class="image-model-desc">' + S.escapeHtml(desc) + '</span>' : '')
-    + '</span>'
-    + '<span class="image-model-check">✓</span>'
-    + '</button>';
+  return ("<button class=\"image-model-row "+(active ? 'active sel' : '')+""+(off ? ' is-unavailable' : '')+"\" aria-disabled=\""+(off)+"\" type=\"button\" onclick=\"SYLVEX.pickImageOption(event,'model','"+(S.escapeHtml(id))+"')\"><span class=\"image-model-icon\">"+(imageModelIconHtml(model))+"</span><span class=\"image-model-text\"><span class=\"image-model-name\">"+(S.escapeHtml(model.label || model.name || id))+""+(badge)+"</span>"+(desc ? '<span class="image-model-desc">' + S.escapeHtml(desc) + '</span>' : '')+"</span><span class=\"image-model-check\">✓</span></button>");
 }
 
   function applyImageDefaults(model) {
@@ -15044,11 +14915,11 @@ function imageModelButton(model) {
     const styleVal = document.getElementById('imageStyleVal');
     if (styleVal) {
       const selectedStyleItem = imageStyleSheetItem(imageState.style);
-      styleVal.textContent = imageState.style === 'auto' ? 'Стили' : optionLabel(model.styles, imageState.style, 'Стили');
+      __svLocaleAssign(styleVal,"textContent",()=>(imageState.style === 'auto' ? __svLocaleText("tools.styles",null,"Стили") : optionLabel(model.styles, imageState.style, __svLocaleText("tools.styles",null,"Стили"))));
       updateImageStyleButtonPreview(selectedStyleItem);
     }
     const characterVal = document.getElementById('imageCharacterVal');
-    if (characterVal) characterVal.textContent = 'Персонаж';
+    if (characterVal) __svLocaleAssign(characterVal,"textContent",()=>(__svLocaleText("tools.character",null,"Персонаж")));
     renderImageReferenceSections();
     try { saveComposerDraftIfChanged(); } catch {}
   }
@@ -15236,17 +15107,11 @@ function imageModelButton(model) {
         el.style.maxHeight = '68vh';
         el.style.overflowY = 'auto';
         el.style.zIndex = '999999';
-        el.innerHTML = '<div class="image-size-sheet-title">' + S.escapeHtml(title) + '</div>'
-          + '<div class="image-size-sheet-list">'
-          + items.map((item) => {
+        el.innerHTML = ("<div class=\"image-size-sheet-title\">"+(S.escapeHtml(title))+"</div><div class=\"image-size-sheet-list\">"+(items.map((item) => {
             const id = String(item.id || '');
             const active = String(activeValue || '') === id;
-            return '<button class="image-size-row no-ratio-icon ' + (active ? 'active sel' : '') + '" type="button" onclick="SYLVEX.pickTextOption(event,\'' + optionKind + '\',\'' + S.escapeHtml(id) + '\')">'
-              + '<span class="image-size-label">' + S.escapeHtml(item.label || id) + '</span>'
-              + '<span class="image-size-check">✓</span>'
-              + '</button>';
-          }).join('')
-          + '</div>';
+            return ("<button class=\"image-size-row no-ratio-icon "+(active ? 'active sel' : '')+"\" type=\"button\" onclick=\"SYLVEX.pickTextOption(event,'"+(optionKind)+"','"+(S.escapeHtml(id))+"')\"><span class=\"image-size-label\">"+(S.escapeHtml(item.label || id))+"</span><span class=\"image-size-check\">✓</span></button>");
+          }).join(''))+"</div>");
         el.classList.add('show');
         const pp = document.getElementById('plusPop'); if (pp) pp.classList.remove('show');
         const sheet = document.getElementById('plusSheet'); if (sheet) sheet.classList.remove('show');
@@ -15289,17 +15154,11 @@ function imageModelButton(model) {
         el.style.maxHeight = '64vh';
         el.style.overflowY = 'auto';
         el.style.zIndex = '999999';
-        el.innerHTML = '<div class="image-size-sheet-title">' + S.escapeHtml(title) + '</div>'
-          + '<div class="image-size-sheet-list">'
-          + items.map((item) => {
+        el.innerHTML = ("<div class=\"image-size-sheet-title\">"+(S.escapeHtml(title))+"</div><div class=\"image-size-sheet-list\">"+(items.map((item) => {
             const id = String(item.id || '');
             const active = String(activeValue || 'auto') === id;
-            return '<button class="image-size-row no-ratio-icon ' + (active ? 'active sel' : '') + '" type="button" onclick="SYLVEX.pickMusicOption(event,\'' + optionKind + '\',\'' + S.escapeHtml(id) + '\')">'
-              + '<span class="image-size-label">' + S.escapeHtml(item.label || id) + '</span>'
-              + '<span class="image-size-check">✓</span>'
-              + '</button>';
-          }).join('')
-          + '</div>';
+            return ("<button class=\"image-size-row no-ratio-icon "+(active ? 'active sel' : '')+"\" type=\"button\" onclick=\"SYLVEX.pickMusicOption(event,'"+(optionKind)+"','"+(S.escapeHtml(id))+"')\"><span class=\"image-size-label\">"+(S.escapeHtml(item.label || id))+"</span><span class=\"image-size-check\">✓</span></button>");
+          }).join(''))+"</div>");
         el.classList.add('show');
         const pp = document.getElementById('plusPop'); if (pp) pp.classList.remove('show');
         const sheet = document.getElementById('plusSheet'); if (sheet) sheet.classList.remove('show');
@@ -15374,22 +15233,15 @@ function imageModelButton(model) {
         el.style.overflowY = 'auto';
         el.style.zIndex = '999999';
 
-        el.innerHTML = '<div class="image-size-sheet-title">' + S.escapeHtml(title) + '</div>'
-          + '<div class="image-size-sheet-list">'
-          + items.map((item) => {
+        el.innerHTML = ("<div class=\"image-size-sheet-title\">"+(S.escapeHtml(title))+"</div><div class=\"image-size-sheet-list\">"+(items.map((item) => {
             const id = String(item.id || '');
             const label = item.label || id;
             const active = String(item.active || '') === id;
             const icon = optionKind === 'ratio' && id.toLowerCase() !== 'auto'
               ? '<span class="image-size-icon" data-ratio="' + S.escapeHtml(id) + '"></span>'
               : '';
-            return '<button class="image-size-row ' + (icon ? 'has-ratio-icon ' : 'no-ratio-icon ') + (active ? 'active sel' : '') + '" type="button" onclick="SYLVEX.pickImageOption(event,\'' + optionKind + '\',\'' + S.escapeHtml(id) + '\')">'
-              + icon
-              + '<span class="image-size-label">' + S.escapeHtml(label) + '</span>'
-              + '<span class="image-size-check">✓</span>'
-              + '</button>';
-          }).join('')
-          + '</div>';
+            return ("<button class=\"image-size-row "+(icon ? 'has-ratio-icon ' : 'no-ratio-icon ')+""+(active ? 'active sel' : '')+"\" type=\"button\" onclick=\"SYLVEX.pickImageOption(event,'"+(optionKind)+"','"+(S.escapeHtml(id))+"')\">"+(icon)+"<span class=\"image-size-label\">"+(S.escapeHtml(label))+"</span><span class=\"image-size-check\">✓</span></button>");
+          }).join(''))+"</div>");
 
         el.classList.add('show');
         closeOtherSheets();
@@ -15416,7 +15268,7 @@ function imageModelButton(model) {
 
       if (kind === 'sound') {
         if (!config.sound) {
-          toast('Эта модель не поддерживает звук');
+          toast(__svLocaleText("ui.c9ea296f5f39488c",null,"Эта модель не поддерживает звук"));
           return;
         }
         pickVideoOption('sound', 'toggle');
@@ -15441,9 +15293,9 @@ function imageModelButton(model) {
       if (kind === 'character') {
         const active = videoState.quality || 'standard';
         openVideoSheet('Качество', [
-          { id:'standard', label:'Standard', active },
-          { id:'high', label:'High', active },
-          { id:'pro', label:'Pro', active }
+          { id:'standard', get label(){return __svLocaleText("detail.standard",null,"Standard");}, active },
+          { id:'high', get label(){return __svLocaleText("v.high",null,"High");}, active },
+          { id:'pro', get label(){return __svLocaleText("ui.957b0b874524d09a",null,"Pro");}, active }
         ], 'quality');
         return;
       }
@@ -15473,7 +15325,7 @@ function imageModelButton(model) {
       const showSeedSettings = !hidesSeedSettings(imageState.modelId);
       const seedRowHtml = showSeedSettings
         ? '<button class="image-size-row image-seed-row" type="button" onclick="SYLVEX.openImageOptionMenu(event,\'seed\')">'
-          + '<span class="image-size-label"><span class="image-seed-hex">⬢</span> Seed</span>'
+          + "<span class=\"image-size-label\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;detail.seed&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\"><span class=\"image-seed-hex\">⬢</span> Seed</span>"
           + '<span class="image-size-check">›</span>'
           + '</button>'
         : '';
@@ -15493,14 +15345,10 @@ function imageModelButton(model) {
       el.style.maxWidth = '320px';
       el.style.minWidth = '245px';
       el.style.zIndex = '999999';
-      el.innerHTML = '<div class="image-size-sheet-title">Settings</div>'
-        + '<div class="image-size-sheet-list">'
-        + seedRowHtml
-        + (currentRecraftTools().length ? '<button class="image-size-row image-seed-row" type="button" onclick="SYLVEX.openImageOptionMenu(event,\'recraft_tools\')">'
-          + '<span class="image-size-label"><span class="image-seed-hex">R</span> Функции Recraft</span>'
+      el.innerHTML = ("<div class=\"image-size-sheet-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav_settings&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Settings</div><div class=\"image-size-sheet-list\">"+(seedRowHtml)+""+(currentRecraftTools().length ? '<button class="image-size-row image-seed-row" type="button" onclick="SYLVEX.openImageOptionMenu(event,\'recraft_tools\')">'
+          + "<span class=\"image-size-label\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;editor.recraft_features&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\"><span class=\"image-seed-hex\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8c2574892063f995&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">R</span> Функции Recraft</span>"
           + '<span class="image-size-check">›</span>'
-          + '</button>' : '')
-        + '</div>';
+          + '</button>' : '')+"</div>");
       el.classList.add('show');
       const pp = document.getElementById('plusPop'); if (pp) pp.classList.remove('show');
       const sheet = document.getElementById('plusSheet'); if (sheet) sheet.classList.remove('show');
@@ -15527,16 +15375,7 @@ function imageModelButton(model) {
       el.style.maxWidth = '360px';
       el.style.minWidth = '270px';
       el.style.zIndex = '999999';
-      el.innerHTML = '<div class="image-seed-head">'
-        + '<button class="image-seed-back" type="button" aria-label="Back" onclick="SYLVEX.openImageOptionMenu(event,\'settings\')">‹</button>'
-        + '<span>Функции Recraft</span>'
-        + '</div>'
-        + '<div class="image-size-sheet-list">'
-        + tools.map((tool) => '<div class="image-size-row image-seed-row recraft-tool-row">'
-          + '<span class="image-size-label">' + S.escapeHtml(tool.label || tool.id) + '</span>'
-          + '<span class="image-size-check">' + S.escapeHtml(String(tool.costCredits || 0)) + ' ⚡</span>'
-          + '</div>').join('')
-        + '</div>';
+      el.innerHTML = ("<div class=\"image-seed-head\"><button class=\"image-seed-back\" type=\"button\" aria-label=\"Back\" onclick=\"SYLVEX.openImageOptionMenu(event,'settings')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\">‹</button><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.recraft_features&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Функции Recraft</span></div><div class=\"image-size-sheet-list\">"+(tools.map((tool) => ("<div class=\"image-size-row image-seed-row recraft-tool-row\"><span class=\"image-size-label\">"+(S.escapeHtml(tool.label || tool.id))+"</span><span class=\"image-size-check\">"+(S.escapeHtml(String(tool.costCredits || 0)))+" ⚡</span></div>")).join(''))+"</div>");
       el.classList.add('show');
       const pp = document.getElementById('plusPop'); if (pp) pp.classList.remove('show');
       const sheet = document.getElementById('plusSheet'); if (sheet) sheet.classList.remove('show');
@@ -15563,15 +15402,7 @@ function imageModelButton(model) {
       el.style.maxWidth = '340px';
       el.style.minWidth = '260px';
       el.style.zIndex = '999999';
-      el.innerHTML = '<div class="image-seed-head">'
-        + '<button class="image-seed-back" type="button" aria-label="Back" onclick="SYLVEX.openImageOptionMenu(event,\'settings\')">‹</button>'
-        + '<span>Seed</span>'
-        + '<button class="image-seed-info" id="imageSeedInfoBtn" type="button" aria-label="Seed info" onclick="SYLVEX.toggleImageSeedTooltip(event)">ⓘ</button>'
-        + '<div class="image-seed-tooltip" id="imageSeedTooltip" hidden>Use a specific seed value to reproduce the same image. Leave empty for random generation.</div>'
-        + '</div>'
-        + '<input class="image-seed-input" id="imageSeedInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="' + (seedSupported ? 'Enter seed value' : 'Seed is not supported') + '" value="' + S.escapeHtml(seedSupported ? imageSeedInputValue() : '') + '" oninput="SYLVEX.onImageSeedInput(event)"' + (seedSupported ? '' : ' disabled') + ' />'
-        + (seedSupported ? '' : '<div class="image-seed-disabled-note">Seed недоступен для выбранной модели</div>')
-        + '<button class="music-settings-clear" type="button" onclick="SYLVEX.resetImageSettings(event)">Сбросить настройки</button>';
+      el.innerHTML = ("<div class=\"image-seed-head\"><button class=\"image-seed-back\" type=\"button\" aria-label=\"Back\" onclick=\"SYLVEX.openImageOptionMenu(event,'settings')\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\">‹</button><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.seed&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Seed</span><button class=\"image-seed-info\" id=\"imageSeedInfoBtn\" type=\"button\" aria-label=\"Seed info\" onclick=\"SYLVEX.toggleImageSeedTooltip(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;detail.seed_info&quot;}\">ⓘ</button><div class=\"image-seed-tooltip\" id=\"imageSeedTooltip\" hidden data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.968db2515df15ee6&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Use a specific seed value to reproduce the same image. Leave empty for random generation.</div></div><input class=\"image-seed-input\" id=\"imageSeedInput\" type=\"text\" inputmode=\"numeric\" pattern=\"[0-9]*\" autocomplete=\"off\" placeholder=\""+(seedSupported ? __svLocaleText("ui.9f93e3a04b2ee915",null,"Enter seed value") : __svLocaleText("ui.202702146111e557",null,"Seed is not supported"))+"\" value=\""+(S.escapeHtml(seedSupported ? imageSeedInputValue() : ''))+"\" oninput=\"SYLVEX.onImageSeedInput(event)\""+(seedSupported ? '' : ' disabled')+" />"+(seedSupported ? '' : "<div class=\"image-seed-disabled-note\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8b35e9a7e783f17f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Seed недоступен для выбранной модели</div>")+"<button class=\"music-settings-clear\" type=\"button\" onclick=\"SYLVEX.resetImageSettings(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.reset_settings&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сбросить настройки</button>");
       el.classList.add('show');
       const pp = document.getElementById('plusPop'); if (pp) pp.classList.remove('show');
       const sheet = document.getElementById('plusSheet'); if (sheet) sheet.classList.remove('show');
@@ -15603,7 +15434,7 @@ function imageModelButton(model) {
         { id:'5:4', label:'5:4', ratio:'5:4' },
         { id:'4:3', label:'4:3', ratio:'4:3' },
         { id:'21:9', label:'21:9', ratio:'21:9' },
-        { id:'auto', label:'Auto', ratio:'auto' }
+        { id:'auto', get label(){return __svLocaleText("copy.auto",null,"Auto");}, ratio:'auto' }
       ]);
       const selectedSize = imageState.size || imageState.ratio || '1:1';
 
@@ -15625,20 +15456,13 @@ function imageModelButton(model) {
       el.style.overflowY = 'auto';
       el.style.zIndex = '999999';
 
-      el.innerHTML = '<div class="image-size-sheet-title">Соотношение сторон</div>'
-        + '<div class="image-size-sheet-list">'
-        + fallbackSizes.map((item) => {
+      el.innerHTML = ("<div class=\"image-size-sheet-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.aspect_ratio&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Соотношение сторон</div><div class=\"image-size-sheet-list\">"+(fallbackSizes.map((item) => {
           const id = String(item.id || item.ratio || item.label || '');
           const label = item.label || item.ratio || item.id;
           const active = String(selectedSize) === id;
           const showRatioIcon = id.toLowerCase() !== 'auto';
-          return '<button class="image-size-row ' + (showRatioIcon ? 'has-ratio-icon ' : 'no-ratio-icon ') + (active ? 'active sel' : '') + '" type="button" onclick="SYLVEX.pickImageOption(event,\'size\',\'' + S.escapeHtml(id) + '\')">'
-            + (showRatioIcon ? '<span class="image-size-icon" data-ratio="' + S.escapeHtml(id) + '"></span>' : '')
-            + '<span class="image-size-label">' + S.escapeHtml(label) + '</span>'
-            + '<span class="image-size-check">✓</span>'
-            + '</button>';
-        }).join('')
-        + '</div>';
+          return ("<button class=\"image-size-row "+(showRatioIcon ? 'has-ratio-icon ' : 'no-ratio-icon ')+""+(active ? 'active sel' : '')+"\" type=\"button\" onclick=\"SYLVEX.pickImageOption(event,'size','"+(S.escapeHtml(id))+"')\">"+(showRatioIcon ? '<span class="image-size-icon" data-ratio="' + S.escapeHtml(id) + '"></span>' : '')+"<span class=\"image-size-label\">"+(S.escapeHtml(label))+"</span><span class=\"image-size-check\">✓</span></button>");
+        }).join(''))+"</div>");
       el.classList.add('show');
       const pp = document.getElementById('plusPop'); if (pp) pp.classList.remove('show');
       const sheet = document.getElementById('plusSheet'); if (sheet) sheet.classList.remove('show');
@@ -15669,18 +15493,12 @@ function imageModelButton(model) {
       el.style.overflowY = 'auto';
       el.style.zIndex = '999999';
 
-      el.innerHTML = '<div class="image-size-sheet-title">Разрешение</div>'
-        + '<div class="image-size-sheet-list">'
-        + qualityOptions.map((item) => {
+      el.innerHTML = ("<div class=\"image-size-sheet-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;resolution&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Разрешение</div><div class=\"image-size-sheet-list\">"+(qualityOptions.map((item) => {
           const id = String(item.id || item.label || '');
           const label = item.label || id;
           const active = String(selectedQuality) === id;
-          return '<button class="image-size-row no-ratio-icon ' + (active ? 'active sel' : '') + '" type="button" onclick="SYLVEX.pickImageOption(event,\'quality\',\'' + S.escapeHtml(id) + '\')">'
-            + '<span class="image-size-label">' + S.escapeHtml(label) + '</span>'
-            + '<span class="image-size-check">✓</span>'
-            + '</button>';
-        }).join('')
-        + '</div>';
+          return ("<button class=\"image-size-row no-ratio-icon "+(active ? 'active sel' : '')+"\" type=\"button\" onclick=\"SYLVEX.pickImageOption(event,'quality','"+(S.escapeHtml(id))+"')\"><span class=\"image-size-label\">"+(S.escapeHtml(label))+"</span><span class=\"image-size-check\">✓</span></button>");
+        }).join(''))+"</div>");
       el.classList.add('show');
       const pp2 = document.getElementById('plusPop'); if (pp2) pp2.classList.remove('show');
       const sheet2 = document.getElementById('plusSheet'); if (sheet2) sheet2.classList.remove('show');
@@ -15692,7 +15510,7 @@ function imageModelButton(model) {
     let items = [];
     if (kind === 'style') items = model.styles || [];
     if (kind === 'character') items = model.characters || [];
-    if (kind === 'objects') items = [{ id: 'soon', label: 'Скоро' }];
+    if (kind === 'objects') items = [{ id: 'soon', get label(){return __svLocaleText("store_plan_soon",null,"Скоро");} }];
     el.innerHTML = items.map((item) =>
       '<button onclick="SYLVEX.pickImageOption(event,\'' + kind + '\',\'' + S.escapeHtml(String(item.id)) + '\')">' +
       S.escapeHtml(item.label || item.id) + '</button>'
@@ -15798,7 +15616,7 @@ function imageModelButton(model) {
       };
     } catch (err) {
       console.warn('Gemini voice preview failed', err);
-      toast((err && err.message) || 'Не удалось прослушать голос');
+      toast((err && __svLocaleError(err.message)) || __svLocaleText("guide.preview_failed",null,"Не удалось прослушать голос"));
       if (btn) btn.textContent = oldText || '▶';
     } finally {
       if (btn) {
@@ -15862,7 +15680,7 @@ function imageModelButton(model) {
     } else if (/^voiceSpeaker[1-7]$/.test(kind)) {
       const index = Math.max(0, Number(kind.slice(-1)) - 1);
       const duplicate = Array.from({ length: Number(voiceState.numSpeakers || 1) }, (_, speakerIndex) => speakerIndex === index ? '' : voiceSpeakerVoiceValue(speakerIndex)).filter(Boolean).some((voiceId) => String(voiceId) === String(value));
-      if (duplicate) { toast('Этот голос уже выбран для другого диктора'); return; }
+      if (duplicate) { toast(__svLocaleText("ui.1ece7eee9bd7d3f1",null,"Этот голос уже выбран для другого диктора")); return; }
       if (!Array.isArray(voiceState.speakerVoices)) voiceState.speakerVoices = ['Kore', '', '', '', '', '', ''];
       voiceState.speakerVoices[index] = value || voiceSpeakerVoiceValue(index);
       if (index === 0) {
@@ -15924,7 +15742,7 @@ function imageModelButton(model) {
       e.stopPropagation();
     }
     if (kind === 'model') {
-      if (isModelTurnedOff(value)) { toast('Эта модель временно недоступна'); return; }
+      if (isModelTurnedOff(value)) { toast(__svLocaleText("ui.40237caab6673956",null,"Эта модель временно недоступна")); return; }
       globalThis.SylvexAnalytics?.track('model_select', { model: value });
       if (isImageMode()) {
         const model = IMAGE_MODEL_LIST.find((item) => item.id === value);
@@ -16315,7 +16133,7 @@ function imageModelButton(model) {
     const titleEl = document.getElementById('studioTrackTitle');
     const art = document.getElementById('studioTrackArtImage');
     if (player) player.classList.toggle('has-track', !!track);
-    if (titleEl) titleEl.textContent = (track && track.title) || 'Untitled Track';
+    if (titleEl) __svLocaleAssign(titleEl,"textContent",()=>((track && track.title) || __svLocaleText("wf.untitled_track",null,"Untitled Track")));
     if (art) {
       if (track && track.coverUrl) {
         art.src = track.coverUrl;
@@ -16438,7 +16256,7 @@ function imageModelButton(model) {
     const safeFallbackUrl = S.escapeHtml(fallbackUrl || '');
     const safeClass = S.escapeHtml(extraClass || '');
     const fallbackClass = 'generation-result-fallback' + (safeClass ? ' ' + safeClass : '');
-    if (!safeUrl) return '<span class="' + fallbackClass + '">IMG</span>';
+    if (!safeUrl) return ("<span class=\""+(fallbackClass)+"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d083ab0535d61b80&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">IMG</span>");
     return '<img' + (safeClass ? ' class="' + safeClass + '"' : '') + ' src="' + safeUrl + '" alt="' + safeAlt + '" loading="lazy" decoding="async"'
       + (safeFallbackUrl ? ' data-fallback-src="' + safeFallbackUrl + '"' : '')
       + ' onerror="if(this.dataset&&this.dataset.fallbackSrc&&this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.removeAttribute(\'data-fallback-src\');}else{this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'' + fallbackClass + '\',textContent:\'IMG\'}));}" />';
@@ -16514,14 +16332,14 @@ function imageModelButton(model) {
     const safeUrl = S.escapeHtml(url);
     const safeKind = S.escapeHtml(kind || 'file');
     if (kind === 'voice') {
-      return '<button class="gen-action-btn" type="button" data-audio-url="' + safeUrl + '" data-result-url="' + safeUrl + '" data-result-kind="' + safeKind + '" onclick="SYLVEX.playVoiceInCard(event)">' + generationActionIcon('play') + 'Воспроизвести</button>';
+      return ("<button class=\"gen-action-btn\" type=\"button\" data-audio-url=\""+(safeUrl)+"\" data-result-url=\""+(safeUrl)+"\" data-result-kind=\""+(safeKind)+"\" onclick=\"SYLVEX.playVoiceInCard(event)\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.436b68499e9d5846&quot;,&quot;source&quot;:&quot;{value3}Воспроизвести&quot;,&quot;variable&quot;:&quot;value3&quot;}}\">"+(generationActionIcon('play'))+"Воспроизвести</button>");
     }
     if (kind === 'audio' || kind === 'music') {
-      return '<button class="gen-action-btn" type="button" data-audio-url="' + safeUrl + '" data-result-kind="' + safeKind + '" onclick="SYLVEX.playMusicTrack(event)">' + generationActionIcon('play') + 'Воспроизвести</button>';
+      return ("<button class=\"gen-action-btn\" type=\"button\" data-audio-url=\""+(safeUrl)+"\" data-result-kind=\""+(safeKind)+"\" onclick=\"SYLVEX.playMusicTrack(event)\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.88a754b08b7023fa&quot;,&quot;source&quot;:&quot;{value2}Воспроизвести&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">"+(generationActionIcon('play'))+"Воспроизвести</button>");
     }
     const dataAttr = kind === 'image' ? 'data-image-url' : 'data-result-url';
     const handler = kind === 'image' ? 'SYLVEX.openImageViewer(event)' : 'SYLVEX.openGeneratedContent(event)';
-    return '<button class="gen-action-btn" type="button" ' + dataAttr + '="' + safeUrl + '" data-result-kind="' + safeKind + '" onclick="' + handler + '">' + generationActionIcon('open') + 'Открыть</button>';
+    return ("<button class=\"gen-action-btn\" type=\"button\" "+(dataAttr)+"=\""+(safeUrl)+"\" data-result-kind=\""+(safeKind)+"\" onclick=\""+(handler)+"\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a041628bc34ea02d&quot;,&quot;source&quot;:&quot;{value4}Открыть&quot;,&quot;variable&quot;:&quot;value4&quot;}}\">"+(generationActionIcon('open'))+"Открыть</button>");
   }
 
   // =====================================================
@@ -16567,14 +16385,14 @@ function imageModelButton(model) {
   }
 
   function startGenerationDownload(relativeUrl, filename) {
-    if (!relativeUrl) return toast('Файл для скачивания недоступен');
+    if (!relativeUrl) return toast(__svLocaleText("ui.c275a99d04d9bafb",null,"Файл для скачивания недоступен"));
     globalThis.SylvexAnalytics?.track('download', {});
     const absoluteUrl = new URL(relativeUrl, window.location.origin).toString();
     const tg = S.tg;
     if (tg && typeof tg.downloadFile === 'function') {
       try {
         tg.downloadFile({ url: absoluteUrl, file_name: filename }, (accepted) => {
-          if (accepted === false) toast('Telegram не разрешил скачать файл');
+          if (accepted === false) toast(__svLocaleText("wf.telegram_download_failed",null,"Telegram не разрешил скачать файл"));
         });
         return;
       } catch (error) {
@@ -16588,24 +16406,13 @@ function imageModelButton(model) {
     if (!jobId || String(status || '').toLowerCase() !== 'completed') return '';
     const images = (items || []).map(item => ({url: item.url, thumb: item.thumb || item.preview_url || item.url})).filter(item => item.url);
     if (images.length < 2) return renderCompletedGenerationDownload(jobId, status, className, 'image');
-    return '<button type="button" class="' + S.escapeHtml(className) + '" data-generation-download-picker="1" data-generation-job-id="'
-      + S.escapeHtml(jobId) + '" data-download-images="' + S.escapeHtml(JSON.stringify(images))
-      + '" onclick="SYLVEX.openGenerationImageDownloadPicker(event)">' + generationActionIcon('download') + '<span class="generation-info-action-label">Скачать</span></button>';
+    return ("<button type=\"button\" class=\""+(S.escapeHtml(className))+"\" data-generation-download-picker=\"1\" data-generation-job-id=\""+(S.escapeHtml(jobId))+"\" data-download-images=\""+(S.escapeHtml(JSON.stringify(images)))+"\" onclick=\"SYLVEX.openGenerationImageDownloadPicker(event)\">"+(generationActionIcon('download'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.download&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Скачать</span></button>");
   }
 
   function renderGenerationImageDownloadPicker(picker) {
     const state = picker._generationDownloadState;
     if (!state) return;
-    picker.innerHTML = '<header><strong>Выберите фотографии</strong><button type="button" data-generation-picker-close aria-label="Закрыть выбор фотографий"'
-      + (state.busy ? ' disabled' : '') + '>×</button></header><div>'
-      + state.images.map((item, index) => '<button type="button" data-generation-image-index="' + index + '" aria-label="Фото ' + (index + 1)
-        + '" aria-pressed="' + state.selected.has(index) + '" class="' + (state.selected.has(index) ? 'is-selected' : '') + '"'
-        + (state.busy ? ' disabled' : '') + '><img src="' + S.escapeHtml(item.thumb || item.url) + '" alt=""><span>' + (index + 1)
-        + '</span><i aria-hidden="true">✓</i></button>').join('')
-      + '</div><footer><button type="button" data-generation-picker-all' + (state.busy ? ' disabled' : '') + '>Выбрать все</button>'
-      + '<button type="button" data-generation-picker-download' + (state.busy || !state.selected.size ? ' disabled' : '')
-      + '>' + (state.busy ? 'Скачивание ' + state.completed + ' / ' + state.total : 'Скачать выбранные (' + state.selected.size + ')')
-      + '</button></footer><p role="status">' + S.escapeHtml(state.message || 'Каждая фотография — отдельным файлом') + '</p>';
+    picker.innerHTML = ("<header><strong data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.select_photos&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите фотографии</strong><button type=\"button\" data-generation-picker-close aria-label=\"Закрыть выбор фотографий\""+(state.busy ? ' disabled' : '')+" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.9fe81d3ac185e320&quot;}\">×</button></header><div>"+(state.images.map((item, index) => ("<button type=\"button\" data-generation-image-index=\""+(index)+"\" aria-label=\"Фото "+(index + 1)+"\" aria-pressed=\""+(state.selected.has(index))+"\" class=\""+(state.selected.has(index) ? 'is-selected' : '')+"\""+(state.busy ? ' disabled' : '')+"><img src=\""+(S.escapeHtml(item.thumb || item.url))+"\" alt=\"\"><span>"+(index + 1)+"</span><i aria-hidden=\"true\">✓</i></button>")).join(''))+"</div><footer><button type=\"button\" data-generation-picker-all"+(state.busy ? ' disabled' : '')+" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.all_selected&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выбрать все</button><button type=\"button\" data-generation-picker-download"+(state.busy || !state.selected.size ? ' disabled' : '')+">"+(state.busy ? __svLocaleJoinText("ui.44d03253846f15ca",{value0:(''+(state.completed)),value1:(''+(state.total))},"Скачивание {value0} / {value1}") : __svLocaleJoinText("ui.b83a6e58acf64078",{value0:(''+(state.selected.size))},"Скачать выбранные ({value0})"))+"</button></footer><p role=\"status\">"+(S.escapeHtml(state.message || 'Каждая фотография — отдельным файлом'))+"</p>");
   }
 
   function ensureGenerationImageDownloadPicker() {
@@ -16615,7 +16422,7 @@ function imageModelButton(model) {
     picker.id = 'generationImageDownloadPicker';
     picker.className = 'studio-grid-download-menu generation-image-download-picker';
     picker.setAttribute('role', 'dialog');
-    picker.setAttribute('aria-label', 'Скачать фотографии');
+    __svLocaleAttr(picker,"aria-label",()=>(__svLocaleText("studio.download_photos",null,"Скачать фотографии")));
     picker.hidden = true;
     picker.addEventListener('click', event => {
       const button = event.target.closest('button'), state = picker._generationDownloadState;
@@ -16652,16 +16459,16 @@ function imageModelButton(model) {
     let details = context;
     if (!details) {
       try { details = {jobId: button?.dataset.generationJobId, images: JSON.parse(button?.dataset.downloadImages || '[]'), anchor: button}; }
-      catch (_) { return toast('Не удалось открыть список фотографий'); }
+      catch (_) { return toast(__svLocaleText("feedback.open_photos",null,"Не удалось открыть список фотографий")); }
     }
     const images = (Array.isArray(details.images) ? details.images : []).map(item => typeof item === 'string'
       ? {url: item, thumb: item} : {url: item?.url, thumb: item?.thumb || item?.preview_url || item?.url}).filter(item => item.url);
-    if (!details.jobId || !images.length) return toast('Фотографии пока недоступны для скачивания');
+    if (!details.jobId || !images.length) return toast(__svLocaleText("ui.a8d5b433b8cc7786",null,"Фотографии пока недоступны для скачивания"));
     const owner = String(getTelegramId() || '');
-    if (!owner || owner === '0') return toast('Войдите, чтобы скачать фотографии');
+    if (!owner || owner === '0') return toast(__svLocaleText("ui.f089b37b9ca735f5",null,"Войдите, чтобы скачать фотографии"));
     if (typeof syncStudioThemeVarsToDocument === 'function') syncStudioThemeVarsToDocument();
     const picker = ensureGenerationImageDownloadPicker();
-    if (picker._generationDownloadState?.busy) return toast('Дождитесь окончания текущего скачивания');
+    if (picker._generationDownloadState?.busy) return toast(__svLocaleText("ui.68e8a1248b07fbf7",null,"Дождитесь окончания текущего скачивания"));
     picker._generationDownloadState = {jobId: String(details.jobId), projectId: String(details.projectId || ''),
       nodeId: String(details.nodeId || ''), images, owner, selected: new Set(), busy: false, completed: 0, total: 0, message: ''};
     renderGenerationImageDownloadPicker(picker);
@@ -16726,10 +16533,10 @@ function imageModelButton(model) {
         renderGenerationImageDownloadPicker(picker);
       }
       picker.hidden = true;
-      toast('Скачивание фотографий началось: ' + state.completed);
+      toast(__svLocaleJoinText("ui.a0c867594f5c9983",{value0:(''+(state.completed))},"Скачивание фотографий началось: {value0}"));
     } catch (_) {
       state.message = 'Не удалось скачать оставшиеся фотографии. Уже отправленные файлы повторно не скачиваются.';
-      toast('Не удалось скачать фотографию. Проверьте соединение и повторите попытку.');
+      toast(__svLocaleText("wfmore.download_photo",null,"Не удалось скачать фотографию. Проверьте соединение и повторите попытку."));
     } finally {
       state.busy = false;
       renderGenerationImageDownloadPicker(picker);
@@ -16742,8 +16549,7 @@ function imageModelButton(model) {
     const filename = downloadAll ? 'sylvex-images-' + String(jobId).slice(0, 12) + '-all.zip' : generationDownloadFilename(kind, jobId);
     const selectedImage = kind === 'image' && !downloadAll
       ? ' data-selected-generation-download="1"' : '';
-    return '<button type="button" class="' + S.escapeHtml(className || 'gen-action-btn') + '" data-download-url="' + S.escapeHtml(href) + '" data-file-name="' + S.escapeHtml(filename) + '"' + selectedImage + ' onclick="SYLVEX.downloadGeneratedFile(event)">'
-      + generationActionIcon('download') + '<span class="generation-info-action-label">' + (downloadAll ? 'Скачать все' : 'Скачать') + '</span></button>';
+    return ("<button type=\"button\" class=\""+(S.escapeHtml(className || 'gen-action-btn'))+"\" data-download-url=\""+(S.escapeHtml(href))+"\" data-file-name=\""+(S.escapeHtml(filename))+"\""+(selectedImage)+" onclick=\"SYLVEX.downloadGeneratedFile(event)\">"+(generationActionIcon('download'))+"<span class=\"generation-info-action-label\" data-i18n-lookup=\"[0]\">"+(downloadAll ? __svLocaleText("ui.c13af87a97df1163",null,"Скачать все") : __svLocaleText("common.download",null,"Скачать"))+"</span></button>");
   }
 
   function renderGeneratedActions(url, kind, jobId, status, options) {
@@ -16752,20 +16558,20 @@ function imageModelButton(model) {
     let actions = suppressImageViewer ? '' : renderGeneratedOpenButton(url, kind);
     actions += renderCompletedGenerationDownload(jobId, status, 'gen-action-btn', kind);
     if (kind === 'image') {
-      actions += '<button class="gen-action-btn" type="button" data-image-url="' + safeUrl + '" onclick="SYLVEX.animateGeneratedImage(event)">' + generationActionIcon('animate') + 'Оживить фото</button>';
+      actions += ("<button class=\"gen-action-btn\" type=\"button\" data-image-url=\""+(safeUrl)+"\" onclick=\"SYLVEX.animateGeneratedImage(event)\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.35abf7ddcbfc0c32&quot;,&quot;source&quot;:&quot;{value1}Оживить фото&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(generationActionIcon('animate'))+"Оживить фото</button>");
       const characterId = options && options.characterId ? String(options.characterId) : '';
       if (characterId) {
-        actions += '<button class="gen-action-btn" type="button" data-image-url="' + safeUrl + '" data-character-id="' + S.escapeHtml(characterId) + '" onclick="SYLVEX.addGeneratedImageToCharacterReferences(event)">' + generationActionIcon('avatar') + 'В референсы персонажа</button>';
+        actions += ("<button class=\"gen-action-btn\" type=\"button\" data-image-url=\""+(safeUrl)+"\" data-character-id=\""+(S.escapeHtml(characterId))+"\" onclick=\"SYLVEX.addGeneratedImageToCharacterReferences(event)\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.90b2b2a2922c92b2&quot;,&quot;source&quot;:&quot;{value2}В референсы персонажа&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">"+(generationActionIcon('avatar'))+"В референсы персонажа</button>");
       }
     }
     if (kind === 'video') {
-      actions += '<button class="gen-action-btn" type="button" data-video-url="' + safeUrl + '" onclick="SYLVEX.editGeneratedVideo(event)">' + generationActionIcon('edit') + 'Редактировать видео</button>';
+      actions += ("<button class=\"gen-action-btn\" type=\"button\" data-video-url=\""+(safeUrl)+"\" onclick=\"SYLVEX.editGeneratedVideo(event)\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0337951dae28875b&quot;,&quot;source&quot;:&quot;{value1}Редактировать видео&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(generationActionIcon('edit'))+"Редактировать видео</button>");
     }
     if (kind === 'voice') {
-      actions += '<button class="gen-action-btn" type="button" data-audio-url="' + safeUrl + '" onclick="SYLVEX.continueVoiceResult(event,\'lipsync\')">' + generationActionIcon('lipsync') + 'LipSync</button>';
-      actions += '<button class="gen-action-btn" type="button" data-audio-url="' + safeUrl + '" onclick="SYLVEX.continueVoiceResult(event,\'avatar\')">' + generationActionIcon('avatar') + 'Оживить аватара</button>';
-      actions += '<button class="gen-action-btn" type="button" data-audio-url="' + safeUrl + '" onclick="SYLVEX.continueVoiceResult(event,\'music\')">' + generationActionIcon('music') + 'Добавить музыку</button>';
-      actions += '<button class="gen-action-btn" type="button" data-audio-url="' + safeUrl + '" onclick="SYLVEX.continueVoiceResult(event,\'video\')">' + generationActionIcon('animate') + 'Создать видео</button>';
+      actions += ("<button class=\"gen-action-btn\" type=\"button\" data-audio-url=\""+(safeUrl)+"\" onclick=\"SYLVEX.continueVoiceResult(event,'lipsync')\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.37952bbd2facf949&quot;,&quot;source&quot;:&quot;{value1}LipSync&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(generationActionIcon('lipsync'))+"LipSync</button>");
+      actions += ("<button class=\"gen-action-btn\" type=\"button\" data-audio-url=\""+(safeUrl)+"\" onclick=\"SYLVEX.continueVoiceResult(event,'avatar')\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e072842e2df88836&quot;,&quot;source&quot;:&quot;{value1}Оживить аватара&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(generationActionIcon('avatar'))+"Оживить аватара</button>");
+      actions += ("<button class=\"gen-action-btn\" type=\"button\" data-audio-url=\""+(safeUrl)+"\" onclick=\"SYLVEX.continueVoiceResult(event,'music')\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0fe789eaa821f885&quot;,&quot;source&quot;:&quot;{value1}Добавить музыку&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(generationActionIcon('music'))+"Добавить музыку</button>");
+      actions += ("<button class=\"gen-action-btn\" type=\"button\" data-audio-url=\""+(safeUrl)+"\" onclick=\"SYLVEX.continueVoiceResult(event,'video')\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8b022e515b8d7b36&quot;,&quot;source&quot;:&quot;{value1}Создать видео&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(generationActionIcon('animate'))+"Создать видео</button>");
     }
     return '<div class="gen-result-actions">' + actions + '</div>';
   }
@@ -16774,7 +16580,7 @@ function imageModelButton(model) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
     const button = event && event.currentTarget;
     const url = button ? String(button.dataset.audioUrl || '') : '';
-    if (!url) return toast('Аудиофайл недоступен');
+    if (!url) return toast(__svLocaleText("public.audio_unavailable",null,"Аудиофайл недоступен"));
     const attachment = { kind:'audio', mime:'audio/mpeg', name:'SYLVEX voiceover.mp3', url };
     try { localStorage.setItem('sylvex_content_handoff', JSON.stringify({ source:'voice', target, attachment, created_at:new Date().toISOString() })); } catch {}
     if (target === 'music') {
@@ -16800,12 +16606,7 @@ function imageModelButton(model) {
     const thumb = typeof item === 'string' ? item : (item.thumb || item.url);
     const safeUrl = S.escapeHtml(url);
     const isLogoResult = !!(generationMeta && (generationMeta.photo_tool === 'logo' || generationMeta.image_options && generationMeta.image_options.photo_tool === 'logo' || generationMeta.settings && generationMeta.settings.photo_tool === 'logo'));
-    return '<div class="gen-media-card gen-image-card">'
-      + (isLogoResult ? '<div class="gen-img-open gen-img-static">' : '<button class="gen-img-open" type="button" data-image-url="' + safeUrl + '" onclick="SYLVEX.openImageViewer(event)">')
-      + previewImgHtml(thumb || url, 'generated', url, 'gen-img')
-      + (isLogoResult ? '</div>' : '</button>')
-      + renderGeneratedActions(url, 'image', completedGenerationJobId(null, generationMeta), generationMeta && generationMeta.status, {suppressImageViewer:isLogoResult, characterId: generationMeta && generationMeta.characterId})
-      + '</div>';
+    return ("<div class=\"gen-media-card gen-image-card\">"+(isLogoResult ? '<div class="gen-img-open gen-img-static">' : '<button class="gen-img-open" type="button" data-image-url="' + safeUrl + '" onclick="SYLVEX.openImageViewer(event)">')+""+(previewImgHtml(thumb || url, 'generated', url, 'gen-img'))+""+(isLogoResult ? '</div>' : '</button>')+""+(renderGeneratedActions(url, 'image', completedGenerationJobId(null, generationMeta), generationMeta && generationMeta.status, {suppressImageViewer:isLogoResult, characterId: generationMeta && generationMeta.characterId}))+"</div>");
   }
 
   function imageGenerationMetadata(prompt, referenceImages, result, optionsSnapshot) {
@@ -16966,18 +16767,7 @@ function imageModelButton(model) {
     const required = Number(m.requiredCredits || 0);
     const balance = Number(m.balance || 0);
     const costText = m.generationCost || (required ? required + ' ⚡️' : '');
-    return '<div class="generation-balance-card">'
-      + '<div class="generation-balance-title">Недостаточно токенов</div>'
-      + '<div class="generation-balance-text">'
-      + (m.prompt ? '<span class="generation-balance-prompt">' + S.escapeHtml(String(m.prompt)).slice(0, 160) + '</span>' : '')
-      + (costText ? 'Стоимость: ' + S.escapeHtml(String(costText)) + '<br>' : '')
-      + 'Баланс: ' + S.escapeHtml(String(balance)) + ' ⚡️'
-      + '</div>'
-      + '<div class="generation-balance-actions">'
-      + '<button type="button" onclick="SYLVEX.openShopForGeneration(event,' + index + ')">Пополнить баланс</button>'
-      + '<button type="button" onclick="SYLVEX.resumePendingGeneration(event,' + index + ')">Возобновить</button>'
-      + '</div>'
-      + '</div>';
+    return ("<div class=\"generation-balance-card\"><div class=\"generation-balance-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.insufficient_credits&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Недостаточно токенов</div><div class=\"generation-balance-text\">"+(m.prompt ? '<span class="generation-balance-prompt">' + S.escapeHtml(String(m.prompt)).slice(0, 160) + '</span>' : '')+""+(costText ? __svLocaleJoinText("ui.0a02ce0ee8e5b267",{value0:(''+(S.escapeHtml(String(costText))))},"Стоимость: {value0}") + '<br>' : '')+"Баланс: "+(S.escapeHtml(String(balance)))+" ⚡️</div><div class=\"generation-balance-actions\"><button type=\"button\" onclick=\"SYLVEX.openShopForGeneration(event,"+(index)+")\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.2aa2c8fadb6757a6&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пополнить баланс</button><button type=\"button\" onclick=\"SYLVEX.resumePendingGeneration(event,"+(index)+")\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.07c7b8b8142d494f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Возобновить</button></div></div>");
   }
 
   // =====================================================
@@ -16994,12 +16784,7 @@ function imageModelButton(model) {
     const chips = HOME_AI_MODELS.map(([family, label]) =>
       '<span class="ai-chip ai-' + family + '"><i>' + existingHomeModelLogo(family) + '</i><b>' + S.escapeHtml(label) + '</b></span>'
     ).join('');
-    return '<div class="pro-subscription-card">'
-      + '<div class="pro-subscription-title">Доступ к Pro Studio</div>'
-      + '<div class="pro-subscription-text">Подписка открывает безлимитные генерации, приоритетную очередь и все AI-модели Pro Studio в одном месте.</div>'
-      + '<button type="button" class="pro-subscription-cta" onclick="SYLVEX.openShopForGeneration(event,' + index + ')">Оформить подписку</button>'
-      + '<div class="pro-subscription-models ai-strip" aria-hidden="true"><div class="ai-strip-track">' + chips + chips + '</div></div>'
-      + '</div>';
+    return ("<div class=\"pro-subscription-card\"><div class=\"pro-subscription-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.access&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Доступ к Pro Studio</div><div class=\"pro-subscription-text\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.988ce5857526347f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Подписка открывает безлимитные генерации, приоритетную очередь и все AI-модели Pro Studio в одном месте.</div><button type=\"button\" class=\"pro-subscription-cta\" onclick=\"SYLVEX.openShopForGeneration(event,"+(index)+")\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.subscribe&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Оформить подписку</button><div class=\"pro-subscription-models ai-strip\" aria-hidden=\"true\"><div class=\"ai-strip-track\">"+(chips)+""+(chips)+"</div></div></div>");
   }
 
   // =====================================================
@@ -17086,12 +16871,8 @@ function imageModelButton(model) {
       music: 'Музыка готова',
       voice: 'Озвучка готова',
     };
-    const logoRef = !hasRequestRefs && meta.photo_tool === 'logo' && meta.catalog_reference_url ? '<span class="generation-result-reference"><img src="' + S.escapeHtml(meta.catalog_reference_url) + '" alt=""><small>' + S.escapeHtml(meta.logo_reference_name || 'Визуальный референс') + '</small></span>' : '';
-    const metaHtml = '<span class="generation-result-title">' + S.escapeHtml(titleMap[type] || 'Результат готов') + '</span>'
-      + '<span class="generation-result-sub">' + safeModel + '</span>'
-      + (cost ? '<span class="generation-result-cost">' + S.escapeHtml(cost) + '</span>' : '')
-      + (prompt ? '<span class="generation-result-prompt">' + S.escapeHtml(prompt) + '</span>' : '')
-      + logoRef;
+    const logoRef = !hasRequestRefs && meta.photo_tool === 'logo' && meta.catalog_reference_url ? ("<span class=\"generation-result-reference\"><img src=\""+(S.escapeHtml(meta.catalog_reference_url))+"\" alt=\"\"><small>"+(S.escapeHtml(meta.logo_reference_name || 'Визуальный референс'))+"</small></span>") : '';
+    const metaHtml = ("<span class=\"generation-result-title\">"+(S.escapeHtml(titleMap[type] || 'Результат готов'))+"</span><span class=\"generation-result-sub\">"+(safeModel)+"</span>"+(cost ? '<span class="generation-result-cost">' + S.escapeHtml(cost) + '</span>' : '')+""+(prompt ? '<span class="generation-result-prompt">' + S.escapeHtml(prompt) + '</span>' : '')+""+(logoRef)+"");
     // A video plays in its card; no result shows a word ("IMG", "VID") in
     // place of its media - a small icon of its kind at most.
     const videoUrl = type === 'video' ? String(meta.video_url || (meta.videos || [])[0] || meta.result_url || m.videoUrl || '') : '';
@@ -17102,32 +16883,22 @@ function imageModelButton(model) {
         : thumb
           ? previewImgHtml(thumb, 'generated result', type === 'image' ? fallbackUrl : '')
           : '<span class="generation-result-fallback">' + generationKindIcon(type) + '</span>';
-      return '<div class="generation-result-card-shell">'
-        + '<button class="generation-result-mini-card" type="button" onclick="SYLVEX.openGenerationInfoDrawer(event,' + index + ')">'
-        + '<span class="generation-result-thumb' + (videoUrl ? ' is-video' : '') + '">' + media + '</span>'
-        + '<span class="generation-result-meta">' + metaHtml + '</span>'
-        + '</button></div>';
+      return ("<div class=\"generation-result-card-shell\"><button class=\"generation-result-mini-card\" type=\"button\" onclick=\"SYLVEX.openGenerationInfoDrawer(event,"+(index)+")\"><span class=\"generation-result-thumb"+(videoUrl ? ' is-video' : '')+"\">"+(media)+"</span><span class=\"generation-result-meta\">"+(metaHtml)+"</span></button></div>");
     }
 
     // Several photos: one card, the photos fanned out one over another (the
     // first on top); each opens the viewer on the whole set.
     const fanItems = imageItems.slice(0, 4);
-    const gridHtml = '<span class="generation-result-fan" style="--fan-count:' + fanItems.length + '">'
-      + fanItems.map((item, imageIndex) => '<button class="generation-result-fan-card" type="button" style="--fan-i:' + imageIndex + '" data-image-url="' + S.escapeHtml(item.url) + '" data-generation-job-id="' + S.escapeHtml(completedGenerationJobId(m, meta)) + '"'
+    const gridHtml = ("<span class=\"generation-result-fan\" style=\"--fan-count:"+(fanItems.length)+"\">"+(fanItems.map((item, imageIndex) => '<button class="generation-result-fan-card" type="button" style="--fan-i:' + imageIndex + '" data-image-url="' + S.escapeHtml(item.url) + '" data-generation-job-id="' + S.escapeHtml(completedGenerationJobId(m, meta)) + '"'
         + imageViewerSetAttribute(imageItems)
         + ' aria-label="Открыть изображение ' + (imageIndex + 1) + ' из ' + imageItems.length + '" onclick="SYLVEX.openImageViewer(event)">'
         + previewImgHtml(item.thumb, 'generated image ' + (imageIndex + 1), item.url)
-        + '</button>').join('')
-      + '<span class="generation-result-fan-count">' + imageItems.length + '</span></span>';
+        + '</button>').join(''))+"<span class=\"generation-result-fan-count\">"+(imageItems.length)+"</span></span>");
     // The shell can no longer be a single <button> once it contains its own
     // per-image buttons (buttons cannot nest) - the media area opens the
     // viewer per-image, the meta area opens the details drawer, same as
     // clicking anywhere on the single-image card does today.
-    return '<div class="generation-result-card-shell">'
-      + '<div class="generation-result-mini-card generation-result-mini-card-multi">'
-      + '<span class="generation-result-thumb generation-result-thumb-multi">' + gridHtml + '</span>'
-      + '<button class="generation-result-meta" type="button" onclick="SYLVEX.openGenerationInfoDrawer(event,' + index + ')" aria-label="Открыть сведения о генерации">' + metaHtml + '</button>'
-      + '</div></div>';
+    return ("<div class=\"generation-result-card-shell\"><div class=\"generation-result-mini-card generation-result-mini-card-multi\"><span class=\"generation-result-thumb generation-result-thumb-multi\">"+(gridHtml)+"</span><button class=\"generation-result-meta\" type=\"button\" onclick=\"SYLVEX.openGenerationInfoDrawer(event,"+(index)+")\" aria-label=\"Открыть сведения о генерации\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.366f41f9612f5f2f&quot;}\">"+(metaHtml)+"</button></div></div>");
   }
 
   // =====================================================
@@ -17136,10 +16907,7 @@ function imageModelButton(model) {
   // =====================================================
   function renderGeneratedVideo(url, generationMeta) {
     const safeUrl = S.escapeHtml(url);
-    return '<div class="gen-media-card gen-video-card">'
-      + '<video class="gen-video" src="' + safeUrl + '" controls playsinline preload="metadata"></video>'
-      + renderGeneratedActions(url, 'video', completedGenerationJobId(null, generationMeta), generationMeta && generationMeta.status)
-      + '</div>';
+    return ("<div class=\"gen-media-card gen-video-card\"><video class=\"gen-video\" src=\""+(safeUrl)+"\" controls playsinline preload=\"metadata\"></video>"+(renderGeneratedActions(url, 'video', completedGenerationJobId(null, generationMeta), generationMeta && generationMeta.status))+"</div>");
   }
 
   // =====================================================
@@ -17150,13 +16918,9 @@ function imageModelButton(model) {
     const safeUrl = S.escapeHtml(url);
     const safeKind = kind || 'audio';
     const isVoice = safeKind === 'voice';
-    return '<div class="gen-media-card gen-audio-card ' + (isVoice ? 'gen-voice-card' : '') + '" data-audio-url="' + safeUrl + '" data-title="' + (isVoice ? 'Озвучка' : 'Untitled Track') + '">'
-      + '<div class="generation-info-preview generation-info-audio-preview"><span>' + (isVoice ? 'VO' : '♪') + '</span></div>'
-      + (isVoice
+    return ("<div class=\"gen-media-card gen-audio-card "+(isVoice ? 'gen-voice-card' : '')+"\" data-audio-url=\""+(safeUrl)+"\" data-title=\""+(isVoice ? 'Озвучка' : 'Untitled Track')+"\"><div class=\"generation-info-preview generation-info-audio-preview\"><span data-i18n-lookup=\"[0]\">"+(isVoice ? __svLocaleText("ui.d94f25c29e156440",null,"VO") : '♪')+"</span></div>"+(isVoice
         ? '<audio class="gen-audio-player" src="' + safeUrl + '" controls preload="metadata" controlsList="nodownload"></audio>'
-        : '')
-      + renderGeneratedActions(url, isVoice ? 'voice' : 'audio', completedGenerationJobId(null, generationMeta), generationMeta && generationMeta.status)
-      + '</div>';
+        : '')+""+(renderGeneratedActions(url, isVoice ? 'voice' : 'audio', completedGenerationJobId(null, generationMeta), generationMeta && generationMeta.status))+"</div>");
   }
 
   // =====================================================
@@ -17164,10 +16928,7 @@ function imageModelButton(model) {
   // Обновляет HTML на экране: карточки, списки, previews, историю или состояние кнопок.
   // =====================================================
   function renderGeneratedFile(url) {
-    return '<div class="gen-media-card gen-file-card">'
-      + '<span class="gen-file-label">Generated file</span>'
-      + renderGeneratedActions(url, 'file')
-      + '</div>';
+    return ("<div class=\"gen-media-card gen-file-card\"><span class=\"gen-file-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.generated_file&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Generated file</span>"+(renderGeneratedActions(url, 'file'))+"</div>");
   }
 
   function attachmentUrl(att) {
@@ -17195,9 +16956,7 @@ function imageModelButton(model) {
     if (kind === 'audio' || mime.startsWith('audio/')) {
       return '<div class="msg-attachment msg-attachment-audio"><audio src="' + safeUrl + '" controls preload="metadata"></audio></div>';
     }
-    return '<a class="msg-attachment msg-attachment-file" href="' + safeUrl + '" target="_blank" rel="noopener" download="' + name + '">'
-      + '<span>📎</span><b>' + name + '</b>'
-      + '</a>';
+    return ("<a class=\"msg-attachment msg-attachment-file\" href=\""+(safeUrl)+"\" target=\"_blank\" rel=\"noopener\" download=\""+(name)+"\"><span>📎</span><b>"+(name)+"</b></a>");
   }
 
   // Read only the image inputs saved with this request, never the current studio controls.
@@ -17261,12 +17020,9 @@ function imageModelButton(model) {
       const x = +(position * 4).toFixed(2);
       const y = +(Math.abs(position) * 2 + (index % 2 ? -1 : 1)).toFixed(2);
       const depth = Math.round(100 - Math.abs(index - center));
-      return '<span class="msg-ref-img" style="--pile-angle:' + angle + 'deg;--pile-x:' + x + 'px;--pile-y:' + y
-        + 'px;--pile-open-angle:' + +(angle * 1.5).toFixed(2) + 'deg;--pile-open-x:' + +(x * 1.5).toFixed(2)
-        + 'px;--pile-open-y:' + +(y * 1.5).toFixed(2) + 'px;z-index:' + depth + '">'
-        + (item.kind === 'video'
+      return ("<span class=\"msg-ref-img\" style=\"--pile-angle:"+(angle)+"deg;--pile-x:"+(x)+"px;--pile-y:"+(y)+"px;--pile-open-angle:"+(+(angle * 1.5).toFixed(2))+"deg;--pile-open-x:"+(+(x * 1.5).toFixed(2))+"px;--pile-open-y:"+(+(y * 1.5).toFixed(2))+"px;z-index:"+(depth)+"\">"+(item.kind === 'video'
           ? '<video src="' + S.escapeHtml(item.src) + '" muted loop autoplay playsinline preload="metadata"></video>'
-          : '<img src="' + S.escapeHtml(item.src) + '" alt="" loading="lazy" decoding="async" />') + '</span>';
+          : '<img src="' + S.escapeHtml(item.src) + '" alt="" loading="lazy" decoding="async" />')+"</span>");
     }).join('');
     return '<button class="msg-ref-pile" type="button" data-ref-count="' + refs.length
       + '" aria-label="Референсы: ' + refs.length + '" aria-expanded="false"'
@@ -17381,9 +17137,7 @@ function imageModelButton(model) {
   // opens it (foldLongPrompts measures after every render).
   const openPrompts = new WeakSet();
   function renderFoldablePrompt(html, index) {
-    return '<div class="msg-prompt" data-prompt-index="' + index + '"><div class="msg-prompt-text">' + html + '</div>'
-      + '<button type="button" class="msg-prompt-toggle" aria-expanded="false" aria-label="Развернуть промпт" title="Развернуть" onclick="SYLVEX.togglePromptFold(event,' + index + ')">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>';
+    return ("<div class=\"msg-prompt\" data-prompt-index=\""+(index)+"\"><div class=\"msg-prompt-text\">"+(html)+"</div><button type=\"button\" class=\"msg-prompt-toggle\" aria-expanded=\"false\" aria-label=\"Развернуть промпт\" title=\"Развернуть\" onclick=\"SYLVEX.togglePromptFold(event,"+(index)+")\" data-i18n-attrs=\"{&quot;title&quot;:&quot;edit.expand&quot;,&quot;aria-label&quot;:&quot;surface.expand_prompt&quot;}\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></div>");
   }
   function promptFoldHeight() {
     const input = document.getElementById('chatInput');
@@ -17408,8 +17162,8 @@ function imageModelButton(model) {
       box.classList.toggle('is-open', open);
       if (long && !open) text.style.maxHeight = fold + 'px';
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Свернуть промпт' : 'Развернуть промпт');
-      toggle.title = open ? 'Свернуть' : 'Развернуть';
+      __svLocaleAttr(toggle,"aria-label",()=>(open ? __svLocaleText("editor.collapse_prompt",null,"Свернуть промпт") : __svLocaleText("surface.expand_prompt",null,"Развернуть промпт")));
+      __svLocaleAssign(toggle,"title",()=>(open ? __svLocaleText("v.collapse",null,"Свернуть") : __svLocaleText("edit.expand",null,"Развернуть")));
     });
   }
   function togglePromptFold(event, index) {
@@ -17459,8 +17213,8 @@ function imageModelButton(model) {
     if (m && m.dismissed) return '';
     if (!m || !m.thoughtKey || !m.thought || isLoadingChatMessage(m)) return html;
     const slot = generationThoughtSlot(m.thoughtKey, 'generation-thought');
-    if (m.isError || !generationThoughtDone(m.thought)) return '<div class="msg ai generation-loading-msg"><div class="ai-avatar">S</div>' + slot + (m.isError ? failedGenerationRetry(i) : '') + '</div>';
-    const avatar = '<div class="ai-avatar">S</div>';
+    if (m.isError || !generationThoughtDone(m.thought)) return ("<div class=\"msg ai generation-loading-msg\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>"+(slot)+""+(m.isError ? failedGenerationRetry(i) : '')+"</div>");
+    const avatar = "<div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>";
     const at = html.indexOf(avatar);
     return at >= 0
       ? html.slice(0, at + avatar.length) + slot + html.slice(at + avatar.length)
@@ -17471,7 +17225,7 @@ function imageModelButton(model) {
   function failedGenerationRetry(i) {
     const prompt = chatMessages[i - 1];
     if (!prompt || prompt.role !== 'user') return '';
-    return '<div class="msg-actions generation-retry"><button class="msg-action-btn" type="button" onclick="SYLVEX.regenMsg(' + i + ')" aria-label="Повторить генерацию" title="Повторить генерацию">' + generationActionIcon('restart') + '</button></div>';
+    return ("<div class=\"msg-actions generation-retry\"><button class=\"msg-action-btn\" type=\"button\" onclick=\"SYLVEX.regenMsg("+(i)+")\" aria-label=\"Повторить генерацию\" title=\"Повторить генерацию\" data-i18n-attrs=\"{&quot;title&quot;:&quot;flow.repeat_generation&quot;,&quot;aria-label&quot;:&quot;flow.repeat_generation&quot;}\">"+(generationActionIcon('restart'))+"</button></div>");
   }
   // Only the latest failure stays in the workspace: an error row is dropped
   // as soon as anything follows it (the next request).
@@ -17518,28 +17272,22 @@ function imageModelButton(model) {
     }
     const messageHtml = (m, i) => {
       if (m.textLoading) {
-        return '<div class="msg ai text-loading-msg" data-i="' + i + '"><div class="ai-avatar">S</div>'
-          + generationThoughtSlot(m.thoughtKey, 'generation-thought')
-          + '</div>';
+        return ("<div class=\"msg ai text-loading-msg\" data-i=\""+(i)+"\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>"+(generationThoughtSlot(m.thoughtKey, 'generation-thought'))+"</div>");
       }
       if (m.imageLoading || m.generationLoading) {
         const pendingRefs = Array.isArray(m.requestReferences) ? m.requestReferences : [];
         return (pendingRefs.length
           ? '<div class="msg user msg-reference-request"><div class="bubble">' + renderReferenceRequest(pendingRefs, '', 'r' + i) + '</div></div>'
           : '')
-          + '<div class="msg ai generation-loading-msg" data-i="' + i + '" data-generation-token="' + S.escapeHtml(m.activeGenerationToken || '') + '"><div class="ai-avatar">S</div>'
+          + '<div class="msg ai generation-loading-msg" data-i="' + i + '" data-generation-token="' + S.escapeHtml(m.activeGenerationToken || '') + "\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>"
           + generationThoughtSlot(m.thoughtKey, 'generation-thought')
           + '</div>';
       }
       if (m.insufficientBalance) {
-        return '<div class="msg ai generation-balance-msg" data-i="' + i + '"><div class="ai-avatar">S</div>'
-          + renderInsufficientBalanceCard(m, i)
-          + '</div>';
+        return ("<div class=\"msg ai generation-balance-msg\" data-i=\""+(i)+"\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>"+(renderInsufficientBalanceCard(m, i))+"</div>");
       }
       if (m.subscriptionRequired) {
-        return '<div class="msg ai pro-subscription-msg" data-i="' + i + '"><div class="ai-avatar">S</div>'
-          + renderSubscriptionRequiredCard(m, i)
-          + '</div>';
+        return ("<div class=\"msg ai pro-subscription-msg\" data-i=\""+(i)+"\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>"+(renderSubscriptionRequiredCard(m, i))+"</div>");
       }
       if (m.imageResultMini) {
         const refs = requestDisplayReferences(m.metadata);
@@ -17549,23 +17297,20 @@ function imageModelButton(model) {
         const referenceMessage = refs.length && !pairedUser
           ? '<div class="msg user msg-reference-request"><div class="bubble">' + renderReferenceRequest(refs, userPrompt, 'r' + i, i) + '</div></div>'
           : '';
-        return referenceMessage + '<div class="msg ai generation-result-msg" data-i="' + i + '"><div class="ai-avatar">S</div>'
+        return referenceMessage + '<div class="msg ai generation-result-msg" data-i="' + i + "\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>"
           + renderImageResultMiniCard(m, i)
           + renderMsgActionsBar(m, i)
           + '</div>';
       }
       if (m.typing) {
-        return '<div class="msg ai" data-i="' + i + '"><div class="ai-avatar">S</div>'
-          + '<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>';
+        return ("<div class=\"msg ai\" data-i=\""+(i)+"\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div><div class=\"bubble\"><div class=\"typing\"><span></span><span></span><span></span></div></div></div>");
       }
       if (m.isError) {
         // Small, calm, single-line notice - not a warning. The user only
         // needs to know the generation didn't complete; no reason, no
         // alarming red styling, no technical detail (kept in errorMeta
         // for logs/admin/report only).
-        return '<div class="msg ai msg-error" data-i="' + i + '"><div class="ai-avatar">S</div>'
-          + '<div class="bubble error-bubble">' + S.escapeHtml(m.text || '').replace(/\n/g, '<br>') + '</div>'
-          + renderMsgActionsBar(m, i) + '</div>';
+        return ("<div class=\"msg ai msg-error\" data-i=\""+(i)+"\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div><div class=\"bubble error-bubble\">"+(S.escapeHtml(m.text || '').replace(/\n/g, '<br>'))+"</div>"+(renderMsgActionsBar(m, i))+"</div>");
       }
       const actions = renderMsgActionsBar(m, i);
       let inner = '';
@@ -17612,9 +17357,7 @@ function imageModelButton(model) {
           prompt: m.text || '',
         }, m.metadata || {});
         inner += renderImageResultMiniCard(m, i);
-        return '<div class="msg ' + m.role + '" data-i="' + i + '">'
-          + '<div class="ai-avatar">S</div>'
-          + '<div class="bubble">' + inner + '</div>' + actions + '</div>';
+        return ("<div class=\"msg "+(m.role)+"\" data-i=\""+(i)+"\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div><div class=\"bubble\">"+(inner)+"</div>"+(actions)+"</div>");
       }
       if (imageUrls.length) {
         const imageItems = imageUrls.map((url, idx) => ({ url, thumb: imageThumbs[idx] || url }));
@@ -17627,9 +17370,7 @@ function imageModelButton(model) {
       }
       if (fileUrls.length) inner += '<div class="gen-media-list">' + fileUrls.map(renderGeneratedFile).join('') + '</div>';
       if (m.attachmentName) inner = '<div style="opacity:.7;font-size:12px;margin-bottom:4px">📎 ' + S.escapeHtml(m.attachmentName) + '</div>' + inner;
-      return '<div class="msg ' + m.role + '" data-i="' + i + '">'
-        + (m.role === 'ai' ? '<div class="ai-avatar">S</div>' : '')
-        + '<div class="bubble">' + inner + '</div>' + actions + '</div>';
+      return ("<div class=\"msg "+(m.role)+"\" data-i=\""+(i)+"\">"+(m.role === 'ai' ? "<div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>" : '')+"<div class=\"bubble\">"+(inner)+"</div>"+(actions)+"</div>");
     };
     el.innerHTML = chatMessages.map((m, i) => withChatThought(m, messageHtml(m, i), i)).join('');
     syncChatGenerationThoughts();
@@ -17643,19 +17384,19 @@ function imageModelButton(model) {
   // Обновляет HTML на экране: карточки, списки, previews, историю или состояние кнопок.
   // =====================================================
   const HOME_QUICK_TOOLS = [
-    {key:'edit_workspace',title:'Edit',note:'Полноэкранное редактирование',image:'assets/quick-tools/enhance-photo.jpg'},
-    {key:'try_on',title:'Try‑On',note:'Виртуальная примерка',image:'/webapp/assets/tool-icons/tool-01.png'},
-    {key:'remove_bg',title:'Удаление фона',note:'Чистый фон за один шаг',image:'/webapp/assets/tool-icons/tool-02.png'},
-    {key:'replace_character',title:'Замена персонажа',note:'Сохранение сцены и позы',image:'/webapp/assets/tool-icons/tool-03.png'},
-    {key:'enhance',title:'Улучшение фото',note:'Детализация и качество',image:'/webapp/assets/tool-icons/tool-04.png'},
-    {key:'animate_photo',title:'Оживление фото',note:'Фото превращается в видео',image:'/webapp/assets/tool-icons/tool-05.png'},
-    {key:'tattoo',title:'Тату',note:'Реалистичное нанесение',image:'/webapp/assets/tool-icons/tool-06.png'},
-    {key:'logo',title:'Лого',note:'Размещение на изображении',image:'/webapp/assets/tool-icons/tool-07.png'},
-    {key:'remove_object',title:'Удаление предмета',note:'Восстановление фона',image:'/webapp/assets/tool-icons/tool-08.png'},
-    {key:'watermark_removal',title:'Удаление водяных знаков',note:'Чистое восстановление фото',image:'/webapp/assets/tool-icons/tool-09.png'},
-    {key:'replace_object',title:'Замена предмета',note:'Новый объект в сцене',image:'/webapp/assets/tool-icons/tool-10.png'},
-    {key:'hair_beard',title:'Причёска и борода',note:'Стиль, форма и цвет волос',image:'/webapp/assets/tool-icons/tool-11.png'},
-    {key:'face_retouch',title:'Ретушь лица',note:'Естественная коррекция кожи',image:'/webapp/assets/tool-icons/tool-12.png'},
+    {key:'edit_workspace',get title(){return __svLocaleText("tools.edit",null,"Edit");},get note(){return __svLocaleText("edit.fullscreen",null,"Полноэкранное редактирование");},image:'assets/quick-tools/enhance-photo.jpg'},
+    {key:'try_on',get title(){return __svLocaleText("ui.3882fcfd2b801e74",null,"Try‑On");},get note(){return __svLocaleText("edit.virtual_tryon",null,"Виртуальная примерка");},image:'/webapp/assets/tool-icons/tool-01.png'},
+    {key:'remove_bg',get title(){return __svLocaleText("edit.remove_background",null,"Удаление фона");},get note(){return __svLocaleText("edit.clean_bg",null,"Чистый фон за один шаг");},image:'/webapp/assets/tool-icons/tool-02.png'},
+    {key:'replace_character',get title(){return __svLocaleText("edit.replace_character",null,"Замена персонажа");},get note(){return __svLocaleText("edit.keep_scene",null,"Сохранение сцены и позы");},image:'/webapp/assets/tool-icons/tool-03.png'},
+    {key:'enhance',get title(){return __svLocaleText("edit.enhance",null,"Улучшение фото");},get note(){return __svLocaleText("edit.details_quality",null,"Детализация и качество");},image:'/webapp/assets/tool-icons/tool-04.png'},
+    {key:'animate_photo',get title(){return __svLocaleText("edit.animate",null,"Оживление фото");},get note(){return __svLocaleText("edit.photo_video",null,"Фото превращается в видео");},image:'/webapp/assets/tool-icons/tool-05.png'},
+    {key:'tattoo',get title(){return __svLocaleText("edit.tattoo",null,"Тату");},get note(){return __svLocaleText("edit.realistic_application",null,"Реалистичное нанесение");},image:'/webapp/assets/tool-icons/tool-06.png'},
+    {key:'logo',get title(){return __svLocaleText("edit.logo",null,"Лого");},get note(){return __svLocaleText("edit.image_placement",null,"Размещение на изображении");},image:'/webapp/assets/tool-icons/tool-07.png'},
+    {key:'remove_object',get title(){return __svLocaleText("edit.remove_object",null,"Удаление предмета");},get note(){return __svLocaleText("edit.restore_bg",null,"Восстановление фона");},image:'/webapp/assets/tool-icons/tool-08.png'},
+    {key:'watermark_removal',get title(){return __svLocaleText("edit.remove_watermark",null,"Удаление водяных знаков");},get note(){return __svLocaleText("edit.clean_restore",null,"Чистое восстановление фото");},image:'/webapp/assets/tool-icons/tool-09.png'},
+    {key:'replace_object',get title(){return __svLocaleText("edit.replace_object",null,"Замена предмета");},get note(){return __svLocaleText("edit.new_object",null,"Новый объект в сцене");},image:'/webapp/assets/tool-icons/tool-10.png'},
+    {key:'hair_beard',get title(){return __svLocaleText("edit.hair_beard",null,"Причёска и борода");},get note(){return __svLocaleText("edit.hair_details",null,"Стиль, форма и цвет волос");},image:'/webapp/assets/tool-icons/tool-11.png'},
+    {key:'face_retouch',get title(){return __svLocaleText("edit.face_retouch",null,"Ретушь лица");},get note(){return __svLocaleText("edit.natural_skin",null,"Естественная коррекция кожи");},image:'/webapp/assets/tool-icons/tool-12.png'},
   ];
   // Home quick tools shown on this screen (Edit is left out on a mobile browser).
   function homeQuickTools() {
@@ -17683,21 +17424,21 @@ function imageModelButton(model) {
   function homeModelLogo(family){const logos={openai:'<path d="M12 3a4.5 4.5 0 0 1 4.4 3.5 4.5 4.5 0 0 1 2.1 7.8 4.5 4.5 0 0 1-6.5 4.3 4.5 4.5 0 0 1-6.4-4.4A4.5 4.5 0 0 1 7.7 6.5 4.5 4.5 0 0 1 12 3Z"/><path d="m8 8 8 5M16 8l-8 5M12 5v14"/>',gemini:'<path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10Z"/>',flux:'<path d="m4 18 5-12 3 7 3-9 5 14M5 18h14"/>',qwen:'<circle cx="12" cy="12" r="8"/><path d="M9 9h6v6H9zM15 15l4 4"/>',grok:'<path d="M5 5h14L8 19h11M5 19 19 5"/>',kling:'<path d="M6 3v18M18 3 8 12l10 9"/>',veo:'<path d="m3 6 9 15 9-15h-5l-4 8-4-8Z"/>',runway:'<path d="M5 4h6a5 5 0 0 1 0 10H5zM12 14l7 6"/>',seedance:'<path d="M5 17c4-10 10-10 14 0M7 8c3-4 7-4 10 0"/>',sora:'<circle cx="12" cy="12" r="8"/><path d="M8 15c1-6 7-6 8 0"/>',suno:'<path d="M4 15V9M8 18V6M12 16V8M16 20V4M20 15V9"/>',elevenlabs:'<path d="M8 5v14M12 5v14M16 8v8"/>',ideogram:'<rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 9h6v6H9z"/>',recraft:'<path d="M6 19V5h7a4 4 0 0 1 0 8H6M12 13l6 6"/>',seedream:'<path d="M12 21V9M12 13c-5 0-7-3-7-7 5 0 7 3 7 7Zm0-3c4 0 6-2 6-6-4 0-6 2-6 6Z"/>',google:'<path d="M20 12h-8v4h4.6A6 6 0 1 1 16 7.2"/>',lyria:'<path d="M9 18V5l10-2v13M9 9l10-2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',minimax:'<path d="M4 18V6l4 7 4-7 4 7 4-7v12"/>',hailuo:'<path d="M4 14c4-8 12-8 16 0-4 6-12 6-16 0Z"/>',pixverse:'<path d="M5 5h8a5 5 0 0 1 0 10H5zM9 9h4"/>',heygen:'<path d="M5 5v14M19 5v14M5 12h14"/>',luma:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',byteplus:'<path d="m5 3 14 9-14 9V3Zm4 7v4l4-2Z"/>'};return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(logos[family]||logos.gemini)+'</svg>'}
   function existingHomeModelLogo(family){const publicLogo=PUBLIC_AI_LOGOS[family];if(publicLogo)return '<img class="public-ai-logo" src="'+S.escapeHtml(publicLogo)+'" alt="" loading="eager" decoding="async">';const aliases={lyria:'gemini',byteplus:'bytedance'},key=aliases[family]||family,value=AI_LOGOS[key];if(value==='custom-banana')return imageModelIconHtml({id:'nano-banana-2',icon:'nanoBanana'});if(value)return '<span class="ai-model-mask" style="--ai-model-icon:url(&quot;'+S.escapeHtml(value)+'&quot;)"></span>';return homeModelLogo(family)}
   function renderHomeAiModels(){const host=document.getElementById('homeAiModelStrip');if(!host)return;const chips=HOME_AI_MODELS.map(([family,label])=>'<span class="ai-chip ai-'+family+'"><i>'+existingHomeModelLogo(family)+'</i><b>'+S.escapeHtml(label)+'</b></span>').join('');host.innerHTML=chips+chips}
-  const BRAND_GENERATORS={openai:{label:'OpenAI',mode:'image',model:'gpt_image_2',logo:'assets/ai-brand-logos/openai.png'},gemini:{label:'Gemini',mode:'text',model:'gemini_3_1_pro',logo:'assets/ai-brand-logos/gemini.webp'},flux:{label:'FLUX',mode:'image',model:'flux_2',logo:''},kling:{label:'Kling AI',mode:'video',model:'kling_3_0',logo:'assets/ai-brand-logos/kling.png'},runway:{label:'Runway',mode:'video',model:'runway_gen4_5',logo:'assets/ai-brand-logos/runway.png'},suno:{label:'Suno',mode:'music',model:'suno_chirp_5_5',logo:'assets/ai-brand-logos/suno.png',headerVideo:'assets/brand-generators/suno-header.mp4'},elevenlabs:{label:'ElevenLabs',mode:'voice',model:'elevenlabs_eleven_v3',logo:'assets/ai-brand-logos/elevenlabs.jpeg'},seedream:{label:'Seedream 5.0 Pro',mode:'image',model:'seedream_5_0_pro',logo:'assets/ai-brand-logos/seedream.webp'},seedance:{label:'Seedance 2.0',mode:'video',model:'seedance_2_0',logo:'assets/ai-brand-logos/seedance.jpeg'},grok:{label:'Grok',mode:'text',model:'grok_4_1',logo:'assets/ai-brand-logos/grok.jpeg'},heygen:{label:'HeyGen Avatar',mode:'video',model:'heygen_avatar_v',logo:''},ideogram:{label:'Ideogram 4.0',mode:'image',model:'ideogram_4_0',logo:'assets/ai-brand-logos/ideogram.png'},recraft:{label:'Recraft V4.1 Pro',mode:'image',model:'recraft_v4_1_pro',logo:'assets/ai-brand-logos/recraft.png'},qwen:{label:'Qwen Image 2 Pro',mode:'image',model:'qwen_image_2_pro',logo:''},'nano-banana':{label:'Nano Banana 2',mode:'image',model:'nano_banana_2',logo:'assets/ai-brand-logos/nano-banana.png'},veo:{label:'Veo 3.1',mode:'video',model:'veo_3_1',logo:'assets/ai-brand-logos/google.jpeg'}};
+  const BRAND_GENERATORS={openai:{get label(){return __svLocaleText("ui.8b7d1a3187ab355d",null,"OpenAI");},mode:'image',model:'gpt_image_2',logo:'assets/ai-brand-logos/openai.png'},gemini:{get label(){return __svLocaleText("ui.f6ece80b88d6dfbd",null,"Gemini");},mode:'text',model:'gemini_3_1_pro',logo:'assets/ai-brand-logos/gemini.webp'},flux:{get label(){return __svLocaleText("ui.3138278a6b852755",null,"FLUX");},mode:'image',model:'flux_2',logo:''},kling:{get label(){return __svLocaleText("ui.e3c1f8c797987709",null,"Kling AI");},mode:'video',model:'kling_3_0',logo:'assets/ai-brand-logos/kling.png'},runway:{get label(){return __svLocaleText("ui.b735ff99e5252936",null,"Runway");},mode:'video',model:'runway_gen4_5',logo:'assets/ai-brand-logos/runway.png'},suno:{get label(){return __svLocaleText("ui.4c57d8f0e66cbc66",null,"Suno");},mode:'music',model:'suno_chirp_5_5',logo:'assets/ai-brand-logos/suno.png',headerVideo:'assets/brand-generators/suno-header.mp4'},elevenlabs:{get label(){return __svLocaleText("ui.91268016fe6765ef",null,"ElevenLabs");},mode:'voice',model:'elevenlabs_eleven_v3',logo:'assets/ai-brand-logos/elevenlabs.jpeg'},seedream:{get label(){return __svLocaleText("ui.49d28dc4b1f7f387",null,"Seedream 5.0 Pro");},mode:'image',model:'seedream_5_0_pro',logo:'assets/ai-brand-logos/seedream.webp'},seedance:{get label(){return __svLocaleText("ui.0d0c774dfa865d69",null,"Seedance 2.0");},mode:'video',model:'seedance_2_0',logo:'assets/ai-brand-logos/seedance.jpeg'},grok:{get label(){return __svLocaleText("ui.dca61d32363b091b",null,"Grok");},mode:'text',model:'grok_4_1',logo:'assets/ai-brand-logos/grok.jpeg'},heygen:{get label(){return __svLocaleText("ui.9cf55586d3e06424",null,"HeyGen Avatar");},mode:'video',model:'heygen_avatar_v',logo:''},ideogram:{get label(){return __svLocaleText("ui.4237233ef44978f9",null,"Ideogram 4.0");},mode:'image',model:'ideogram_4_0',logo:'assets/ai-brand-logos/ideogram.png'},recraft:{get label(){return __svLocaleText("ui.f46b9603d9b4d5ec",null,"Recraft V4.1 Pro");},mode:'image',model:'recraft_v4_1_pro',logo:'assets/ai-brand-logos/recraft.png'},qwen:{get label(){return __svLocaleText("ui.045e3fef909be676",null,"Qwen Image 2 Pro");},mode:'image',model:'qwen_image_2_pro',logo:''},'nano-banana':{get label(){return __svLocaleText("ui.106c9b152aad4f12",null,"Nano Banana 2");},mode:'image',model:'nano_banana_2',logo:'assets/ai-brand-logos/nano-banana.png'},veo:{get label(){return __svLocaleText("ui.29ef3d4c2c3e00dc",null,"Veo 3.1");},mode:'video',model:'veo_3_1',logo:'assets/ai-brand-logos/google.jpeg'}};
   const BRAND_MUSIC_FALLBACK=[
-    {title:'Pop & Vocal',genre:'Pop',coverUrl:'assets/hero-ai/suno.jpg'},
-    {title:'Ambient',genre:'Ambient',coverUrl:'assets/hero-ai/gemini.jpg'},
-    {title:'Cinematic',genre:'Cinematic',coverUrl:'assets/hero-ai/seedream.jpg'},
-    {title:'Hip-Hop',genre:'Hip-Hop',coverUrl:'assets/hero-ai/grok.jpg'},
-    {title:'Electronic',genre:'Electronic',coverUrl:'assets/knowledge-center/music.png'}
+    {get title(){return __svLocaleText("ui.7fb5dd31de6845b7",null,"Pop & Vocal");},genre:'Pop',coverUrl:'assets/hero-ai/suno.jpg'},
+    {get title(){return __svLocaleText("detail.ambient",null,"Ambient");},genre:'Ambient',coverUrl:'assets/hero-ai/gemini.jpg'},
+    {get title(){return __svLocaleText("edit.cinematic",null,"Cinematic");},genre:'Cinematic',coverUrl:'assets/hero-ai/seedream.jpg'},
+    {get title(){return __svLocaleText("detail.hiphop",null,"Hip-Hop");},genre:'Hip-Hop',coverUrl:'assets/hero-ai/grok.jpg'},
+    {get title(){return __svLocaleText("detail.electronic",null,"Electronic");},genre:'Electronic',coverUrl:'assets/knowledge-center/music.png'}
   ];
   let brandMusicTracks=BRAND_MUSIC_FALLBACK.slice(),brandMusicIndex=0,brandMusicDragStart=0,brandMusicLibraryLoaded=false;
-  function brandMusicShowcaseHtml(){const genres=[['pop','Pop'],['rock','Rock'],['rap','Rap'],['jazz','Jazz'],['soul','Soul'],['rnb','R&B']];return '<section class="brand-music-showcase"><div class="brand-music-genres">'+genres.map((genre,index)=>'<button type="button" class="'+(musicState.genre===genre[0]||index===0&&musicState.genre==='auto'?'is-active':'')+'" onclick="SYLVEX.selectBrandMusicGenre(\''+genre[0]+'\',this)">'+genre[1]+'</button>').join('')+'</div><div class="brand-music-slider" id="brandMusicSlider"><button type="button" class="brand-music-nav prev" onclick="SYLVEX.moveBrandMusic(-1)" aria-label="Предыдущий">‹</button>'+brandMusicTracks.map((track,index)=>'<button type="button" class="brand-music-card" data-brand-track="'+index+'" onclick="SYLVEX.selectBrandMusic('+index+',true)"><img src="'+S.escapeHtml(track.coverUrl||'assets/knowledge-center/music.png')+'" alt=""><span>'+S.escapeHtml(track.genre||track.title)+'</span></button>').join('')+'<button type="button" class="brand-music-nav next" onclick="SYLVEX.moveBrandMusic(1)" aria-label="Следующий">›</button></div><div class="brand-music-player" id="brandMusicPlayer"><span class="brand-music-player-bg"></span><div class="brand-music-player-inner"><span class="brand-music-cover"><img alt=""></span><div class="brand-music-player-body"><b>Выберите трек</b><div class="brand-music-timeline"><time data-brand-time>00:00</time><input type="range" min="0" max="100" value="0" step="0.1" oninput="SYLVEX.seekBrandMusic(this.value)" aria-label="Позиция трека"><time data-brand-duration>00:00</time></div><div class="brand-music-controls"><button type="button" onclick="SYLVEX.toggleBrandMusicRepeat(this)" aria-label="Повтор">↻</button><button type="button" onclick="SYLVEX.moveBrandMusic(-1,true)" aria-label="Предыдущий">◀</button><button type="button" class="brand-music-play" onclick="SYLVEX.toggleBrandMusic()" aria-label="Воспроизвести">▶</button><button type="button" onclick="SYLVEX.moveBrandMusic(1,true)" aria-label="Следующий">▶</button><button type="button" onclick="SYLVEX.shuffleBrandMusic()" aria-label="Перемешать">⌁</button></div></div></div><audio preload="metadata"></audio></div></section>'}
+  function brandMusicShowcaseHtml(){const genres=[['pop','Pop'],['rock','Rock'],['rap','Rap'],['jazz','Jazz'],['soul','Soul'],['rnb','R&B']];return ("<section class=\"brand-music-showcase\"><div class=\"brand-music-genres\">"+(genres.map((genre,index)=>'<button type="button" class="'+(musicState.genre===genre[0]||index===0&&musicState.genre==='auto'?'is-active':'')+'" onclick="SYLVEX.selectBrandMusicGenre(\''+genre[0]+'\',this)">'+genre[1]+'</button>').join(''))+"</div><div class=\"brand-music-slider\" id=\"brandMusicSlider\"><button type=\"button\" class=\"brand-music-nav prev\" onclick=\"SYLVEX.moveBrandMusic(-1)\" aria-label=\"Предыдущий\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;copy.previous&quot;}\">‹</button>"+(brandMusicTracks.map((track,index)=>("<button type=\"button\" class=\"brand-music-card\" data-brand-track=\""+(index)+"\" onclick=\"SYLVEX.selectBrandMusic("+(index)+",true)\"><img src=\""+(S.escapeHtml(track.coverUrl||'assets/knowledge-center/music.png'))+"\" alt=\"\"><span>"+(S.escapeHtml(track.genre||track.title))+"</span></button>")).join(''))+"<button type=\"button\" class=\"brand-music-nav next\" onclick=\"SYLVEX.moveBrandMusic(1)\" aria-label=\"Следующий\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;nav.next&quot;}\">›</button></div><div class=\"brand-music-player\" id=\"brandMusicPlayer\"><span class=\"brand-music-player-bg\"></span><div class=\"brand-music-player-inner\"><span class=\"brand-music-cover\"><img alt=\"\"></span><div class=\"brand-music-player-body\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.choose_track&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите трек</b><div class=\"brand-music-timeline\"><time data-brand-time>00:00</time><input type=\"range\" min=\"0\" max=\"100\" value=\"0\" step=\"0.1\" oninput=\"SYLVEX.seekBrandMusic(this.value)\" aria-label=\"Позиция трека\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;wf.track_position&quot;}\"><time data-brand-duration>00:00</time></div><div class=\"brand-music-controls\"><button type=\"button\" onclick=\"SYLVEX.toggleBrandMusicRepeat(this)\" aria-label=\"Повтор\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.4096048ce15717d2&quot;}\">↻</button><button type=\"button\" onclick=\"SYLVEX.moveBrandMusic(-1,true)\" aria-label=\"Предыдущий\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;copy.previous&quot;}\">◀</button><button type=\"button\" class=\"brand-music-play\" onclick=\"SYLVEX.toggleBrandMusic()\" aria-label=\"Воспроизвести\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;copy.play&quot;}\">▶</button><button type=\"button\" onclick=\"SYLVEX.moveBrandMusic(1,true)\" aria-label=\"Следующий\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;nav.next&quot;}\">▶</button><button type=\"button\" onclick=\"SYLVEX.shuffleBrandMusic()\" aria-label=\"Перемешать\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;edit.shuffle&quot;}\">⌁</button></div></div></div><audio preload=\"metadata\"></audio></div></section>")}
   function updateBrandMusicSlider(){const cards=Array.from(document.querySelectorAll('.brand-music-card')),count=cards.length;if(!count)return;cards.forEach((card,index)=>{let offset=index-brandMusicIndex;if(offset>count/2)offset-=count;if(offset<-count/2)offset+=count;card.dataset.pos=String(Math.max(-2,Math.min(2,offset)));card.classList.toggle('is-active',offset===0)})}
   function renderBrandMusicShowcase(){document.querySelector('.brand-music-showcase')?.remove();const chat=document.getElementById('chatArea');if(!chat)return;chat.insertAdjacentHTML('beforebegin',brandMusicShowcaseHtml());const slider=document.getElementById('brandMusicSlider');if(slider){slider.addEventListener('pointerdown',event=>{brandMusicDragStart=event.clientX;slider.setPointerCapture?.(event.pointerId)});slider.addEventListener('pointerup',event=>{const distance=event.clientX-brandMusicDragStart;if(Math.abs(distance)>35)moveBrandMusic(distance<0?1:-1)});slider.addEventListener('wheel',event=>{if(Math.abs(event.deltaX)<12)return;event.preventDefault();moveBrandMusic(event.deltaX>0?1:-1)},{passive:false})}updateBrandMusicSlider();selectBrandMusic(brandMusicIndex,false);loadBrandMusicLibrary()}
   async function loadBrandMusicLibrary(){if(brandMusicLibraryLoaded)return;brandMusicLibraryLoaded=true;try{const response=await fetch('/api/public/prostudio/gallery?telegram_id='+encodeURIComponent(getTelegramId()||0)+'&limit=100',{cache:'no-store'}),data=await response.json(),tracks=(Array.isArray(data.items)?data.items:[]).filter(item=>{const type=String(item.type||'').toLowerCase(),source=String(item.provider||'')+' '+String(item.model||'');return !!item.media_url&&(type==='music'||(type==='audio'&&/suno|chirp/i.test(source)))}).map(item=>({title:String(item.title||item.prompt||'Трек Suno').slice(0,80),genre:item.genre||'Suno',audioUrl:item.media_url,coverUrl:item.preview_url||'assets/hero-ai/suno.jpg'}));if(!tracks.length||document.body.dataset.brandGenerator!=='suno')return;brandMusicTracks=tracks.concat(BRAND_MUSIC_FALLBACK);brandMusicIndex=0;renderBrandMusicShowcase()}catch(_){}}
   function formatBrandMusicTime(value){const seconds=Math.max(0,Math.floor(Number(value)||0));return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
-  function selectBrandMusic(index,play){const count=brandMusicTracks.length;if(!count)return;brandMusicIndex=(Number(index)+count)%count;updateBrandMusicSlider();const track=brandMusicTracks[brandMusicIndex],player=document.getElementById('brandMusicPlayer'),audio=player?.querySelector('audio');if(!player||!audio)return;player.querySelector('b').textContent=track.title||track.genre||'Suno';const cover=track.coverUrl||'assets/knowledge-center/music.png';player.querySelector('.brand-music-cover img').src=cover;player.style.setProperty('--brand-music-cover','url("'+String(cover).replace(/["\\]/g,'')+'")');if(audio.dataset.src!==String(track.audioUrl||'')){audio.pause();audio.src=track.audioUrl||'';audio.dataset.src=track.audioUrl||'';audio.load()}audio.ontimeupdate=()=>{const range=player.querySelector('input'),duration=audio.duration||0;range.value=duration?String(audio.currentTime/duration*100):'0';player.querySelector('[data-brand-time]').textContent=formatBrandMusicTime(audio.currentTime);player.querySelector('[data-brand-duration]').textContent=formatBrandMusicTime(duration)};audio.onplay=()=>{player.querySelector('.brand-music-play').textContent='Ⅱ'};audio.onpause=()=>{player.querySelector('.brand-music-play').textContent='▶'};if(play&&track.audioUrl)audio.play().catch(()=>{})}
+  function selectBrandMusic(index,play){const count=brandMusicTracks.length;if(!count)return;brandMusicIndex=(Number(index)+count)%count;updateBrandMusicSlider();const track=brandMusicTracks[brandMusicIndex],player=document.getElementById('brandMusicPlayer'),audio=player?.querySelector('audio');if(!player||!audio)return;__svLocaleAssign(player.querySelector('b'),"textContent",()=>(track.title||track.genre||__svLocaleText("ui.4c57d8f0e66cbc66",null,"Suno")));const cover=track.coverUrl||'assets/knowledge-center/music.png';player.querySelector('.brand-music-cover img').src=cover;player.style.setProperty('--brand-music-cover','url("'+String(cover).replace(/["\\]/g,'')+'")');if(audio.dataset.src!==String(track.audioUrl||'')){audio.pause();audio.src=track.audioUrl||'';audio.dataset.src=track.audioUrl||'';audio.load()}audio.ontimeupdate=()=>{const range=player.querySelector('input'),duration=audio.duration||0;range.value=duration?String(audio.currentTime/duration*100):'0';player.querySelector('[data-brand-time]').textContent=formatBrandMusicTime(audio.currentTime);player.querySelector('[data-brand-duration]').textContent=formatBrandMusicTime(duration)};audio.onplay=()=>{player.querySelector('.brand-music-play').textContent='Ⅱ'};audio.onpause=()=>{player.querySelector('.brand-music-play').textContent='▶'};if(play&&track.audioUrl)audio.play().catch(()=>{})}
   function moveBrandMusic(direction,play){selectBrandMusic(brandMusicIndex+(Number(direction)||0),!!play)}
   function toggleBrandMusic(){const audio=document.querySelector('#brandMusicPlayer audio');if(!audio||!audio.src)return;if(audio.paused)audio.play().catch(()=>{});else audio.pause()}
   function seekBrandMusic(percent){const audio=document.querySelector('#brandMusicPlayer audio');if(audio&&Number.isFinite(audio.duration))audio.currentTime=audio.duration*(Number(percent)||0)/100}
@@ -17732,7 +17473,7 @@ function imageModelButton(model) {
     const logo=config.logo?'<img src="'+S.escapeHtml(config.logo)+'" alt="">':'<span class="brand-presentation-mark"></span>';
     page.dataset.brand=key;
     page.style.setProperty('--brand-presentation-art','url("assets/hero-ai/'+String(key).replace(/[^a-z0-9-]/g,'')+'.jpg")');
-    page.innerHTML='<section><button class="brand-presentation-close" type="button" onclick="SYLVEX.closeBrandPresentation(event)" aria-label="Закрыть">×</button><div class="brand-presentation-content"><div class="brand-presentation-logo">'+logo+'</div><small>SYLVEX × '+S.escapeHtml(config.label)+'</small><h1>'+S.escapeHtml(config.label)+'</h1><p>'+S.escapeHtml(BRAND_PRESENTATION_COPY[key]||'Откройте выбранную AI-модель в стандартном пространстве SYLVEX Pro Studio.')+'</p><button class="brand-presentation-open" type="button" onclick="SYLVEX.launchBrandProStudio(event,\''+S.escapeHtml(key)+'\')">Открыть '+S.escapeHtml(config.label)+' в Pro Studio</button></div></section>';
+    page.innerHTML=("<section><button class=\"brand-presentation-close\" type=\"button\" onclick=\"SYLVEX.closeBrandPresentation(event)\" aria-label=\"Закрыть\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button><div class=\"brand-presentation-content\"><div class=\"brand-presentation-logo\">"+(logo)+"</div><small data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.25cccdcbaa7a277c&quot;,&quot;source&quot;:&quot;SYLVEX × {value1}&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">SYLVEX × "+(S.escapeHtml(config.label))+"</small><h1>"+(S.escapeHtml(config.label))+"</h1><p>"+(S.escapeHtml(BRAND_PRESENTATION_COPY[key]||'Откройте выбранную AI-модель в стандартном пространстве SYLVEX Pro Studio.'))+"</p><button class=\"brand-presentation-open\" type=\"button\" onclick=\"SYLVEX.launchBrandProStudio(event,'"+(S.escapeHtml(key))+"')\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.5249313ca010d1c2&quot;,&quot;source&quot;:&quot;Открыть {value5} в Pro Studio&quot;,&quot;variable&quot;:&quot;value5&quot;}}\">Открыть "+(S.escapeHtml(config.label))+" в Pro Studio</button></div></section>");
     page.classList.add('show');
   }
   function launchBrandProStudio(event,key){
@@ -17748,41 +17489,41 @@ function imageModelButton(model) {
   }
   function closeBrandGenerator(event){if(event){event.preventDefault();event.stopPropagation()}document.querySelectorAll('#chatArea .brand-generator-old').forEach(item=>item.classList.remove('brand-generator-old'));document.querySelector('#brandMusicPlayer audio')?.pause();document.body.classList.remove('brand-generator-active');delete document.body.dataset.brandGenerator;document.querySelector('.brand-generator-head')?.remove();document.querySelector('.brand-music-showcase')?.remove();switchView('home')}
   const APP_MENU_SEARCH_ITEMS=[
-    {title:'Главная',note:'Главный экран Mini App',action:'home'},
-    {title:'Pro Studio',note:'Генерация изображений, видео, музыки, голоса и текста',action:'tools'},
-    {title:'Pro Studio — Сетка',note:'Цепочки связанных генераций',action:'grid'},
-    {title:'Профиль',note:'Данные пользователя и статистика',action:'profile'},
-    {title:'История генераций',note:'Все созданные материалы',action:'history'},
-    {title:'Магазин и подписки',note:'Тарифы и пополнение CVX',action:'shop'},
-    {title:'Настройки',note:'Язык, уведомления и оформление',action:'settings'},
-    {title:'Documentation Center',note:'Руководства, модели, функции и цены',action:'docs'},
-    {title:'Поддержка',note:'Связаться с командой SYLVEX',action:'support'},
-    {title:'Политика конфиденциальности',note:'Как SYLVEX обрабатывает данные',action:'privacy'},
-    {title:'Условия использования',note:'Правила использования сервиса',action:'terms'},
-    {title:'Пригласить друзей',note:'Реферальная программа SYLVEX',action:'referrals'},
-    {title:'Версия приложения',note:'Версия и дата обновления',action:'version'}
+    {get title(){return __svLocaleText("nav_home",null,"Главная");},get note(){return __svLocaleText("ui.eb2b6fda4f03e247",null,"Главный экран Mini App");},action:'home'},
+    {get title(){return __svLocaleText("nav_studio",null,"Pro Studio");},get note(){return __svLocaleText("ui.caeaf4e3bbce4e4b",null,"Генерация изображений, видео, музыки, голоса и текста");},action:'tools'},
+    {get title(){return __svLocaleText("ui.6f8eac530a3efcac",null,"Pro Studio — Сетка");},get note(){return __svLocaleText("ui.db093cbe8d7a909c",null,"Цепочки связанных генераций");},action:'grid'},
+    {get title(){return __svLocaleText("profile",null,"Профиль");},get note(){return __svLocaleText("ui.8eac177b6ed4c54e",null,"Данные пользователя и статистика");},action:'profile'},
+    {get title(){return __svLocaleText("gen_history",null,"История генераций");},get note(){return __svLocaleText("actionmore.all_material",null,"Все созданные материалы");},action:'history'},
+    {get title(){return __svLocaleText("ui.d5f0a6a49f6346ce",null,"Магазин и подписки");},get note(){return __svLocaleText("ui.6587521bb1dfd581",null,"Тарифы и пополнение CVX");},action:'shop'},
+    {get title(){return __svLocaleText("nav_settings",null,"Настройки");},get note(){return __svLocaleText("ui.ac8f6357430a6f1b",null,"Язык, уведомления и оформление");},action:'settings'},
+    {get title(){return __svLocaleText("public.docs_center",null,"Documentation Center");},get note(){return __svLocaleText("ui.e251b2aaaaaf67ba",null,"Руководства, модели, функции и цены");},action:'docs'},
+    {get title(){return __svLocaleText("support",null,"Поддержка");},get note(){return __svLocaleText("ui.8ea666fa0e24aa31",null,"Связаться с командой SYLVEX");},action:'support'},
+    {get title(){return __svLocaleText("privacy",null,"Политика конфиденциальности");},get note(){return __svLocaleText("ui.cc89193272a94c67",null,"Как SYLVEX обрабатывает данные");},action:'privacy'},
+    {get title(){return __svLocaleText("terms",null,"Условия использования");},get note(){return __svLocaleText("ui.25842920848ebd99",null,"Правила использования сервиса");},action:'terms'},
+    {get title(){return __svLocaleText("invite",null,"Пригласить друзей");},get note(){return __svLocaleText("ui.7d6730f70fff4f13",null,"Реферальная программа SYLVEX");},action:'referrals'},
+    {get title(){return __svLocaleText("app_version",null,"Версия приложения");},get note(){return __svLocaleText("ui.6a8a484adb49037b",null,"Версия и дата обновления");},action:'version'}
   ];
-  function searchAppMenu(value){const host=document.getElementById('settingsMenuResults'),query=String(value||'').trim().toLocaleLowerCase('ru');if(!host)return;if(!query){host.hidden=true;host.innerHTML='';return}const matches=APP_MENU_SEARCH_ITEMS.filter(item=>(item.title+' '+item.note).toLocaleLowerCase('ru').includes(query)).slice(0,7);host.innerHTML=matches.length?matches.map(item=>'<button type="button" onclick="SYLVEX.openAppMenuSearchResult(\''+item.action+'\')"><span><b>'+S.escapeHtml(item.title)+'</b><small>'+S.escapeHtml(item.note)+'</small></span><i>›</i></button>').join(''):'<p>Ничего не найдено</p>';host.hidden=false}
+  function searchAppMenu(value){const host=document.getElementById('settingsMenuResults'),query=String(value||'').trim().toLocaleLowerCase('ru');if(!host)return;if(!query){host.hidden=true;host.innerHTML='';return}const matches=APP_MENU_SEARCH_ITEMS.filter(item=>(item.title+' '+item.note).toLocaleLowerCase('ru').includes(query)).slice(0,7);host.innerHTML=matches.length?matches.map(item=>("<button type=\"button\" onclick=\"SYLVEX.openAppMenuSearchResult('"+(item.action)+"')\"><span><b>"+(S.escapeHtml(item.title))+"</b><small>"+(S.escapeHtml(item.note))+"</small></span><i>›</i></button>")).join(''):"<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.480fae1c4bc97f4b&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Ничего не найдено</p>";host.hidden=false}
   function openAppMenuSearchResult(action){const input=document.getElementById('settingsMenuSearch'),host=document.getElementById('settingsMenuResults');if(input)input.value='';if(host){host.hidden=true;host.innerHTML=''}if(['home','tools','profile','history','shop','settings'].includes(action)){switchView(action);return}if(action==='grid'){switchView('tools');setStudioLayout('grid');return}if(action==='docs'){window.location.href='docs.html';return}if(action==='privacy'){window.location.href='privacy.html';return}if(action==='terms'){window.location.href='terms.html';return}if(action==='support'){openSupport();return}if(action==='referrals'){openReferrals();return}if(action==='version')openAppVersion()}
   function openAppVersion(){const modal=document.getElementById('appVersionModal');if(!modal)return;modal.hidden=false;requestAnimationFrame(()=>modal.classList.add('show'))}
   function closeAppVersion(event){if(event){event.preventDefault();event.stopPropagation()}const modal=document.getElementById('appVersionModal');if(!modal)return;modal.classList.remove('show');window.setTimeout(()=>{if(!modal.classList.contains('show'))modal.hidden=true},180)}
   const CREATIVE_CATALOGS = {
-    image:{title:'Каталог изображений',lead:'Референсы, стили, форматы и инструменты',groups:[['Живые референсы',[['photo','Галерея фото','Полный каталог готовых изображений'],['portrait','Портрет','Editorial portrait, natural skin, cinematic light'],['product','Предметное фото','Premium product photography, clean studio light'],['interior','Интерьер','Modern interior, realistic materials, architectural light']]],['Стили',[['cinematic','Кино','Cinematic still, dramatic light, film color grading'],['anime','Anime','Premium anime illustration, detailed background'],['realism','Фотореализм','Ultra realistic photography, authentic details'],['3d','3D','High-end 3D render, detailed materials'],['watercolor','Акварель','Elegant watercolor painting, textured paper'],['fashion','Fashion','High fashion editorial, magazine composition']]],['Форматы',[['square','1:1','Square social media composition'],['portrait-format','9:16','Vertical stories and reels composition'],['post-format','4:5','Vertical social post composition'],['wide-format','16:9','Wide cinematic composition']]],['Лого и тату',[['logo','Логотипы','Размещение и варианты логотипа'],['tattoo','Татуировки','Варианты и реалистичная примерка'],['remove_bg','Удаление фона','Чистое отделение объекта'],['try_on','Try On','Примерка одежды по референсам']]]]},
-    music:{title:'Каталог музыки',lead:'Жанры, настроение, вокал и музыкальные идеи',groups:[['Жанры',[['pop','Pop','Modern radio pop, memorable chorus'],['hiphop','Hip-Hop','Modern hip-hop, deep bass, crisp drums'],['electronic','Electronic','Atmospheric synths, energetic rhythm'],['rock','Rock','Powerful rock, live drums and guitars'],['cinematic-music','Cinematic','Epic orchestral cinematic score'],['ambient','Ambient','Calm soundscape and soft textures']]],['Настроение',[['happy','Светлое','Uplifting, bright and optimistic song'],['dark','Тёмное','Dark mysterious emotional atmosphere'],['romantic','Романтика','Warm intimate romantic melody'],['energetic','Энергия','Fast energetic anthem']]],['Форматы',[['instrumental','Инструментал','Instrumental only, no vocals'],['song','Песня','Complete song with expressive vocal'],['jingle','Джингл','Short memorable commercial jingle'],['soundtrack','Саундтрек','Soundtrack for visual storytelling']]]]},
-    text:{title:'Каталог текстов',lead:'Готовые структуры для контента и бизнеса',groups:[['Форматы',[['post','Пост','Напиши структурированный пост для социальной сети на тему:'],['article','Статья','Напиши подробную экспертную статью на тему:'],['script','Сценарий','Создай динамичный сценарий короткого видео:'],['ad','Реклама','Создай убедительный рекламный текст:'],['story','История','Напиши эмоциональную историю:'],['email','Письмо','Подготовь профессиональное деловое письмо:']]]]},
-    code:{title:'Code & Build',lead:'Разработка, проверка и улучшение кода',groups:[['Задачи',[['build','Создать','Реализуй функцию по техническому заданию:'],['review','Code review','Проведи тщательный code review:'],['fix','Исправить','Найди ошибку и предложи безопасное исправление:'],['refactor','Рефакторинг','Улучши структуру кода без изменения поведения:'],['tests','Тесты','Напиши полный набор тестов:'],['explain','Объяснение','Объясни следующий код простым языком:']]]]},
-    research:{title:'Research Assistant',lead:'Исследование, сравнение и анализ',groups:[['Режимы',[['summary','Резюме','Сделай точное структурированное резюме:'],['compare','Сравнение','Сравни варианты по фактам, выгодам и рискам:'],['sources','Источники','Проанализируй надёжность источников:'],['plan','План','Составь подробный план исследования:'],['facts','Факты','Проверь фактические утверждения:'],['report','Отчёт','Подготовь профессиональный аналитический отчёт:']]]]},
-    vision:{title:'Vision & Analysis',lead:'Анализ изображений, дизайна и документов',groups:[['Инструменты',[['describe','Описание','Подробно опиши изображение и визуальный стиль'],['extract','Текст','Извлеки весь текст и сохрани структуру'],['design','Дизайн','Проанализируй дизайн, цвета и типографику'],['compare-vision','Сравнение','Сравни изображения и перечисли различия'],['document','Документ','Выдели ключевые положения документа'],['photo','Референсы','Открыть полный каталог изображений']]]]},
+    image:{get title(){return __svLocaleText("guide.image_catalog",null,"Каталог изображений");},lead:'Референсы, стили, форматы и инструменты',groups:[['Живые референсы',[['photo','Галерея фото','Полный каталог готовых изображений'],['portrait','Портрет','Editorial portrait, natural skin, cinematic light'],['product','Предметное фото','Premium product photography, clean studio light'],['interior','Интерьер','Modern interior, realistic materials, architectural light']]],['Стили',[['cinematic','Кино','Cinematic still, dramatic light, film color grading'],['anime','Anime','Premium anime illustration, detailed background'],['realism','Фотореализм','Ultra realistic photography, authentic details'],['3d','3D','High-end 3D render, detailed materials'],['watercolor','Акварель','Elegant watercolor painting, textured paper'],['fashion','Fashion','High fashion editorial, magazine composition']]],['Форматы',[['square','1:1','Square social media composition'],['portrait-format','9:16','Vertical stories and reels composition'],['post-format','4:5','Vertical social post composition'],['wide-format','16:9','Wide cinematic composition']]],['Лого и тату',[['logo','Логотипы','Размещение и варианты логотипа'],['tattoo','Татуировки','Варианты и реалистичная примерка'],['remove_bg','Удаление фона','Чистое отделение объекта'],['try_on','Try On','Примерка одежды по референсам']]]]},
+    music:{get title(){return __svLocaleText("ui.65ff22fb233ebb47",null,"Каталог музыки");},lead:'Жанры, настроение, вокал и музыкальные идеи',groups:[['Жанры',[['pop','Pop','Modern radio pop, memorable chorus'],['hiphop','Hip-Hop','Modern hip-hop, deep bass, crisp drums'],['electronic','Electronic','Atmospheric synths, energetic rhythm'],['rock','Rock','Powerful rock, live drums and guitars'],['cinematic-music','Cinematic','Epic orchestral cinematic score'],['ambient','Ambient','Calm soundscape and soft textures']]],['Настроение',[['happy','Светлое','Uplifting, bright and optimistic song'],['dark','Тёмное','Dark mysterious emotional atmosphere'],['romantic','Романтика','Warm intimate romantic melody'],['energetic','Энергия','Fast energetic anthem']]],['Форматы',[['instrumental','Инструментал','Instrumental only, no vocals'],['song','Песня','Complete song with expressive vocal'],['jingle','Джингл','Short memorable commercial jingle'],['soundtrack','Саундтрек','Soundtrack for visual storytelling']]]]},
+    text:{get title(){return __svLocaleText("ui.cff20a82a3b9c4de",null,"Каталог текстов");},lead:'Готовые структуры для контента и бизнеса',groups:[['Форматы',[['post','Пост','Напиши структурированный пост для социальной сети на тему:'],['article','Статья','Напиши подробную экспертную статью на тему:'],['script','Сценарий','Создай динамичный сценарий короткого видео:'],['ad','Реклама','Создай убедительный рекламный текст:'],['story','История','Напиши эмоциональную историю:'],['email','Письмо','Подготовь профессиональное деловое письмо:']]]]},
+    code:{get title(){return __svLocaleText("ui.204d174fa200c14d",null,"Code & Build");},lead:'Разработка, проверка и улучшение кода',groups:[['Задачи',[['build','Создать','Реализуй функцию по техническому заданию:'],['review','Code review','Проведи тщательный code review:'],['fix','Исправить','Найди ошибку и предложи безопасное исправление:'],['refactor','Рефакторинг','Улучши структуру кода без изменения поведения:'],['tests','Тесты','Напиши полный набор тестов:'],['explain','Объяснение','Объясни следующий код простым языком:']]]]},
+    research:{get title(){return __svLocaleText("ui.0195f308f8bffb07",null,"Research Assistant");},lead:'Исследование, сравнение и анализ',groups:[['Режимы',[['summary','Резюме','Сделай точное структурированное резюме:'],['compare','Сравнение','Сравни варианты по фактам, выгодам и рискам:'],['sources','Источники','Проанализируй надёжность источников:'],['plan','План','Составь подробный план исследования:'],['facts','Факты','Проверь фактические утверждения:'],['report','Отчёт','Подготовь профессиональный аналитический отчёт:']]]]},
+    vision:{get title(){return __svLocaleText("ui.80ca2c563b7a5ae1",null,"Vision & Analysis");},lead:'Анализ изображений, дизайна и документов',groups:[['Инструменты',[['describe','Описание','Подробно опиши изображение и визуальный стиль'],['extract','Текст','Извлеки весь текст и сохрани структуру'],['design','Дизайн','Проанализируй дизайн, цвета и типографику'],['compare-vision','Сравнение','Сравни изображения и перечисли различия'],['document','Документ','Выдели ключевые положения документа'],['photo','Референсы','Открыть полный каталог изображений']]]]},
   };
   function creativeCatalogIcon(){return '<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>'}
-  function openCreativeCatalog(kind){const data=CREATIVE_CATALOGS[kind]||CREATIVE_CATALOGS.image;let modal=document.getElementById('creativeCatalogModal');if(!modal){modal=document.createElement('div');modal.id='creativeCatalogModal';modal.className='creative-catalog';modal.onclick=closeCreativeCatalog;document.body.appendChild(modal)}modal.innerHTML='<section onclick="event.stopPropagation()"><header><div><small>SYLVEX Catalog</small><h2>'+S.escapeHtml(data.title)+'</h2><p>'+S.escapeHtml(data.lead)+'</p></div><button onclick="SYLVEX.closeCreativeCatalog(event)">×</button></header><main>'+data.groups.map(group=>'<div class="creative-group"><h3>'+S.escapeHtml(group[0])+'</h3><div>'+group[1].map(item=>'<button onclick="SYLVEX.useCreativeCatalogItem(event,\''+S.escapeHtml(kind)+'\',\''+S.escapeHtml(item[0])+'\',\''+S.escapeHtml(item[2])+'\')"><i>'+creativeCatalogIcon()+'</i><span><b>'+S.escapeHtml(item[1])+'</b><small>'+S.escapeHtml(item[2])+'</small></span></button>').join('')+'</div></div>').join('')+'</main></section>';modal.classList.add('show')}
+  function openCreativeCatalog(kind){const data=CREATIVE_CATALOGS[kind]||CREATIVE_CATALOGS.image;let modal=document.getElementById('creativeCatalogModal');if(!modal){modal=document.createElement('div');modal.id='creativeCatalogModal';modal.className='creative-catalog';modal.onclick=closeCreativeCatalog;document.body.appendChild(modal)}modal.innerHTML=("<section onclick=\"event.stopPropagation()\"><header><div><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;public.catalog&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">SYLVEX Catalog</small><h2>"+(S.escapeHtml(data.title))+"</h2><p>"+(S.escapeHtml(data.lead))+"</p></div><button onclick=\"SYLVEX.closeCreativeCatalog(event)\">×</button></header><main>"+(data.groups.map(group=>("<div class=\"creative-group\"><h3>"+(S.escapeHtml(group[0]))+"</h3><div>"+(group[1].map(item=>("<button onclick=\"SYLVEX.useCreativeCatalogItem(event,'"+(S.escapeHtml(kind))+"','"+(S.escapeHtml(item[0]))+"','"+(S.escapeHtml(item[2]))+"')\"><i>"+(creativeCatalogIcon())+"</i><span><b>"+(S.escapeHtml(item[1]))+"</b><small>"+(S.escapeHtml(item[2]))+"</small></span></button>")).join(''))+"</div></div>")).join(''))+"</main></section>");modal.classList.add('show')}
   function closeCreativeCatalog(event){if(event){event.preventDefault();event.stopPropagation()}document.getElementById('creativeCatalogModal')?.classList.remove('show')}
   function useCreativeCatalogItem(event,kind,key,prompt){if(event){event.preventDefault();event.stopPropagation()}closeCreativeCatalog();if(key==='photo'){openPhotoCatalog();return}if(['logo','tattoo','remove_bg','try_on'].includes(key)){openPhotoToolModal(null,key);return}const mode=kind==='image'||kind==='vision'?'image':kind==='music'?'music':'text';switchView('tools');updateComposerMode(mode);if(mode==='music'&&['pop','hiphop','electronic','rock','ambient'].includes(key))musicState.genre=key;window.setTimeout(()=>{const input=document.getElementById('chatInput');if(input){input.value=prompt;autoGrow(input);input.focus()}if(mode==='image')renderImageControls();if(mode==='music')renderMusicControls();updateSendButton()},80)}
   function openHomeQuickTool(event, key) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
     openPhotoToolModal(event, key);
   }
-  function homeQuickCardHtml(item) { const media=item.video?'<video src="'+item.video+'" muted loop autoplay playsinline preload="metadata"></video>':'<img src="'+item.image+'" alt="" loading="eager" decoding="async" fetchpriority="high">';return '<button class="home-quick-card" type="button" data-tool="'+item.key+'"><span class="home-quick-preview">'+media+'</span><span class="home-quick-copy"><b>'+item.title+'</b><small>'+item.note+'</small></span><i>›</i></button>'; }
+  function homeQuickCardHtml(item) { const media=item.video?'<video src="'+item.video+'" muted loop autoplay playsinline preload="metadata"></video>':'<img src="'+item.image+'" alt="" loading="eager" decoding="async" fetchpriority="high">';return ("<button class=\"home-quick-card\" type=\"button\" data-tool=\""+(item.key)+"\"><span class=\"home-quick-preview\">"+(media)+"</span><span class=\"home-quick-copy\"><b>"+(item.title)+"</b><small>"+(item.note)+"</small></span><i>›</i></button>"); }
   function moveHomeQuickTools(direction) {
     const host=document.getElementById('homeHist'),track=host&&host.querySelector('.home-quick-track');if(!track)return;
     const tools=homeQuickTools();
@@ -17793,7 +17534,7 @@ function imageModelButton(model) {
   function renderHomeQuickTools() {
     const host=document.getElementById('homeHist');if(!host)return;
     const tools=homeQuickTools();
-    host.innerHTML='<div class="home-quick-track">'+tools.map(homeQuickCardHtml).join('')+'</div><div class="home-quick-dots">'+tools.map((_,index)=>'<span class="'+(index===homeQuickOffset?'active':'')+'"></span>').join('')+'</div>';
+    host.innerHTML=("<div class=\"home-quick-track\">"+(tools.map(homeQuickCardHtml).join(''))+"</div><div class=\"home-quick-dots\">"+(tools.map((_,index)=>'<span class="'+(index===homeQuickOffset?'active':'')+'"></span>').join(''))+"</div>");
     if(!host.dataset.swipeBound){host.dataset.swipeBound='1';
       host.addEventListener('pointerdown',event=>{if(event.pointerType!=='mouse')return;const track=host.querySelector('.home-quick-track');if(!track)return;homeQuickDragStart=event.clientX;homeQuickDragScrollStart=track.scrollLeft;homeQuickDragging=true;homeQuickMoved=false;host.setPointerCapture(event.pointerId);host.classList.add('is-dragging');clearInterval(homeQuickTimer);homeQuickTimer=null});
       host.addEventListener('pointermove',event=>{if(!homeQuickDragging)return;const track=host.querySelector('.home-quick-track');if(!track)return;const dx=event.clientX-homeQuickDragStart;if(Math.abs(dx)>4)homeQuickMoved=true;track.scrollLeft=homeQuickDragScrollStart-dx});
@@ -17831,34 +17572,27 @@ function imageModelButton(model) {
   function renderProfileGallery() {
     const host = document.getElementById('fullHist'); if (!host) return;
     const items = profileGalleryItems.filter((item) => profileGalleryFilter === 'all' || normalizeGalleryType(item.type) === profileGalleryFilter);
-    if (!items.length) { host.innerHTML = '<div class="profile-gallery-state">Здесь появятся ваши завершённые генерации.</div>'; return; }
+    if (!items.length) { host.innerHTML = "<div class=\"profile-gallery-state\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3cbf5feb5e55dc3c&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Здесь появятся ваши завершённые генерации.</div>"; return; }
     host.innerHTML = items.map((item) => {
       const type = normalizeGalleryType(item.type), id = String(item.id), media = String(item.media_url || ''), preview = String(item.preview_url || media || '');
       const galleryImageUrls = Array.isArray(item.media_urls) ? item.media_urls.filter(Boolean) : [];
       const title = String(item.prompt || item.text || 'Генерация').trim().slice(0, 90);
       let visual = '';
       if (type === 'image' && preview) visual = '<img src="' + S.escapeHtml(preview) + '" alt="" loading="lazy">';
-      else if (type === 'video' && media) visual = '<video src="' + S.escapeHtml(media) + '" muted playsinline preload="metadata"></video><span class="profile-gallery-play">' + profileGalleryIcon('video') + '</span>';
-      else visual = '<div class="profile-gallery-placeholder">' + profileGalleryIcon(type) + '<span>' + S.escapeHtml(type === 'music' ? 'Музыка' : type === 'voice' ? 'Озвучка' : 'Текст') + '</span></div>';
+      else if (type === 'video' && media) visual = ("<video src=\""+(S.escapeHtml(media))+"\" muted playsinline preload=\"metadata\"></video><span class=\"profile-gallery-play\">"+(profileGalleryIcon('video'))+"</span>");
+      else visual = ("<div class=\"profile-gallery-placeholder\">"+(profileGalleryIcon(type))+"<span>"+(S.escapeHtml(type === 'music' ? 'Музыка' : type === 'voice' ? 'Озвучка' : 'Текст'))+"</span></div>");
       const viewAttrs = type === 'text'
         ? 'onclick="SYLVEX.viewProfileGalleryText(event,\'' + S.escapeHtml(id) + '\')"'
         : type === 'image' ? 'data-image-url="' + S.escapeHtml(media) + '"' + (galleryImageUrls.length > 1 ? ' data-image-urls="' + S.escapeHtml(JSON.stringify(galleryImageUrls)) + '"' : '') + ' onclick="SYLVEX.openImageViewer(event)"' : 'data-result-url="' + S.escapeHtml(media) + '" data-audio-url="' + S.escapeHtml(media) + '" data-result-kind="' + type + '" onclick="SYLVEX.openGeneratedContent(event)"';
       const downloadUrl = item.job_id ? completedGenerationDownloadUrl(item.job_id) : media;
-      return '<article class="profile-gallery-card" data-gallery-id="' + S.escapeHtml(id) + '"><button class="profile-gallery-preview" type="button" ' + viewAttrs + '>' + visual + '</button>'
-        + '<div class="profile-gallery-copy"><b>' + S.escapeHtml(title || 'Без названия') + '</b><small>' + S.escapeHtml([item.model, item.created_at ? new Date(item.created_at).toLocaleDateString() : ''].filter(Boolean).join(' · ')) + '</small></div>'
-        + '<div class="profile-gallery-actions">'
-        + '<button type="button" title="Просмотреть" ' + viewAttrs + '>' + profileGalleryIcon('open') + '</button>'
-        + (downloadUrl ? '<button type="button" title="Скачать" data-download-url="' + S.escapeHtml(downloadUrl) + '" data-file-name="' + S.escapeHtml(generationDownloadFilename(type,item.job_id || id)) + '" onclick="SYLVEX.downloadGeneratedFile(event)">' + profileGalleryIcon('download') + '</button>' : '')
-        + '<button type="button" title="Отправить" onclick="SYLVEX.sendProfileGalleryItem(event,\'' + S.escapeHtml(id) + '\')">' + profileGalleryIcon('send') + '</button>'
-        + '<button type="button" title="Использовать в Pro Studio" onclick="SYLVEX.reuseProfileGalleryItem(event,\'' + S.escapeHtml(id) + '\')">' + profileGalleryIcon('reuse') + '</button>'
-        + '<button class="danger" type="button" title="Удалить" onclick="SYLVEX.deleteProfileGalleryItem(event,\'' + S.escapeHtml(id) + '\')">' + profileGalleryIcon('delete') + '</button></div></article>';
+      return ("<article class=\"profile-gallery-card\" data-gallery-id=\""+(S.escapeHtml(id))+"\"><button class=\"profile-gallery-preview\" type=\"button\" "+(viewAttrs)+">"+(visual)+"</button><div class=\"profile-gallery-copy\"><b>"+(S.escapeHtml(title || 'Без названия'))+"</b><small>"+(S.escapeHtml([item.model, item.created_at ? __svLocaleFormat(new Date(item.created_at),"toLocaleDateString",[]) : ''].filter(Boolean).join(' · ')))+"</small></div><div class=\"profile-gallery-actions\"><button type=\"button\" title=\"Просмотреть\" "+(viewAttrs)+" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.b9b8ffa114028d2c&quot;}\">"+(profileGalleryIcon('open'))+"</button>"+(downloadUrl ? ("<button type=\"button\" title=\"Скачать\" data-download-url=\""+(S.escapeHtml(downloadUrl))+"\" data-file-name=\""+(S.escapeHtml(generationDownloadFilename(type,item.job_id || id)))+"\" onclick=\"SYLVEX.downloadGeneratedFile(event)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;common.download&quot;}\">"+(profileGalleryIcon('download'))+"</button>") : '')+"<button type=\"button\" title=\"Отправить\" onclick=\"SYLVEX.sendProfileGalleryItem(event,'"+(S.escapeHtml(id))+"')\" data-i18n-attrs=\"{&quot;title&quot;:&quot;send&quot;}\">"+(profileGalleryIcon('send'))+"</button><button type=\"button\" title=\"Использовать в Pro Studio\" onclick=\"SYLVEX.reuseProfileGalleryItem(event,'"+(S.escapeHtml(id))+"')\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.da73bc0097d07e6c&quot;}\">"+(profileGalleryIcon('reuse'))+"</button><button class=\"danger\" type=\"button\" title=\"Удалить\" onclick=\"SYLVEX.deleteProfileGalleryItem(event,'"+(S.escapeHtml(id))+"')\" data-i18n-attrs=\"{&quot;title&quot;:&quot;common.delete&quot;}\">"+(profileGalleryIcon('delete'))+"</button></div></article>");
     }).join('');
   }
   async function loadProfileGallery(force) {
     const host = document.getElementById('fullHist'); if (!host) return;
     const owner = getTelegramId(); if (!owner) return;
     if (profileGalleryItems.length && !force) return renderProfileGallery();
-    host.innerHTML = '<div class="profile-gallery-state">Загрузка истории…</div>';
+    host.innerHTML = "<div class=\"profile-gallery-state\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.loading_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загрузка истории…</div>";
     try {
       const response = await fetchWithTimeout('/api/public/prostudio/gallery?telegram_id=' + encodeURIComponent(owner) + '&limit=100', { cache:'no-store' }, 12000);
       const payload = await response.json();
@@ -17866,7 +17600,7 @@ function imageModelButton(model) {
       profileGalleryItems = Array.isArray(payload.items) ? payload.items : [];
       cacheProfileGallery();
       renderProfileGallery();
-    } catch { host.innerHTML = '<div class="profile-gallery-state">Не удалось загрузить историю.</div>'; }
+    } catch { host.innerHTML = "<div class=\"profile-gallery-state\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a43850afbf9859c5&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Не удалось загрузить историю.</div>"; }
   }
   function filterProfileGallery(event, type) {
     profileGalleryFilter = type || 'all';
@@ -17879,7 +17613,7 @@ function imageModelButton(model) {
     const item = galleryItemById(id); if (!item) return;
     let modal = document.getElementById('profileGalleryTextModal');
     if (!modal) { modal = document.createElement('div'); modal.id = 'profileGalleryTextModal'; modal.className = 'profile-gallery-text-modal'; document.body.appendChild(modal); }
-    modal.innerHTML = '<section><header><b>Сгенерированный текст</b><button type="button" onclick="this.closest(\'.profile-gallery-text-modal\').classList.remove(\'show\')">×</button></header><div>' + S.escapeHtml(item.text || item.prompt || '') + '</div></section>';
+    modal.innerHTML = ("<section><header><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;help.generated_text&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сгенерированный текст</b><button type=\"button\" onclick=\"this.closest('.profile-gallery-text-modal').classList.remove('show')\">×</button></header><div>"+(S.escapeHtml(item.text || item.prompt || ''))+"</div></section>");
     modal.classList.add('show');
     modal.onclick = (clickEvent) => { if (clickEvent.target === modal) modal.classList.remove('show'); };
   }
@@ -17890,7 +17624,7 @@ function imageModelButton(model) {
     const text = String(item.prompt || item.text || 'Создано в SYLVEX AI').slice(0, 180);
     if (isWebEmbed()) {
       if (navigator.share) {
-        try { await navigator.share({ title: 'SYLVEX', text, url: shareUrl }); } catch {}
+        try { await navigator.share({ get title(){return __svLocaleText("ui.4aab61e2b8a7b57a",null,"SYLVEX");}, text, url: shareUrl }); } catch {}
         return;
       }
       try { await navigator.clipboard.writeText(shareUrl); } catch { toast(shareUrl); }
@@ -17908,13 +17642,13 @@ function imageModelButton(model) {
   }
   async function deleteProfileGalleryItem(event, id) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
-    if (!window.confirm('Удалить эту генерацию из истории?')) return;
+    if (!window.confirm(__svLocaleText("copy.delete_generation_confirm",null,"Удалить эту генерацию из истории?"))) return;
     try {
       const response = await fetch('/api/public/prostudio/gallery/' + encodeURIComponent(id) + '?telegram_id=' + encodeURIComponent(getTelegramId() || 0), { method:'DELETE' });
       if (!response.ok) throw new Error('delete_failed');
       profileGalleryItems = profileGalleryItems.filter((item) => String(item.id) !== String(id));
       renderProfileGallery();
-    } catch { toast('Не удалось удалить генерацию'); }
+    } catch { toast(__svLocaleText("copy.delete_generation_failed",null,"Не удалось удалить генерацию")); }
   }
   function renderDynamic() {
     const ht = document.getElementById('homeTools');
@@ -18474,14 +18208,14 @@ function imageModelButton(model) {
     const tg = S.tg;
     if (tg && typeof tg.downloadFile === 'function') {
       try {
-        tg.downloadFile({ url: absoluteUrl, file_name: filename }, (accepted) => { if (accepted === false) toast('Telegram не разрешил скачать файл'); });
+        tg.downloadFile({ url: absoluteUrl, file_name: filename }, (accepted) => { if (accepted === false) toast(__svLocaleText("wf.telegram_download_failed",null,"Telegram не разрешил скачать файл")); });
         return;
       } catch (_) {}
     }
     let handle = null;
     if (typeof window.showSaveFilePicker === 'function') {
       try {
-        handle = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'Audio', accept: { ['audio/' + (ext === 'mp3' ? 'mpeg' : ext)]: ['.' + ext] } }] });
+        handle = await window.showSaveFilePicker({ suggestedName: filename, types: [{ get description(){return __svLocaleText("tools.audio",null,"Audio");}, accept: { ['audio/' + (ext === 'mp3' ? 'mpeg' : ext)]: ['.' + ext] } }] });
       } catch (error) {
         if (error && error.name === 'AbortError') return;
         handle = null;
@@ -18773,7 +18507,7 @@ function imageModelButton(model) {
       switchView('tools');
       updateComposerMode('video');
       if (template) openVideoTemplateModal(template);
-      else toast('Видеошаблон временно недоступен', 'error');
+      else toast(__svLocaleText("ui.b2c085b42cd2a79d",null,"Видеошаблон временно недоступен"), 'error');
       return;
     }
     if (message.action === 'text-chat' || String(message.action || '').startsWith('quick-text-')) {
@@ -18993,14 +18727,14 @@ function imageModelButton(model) {
     panel.innerHTML = `
       <div class="upload-panel-card" onclick="event.stopPropagation()">
         <button class="upload-panel-close" type="button" onclick="SYLVEX.closeUploadPanel(event)">×</button>
-        <div class="upload-panel-title">История</div>
+        <div class="upload-panel-title" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;nav_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">История</div>
         <div class="upload-panel-body">
           <div class="upload-panel-half upload-panel-generated">
             <div id="uploadGeneratedGrid" class="upload-generated-grid"></div>
           </div>
         <div class="upload-panel-half upload-panel-actions">
         <div id="uploadPhotoGrid" class="upload-photo-grid"></div>
-        <button id="uploadChoosePhotosBtn" class="upload-choose-photos-btn" type="button" onclick="SYLVEX.confirmUploadedPhotos(event)" hidden>
+        <button id="uploadChoosePhotosBtn" class="upload-choose-photos-btn" type="button" onclick="SYLVEX.confirmUploadedPhotos(event)" hidden data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detail.choose_photo&quot;,&quot;before&quot;:&quot;\\n            &quot;,&quot;after&quot;:&quot;\\n        &quot;}}">
             Выбрать фото
         </button>
         </div>
@@ -19008,8 +18742,8 @@ function imageModelButton(model) {
         <div id="uploadImagePreview" class="upload-image-preview" onclick="SYLVEX.closeUploadImagePreview(event)">
           <div class="upload-preview-card" onclick="event.stopPropagation()">
             <button class="upload-preview-close" type="button" onclick="SYLVEX.closeUploadImagePreview(event)">×</button>
-            <img id="uploadPreviewImg" src="" alt="generated image" />
-            <button id="uploadPreviewSelect" class="upload-preview-select" type="button">Выбрать для генерации</button>
+            <img id="uploadPreviewImg" src="" alt="generated image"  data-i18n-attrs="{&quot;alt&quot;:&quot;editor.generated_image&quot;}"/>
+            <button id="uploadPreviewSelect" class="upload-preview-select" type="button" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;help.select_generation&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Выбрать для генерации</button>
           </div>
         </div>
       </div>
@@ -19196,7 +18930,7 @@ function imageModelButton(model) {
     const items = getGeneratedPhotoHistoryItems();
 
     if (!items.length) {
-      grid.innerHTML = '<div class="upload-panel-empty">Пока нет сгенерированных фото</div>';
+      grid.innerHTML = "<div class=\"upload-panel-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.91e7ae6315fdc97d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пока нет сгенерированных фото</div>";
       return;
     }
 
@@ -19207,10 +18941,7 @@ function imageModelButton(model) {
       const safeUrl = S.escapeHtml(item.url);
       const safeThumb = S.escapeHtml(item.thumb || item.url);
       const selected = selectedUrl === item.url;
-      return '<button class="upload-generated-thumb ' + (selected ? 'selected' : '') + '" type="button" onclick="SYLVEX.selectGeneratedImage(event,\'' + safeUrl + '\')">'
-        + '<img src="' + safeThumb + '" alt="generated image" loading="lazy" decoding="async" />'
-        + '<span class="upload-thumb-check">✓</span>'
-        + '</button>';
+      return ("<button class=\"upload-generated-thumb "+(selected ? 'selected' : '')+"\" type=\"button\" onclick=\"SYLVEX.selectGeneratedImage(event,'"+(safeUrl)+"')\"><img src=\""+(safeThumb)+"\" alt=\"generated image\" loading=\"lazy\" decoding=\"async\"  data-i18n-attrs=\"{&quot;alt&quot;:&quot;editor.generated_image&quot;}\"/><span class=\"upload-thumb-check\">✓</span></button>");
     }).join('');
   }
 
@@ -19225,31 +18956,17 @@ function uploadPhotoButtonHtml() {
   const allowVideo = videoUploadTargetAllowsVideo(target);
   if (uploadImages.length >= uploadLimitForTarget()) {
     return (isVideoReferences && !currentVideoReferenceUrl())
-      ? '<button class="upload-photo-thumb upload-photo-add" type="button" onclick="SYLVEX.openNativeFilePicker(\'' + (allowVideo ? 'media' : 'image') + '\')" aria-label="Добавить медиа"><span class="upload-photo-add-icon" aria-hidden="true">＋</span></button>'
+      ? ("<button class=\"upload-photo-thumb upload-photo-add\" type=\"button\" onclick=\"SYLVEX.openNativeFilePicker('"+(allowVideo ? 'media' : 'image')+"')\" aria-label=\"Добавить медиа\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.11b0f3cc8981a258&quot;}\"><span class=\"upload-photo-add-icon\" aria-hidden=\"true\">＋</span></button>")
       : '';
   }
 
   if (!uploadImages.length) {
-    return '<button class="upload-photo-center-btn" type="button" onclick="SYLVEX.openNativeFilePicker(\'' + (allowVideo ? 'media' : 'image') + '\')">'
-      + '<span class="upload-photo-center-icon" aria-hidden="true">'
-      + '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect x="3.5" y="5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/>'
-      + '<path d="M7 16L10.2 12.8C10.8 12.2 11.7 12.2 12.3 12.8L14 14.5L15.2 13.3C15.8 12.7 16.7 12.7 17.3 13.3L20 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
-      + '<circle cx="8.7" cy="9.3" r="1.3" fill="currentColor"/>'
-      + '<path d="M18 7l3 2-3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
-      + '</svg>'
-      + '</span>'
-      + '<span class="upload-photo-center-title">' + (allowVideo ? 'Загрузить фото или видео' : 'Загрузить фото') + '</span>'
-      + '<span class="upload-photo-center-sub">' + (allowVideo ? 'Выберите изображение или видео' : 'Выберите изображение') + '</span>'
-      + '</button>';
+    return ("<button class=\"upload-photo-center-btn\" type=\"button\" onclick=\"SYLVEX.openNativeFilePicker('"+(allowVideo ? 'media' : 'image')+"')\"><span class=\"upload-photo-center-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M7 16L10.2 12.8C10.8 12.2 11.7 12.2 12.3 12.8L14 14.5L15.2 13.3C15.8 12.7 16.7 12.7 17.3 13.3L20 16\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"8.7\" cy=\"9.3\" r=\"1.3\" fill=\"currentColor\"/><path d=\"M18 7l3 2-3 2\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"upload-photo-center-title\" data-i18n-lookup=\"[0]\">"+(allowVideo ? __svLocaleText("ui.ce9f98ce5b73d9bf",null,"Загрузить фото или видео") : __svLocaleText("ui.bee0c752331c6b47",null,"Загрузить фото"))+"</span><span class=\"upload-photo-center-sub\" data-i18n-lookup=\"[0]\">"+(allowVideo ? __svLocaleText("ui.f6924c8260bfb2bc",null,"Выберите изображение или видео") : __svLocaleText("wf.select_image",null,"Выберите изображение"))+"</span></button>");
   }
 
   const pickerKind = isVideoReferences && allowVideo ? 'media' : 'image';
   const ariaLabel = isVideoReferences && allowVideo ? 'Добавить фото или видео' : 'Загрузить фото';
-  return '<button class="upload-photo-thumb upload-photo-add" type="button" onclick="SYLVEX.openNativeFilePicker(\'' + pickerKind + '\')" aria-label="' + ariaLabel + '">'
-    + '<span class="upload-photo-add-icon" aria-hidden="true">＋</span>'
-    + '<span class="upload-photo-add-text">Добавить</span>'
-    + '</button>';
+  return ("<button class=\"upload-photo-thumb upload-photo-add\" type=\"button\" onclick=\"SYLVEX.openNativeFilePicker('"+(pickerKind)+"')\" aria-label=\""+(ariaLabel)+"\"><span class=\"upload-photo-add-icon\" aria-hidden=\"true\">＋</span><span class=\"upload-photo-add-text\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.add&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Добавить</span></button>");
 }
 
   // =====================================================
@@ -19274,33 +18991,19 @@ function uploadPhotoButtonHtml() {
     const items = uploadImages.map((url, index) => {
       const safeUrl = S.escapeHtml(url);
       const selected = selectedUrl === url;
-      return '<button class="upload-photo-thumb ' + (selected ? 'selected' : '') + '" type="button" onclick="SYLVEX.selectUploadedPhoto(event,\'' + safeUrl + '\')">'
-        + '<img src="' + safeUrl + '" alt="uploaded image" />'
-        + '<span class="upload-thumb-check">✓</span>'
-        + '<span class="upload-photo-remove" onclick="SYLVEX.removeUploadedPhoto(event,' + index + ')">×</span>'
-        + '</button>';
+      return ("<button class=\"upload-photo-thumb "+(selected ? 'selected' : '')+"\" type=\"button\" onclick=\"SYLVEX.selectUploadedPhoto(event,'"+(safeUrl)+"')\"><img src=\""+(safeUrl)+"\" alt=\"uploaded image\"  data-i18n-attrs=\"{&quot;alt&quot;:&quot;ui.e8cf803960a5791a&quot;}\"/><span class=\"upload-thumb-check\">✓</span><span class=\"upload-photo-remove\" onclick=\"SYLVEX.removeUploadedPhoto(event,"+(index)+")\">×</span></button>");
     });
     uploadingImages.forEach((entry) => {
       const safePreview = S.escapeHtml((entry && entry.previewUrl) || '');
-      items.unshift('<button class="upload-photo-thumb upload-media-uploading selected" type="button" aria-label="Фото загружается" disabled>'
-        + (safePreview ? '<img src="' + safePreview + '" alt="uploading photo" />' : '<span class="upload-photo-add-icon" aria-hidden="true">...</span>')
-        + '<span class="uploading-ring" aria-hidden="true"></span>'
-        + '</button>');
+      items.unshift(("<button class=\"upload-photo-thumb upload-media-uploading selected\" type=\"button\" aria-label=\"Фото загружается\" disabled data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;surface.uploading_photo&quot;}\">"+(safePreview ? ("<img src=\""+(safePreview)+"\" alt=\"uploading photo\"  data-i18n-attrs=\"{&quot;alt&quot;:&quot;ui.333a507f9089c55b&quot;}\"/>") : '<span class="upload-photo-add-icon" aria-hidden="true">...</span>')+"<span class=\"uploading-ring\" aria-hidden=\"true\"></span></button>"));
     });
     if (uploadingReference) {
       const safePreview = S.escapeHtml(uploadingReference.previewUrl || '');
       const isVideoUpload = String(uploadingReference.kind || '').toLowerCase() === 'video';
-      items.unshift('<button class="upload-photo-thumb upload-media-uploading selected" type="button" aria-label="Медиа загружается">'
-        + (safePreview ? (isVideoUpload ? '<video src="' + safePreview + '" muted playsinline preload="metadata"></video>' : '<img src="' + safePreview + '" alt="uploading media" />') : '<span class="upload-photo-add-icon" aria-hidden="true">...</span>')
-        + '<span class="uploading-ring" aria-hidden="true"></span>'
-        + '</button>');
+      items.unshift(("<button class=\"upload-photo-thumb upload-media-uploading selected\" type=\"button\" aria-label=\"Медиа загружается\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;surface.uploading_media&quot;}\">"+(safePreview ? (isVideoUpload ? '<video src="' + safePreview + '" muted playsinline preload="metadata"></video>' : ("<img src=\""+(safePreview)+"\" alt=\"uploading media\"  data-i18n-attrs=\"{&quot;alt&quot;:&quot;ui.ccfe6fbb073b9bfc&quot;}\"/>")) : '<span class="upload-photo-add-icon" aria-hidden="true">...</span>')+"<span class=\"uploading-ring\" aria-hidden=\"true\"></span></button>"));
     } else if (hasVideoReference) {
       const safeVideo = S.escapeHtml(currentVideoReferenceUrl());
-      items.unshift('<button class="upload-photo-thumb upload-video-thumb selected" type="button" onclick="SYLVEX.openNativeFilePicker(\'media\')" aria-label="Заменить или добавить медиа">'
-        + (safeVideo ? '<video src="' + safeVideo + '" muted playsinline preload="metadata"></video>' : '<span class="upload-photo-add-icon" aria-hidden="true">▶</span>')
-        + '<span class="upload-thumb-check">✓</span>'
-        + '<span class="upload-photo-remove" onclick="SYLVEX.clearVideoReference(event)">×</span>'
-        + '</button>');
+      items.unshift(("<button class=\"upload-photo-thumb upload-video-thumb selected\" type=\"button\" onclick=\"SYLVEX.openNativeFilePicker('media')\" aria-label=\"Заменить или добавить медиа\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor_notice.replacement&quot;}\">"+(safeVideo ? '<video src="' + safeVideo + '" muted playsinline preload="metadata"></video>' : '<span class="upload-photo-add-icon" aria-hidden="true">▶</span>')+"<span class=\"upload-thumb-check\">✓</span><span class=\"upload-photo-remove\" onclick=\"SYLVEX.clearVideoReference(event)\">×</span></button>"));
     }
 
     const addButton = uploadPhotoButtonHtml();
@@ -19343,7 +19046,7 @@ function uploadPhotoButtonHtml() {
     }
     renderUploadedPhotoGrid();
     renderUploadPreviewForTarget(target);
-    toast('Фото выбрано');
+    toast(__svLocaleText("wf.photo_selected",null,"Фото выбрано"));
   }
 
   // =====================================================
@@ -19426,7 +19129,7 @@ function uploadPhotoButtonHtml() {
     renderComposerImageDraft();
     renderUploadPreviewForTarget(getUploadTarget());
     closeUploadPanel(e);
-    toast('Фото добавлены в сообщение');
+    toast(__svLocaleText("ui.439053e0c13e5d2d",null,"Фото добавлены в сообщение"));
 
     S.haptic && S.haptic.notify && S.haptic.notify('success');
     }
@@ -19606,10 +19309,10 @@ function ensureImageViewer() {
   viewer.innerHTML = `
     <div class="image-viewer-card" onclick="event.stopPropagation()">
       <button class="image-viewer-close" type="button" onclick="SYLVEX.closeImageViewer(event)">×</button>
-      <button class="image-viewer-download" type="button" data-image-viewer-download hidden aria-label="Download image" title="Download" onclick="SYLVEX.downloadGeneratedFile(event)">${generationActionIcon('download')}</button>
-      <button class="image-viewer-nav image-viewer-prev" type="button" aria-label="Предыдущее изображение" onclick="SYLVEX.navigateImageViewer(event,-1)">‹</button>
-      <img id="imageViewerImg" class="image-viewer-img" src="" alt="generated image" />
-      <button class="image-viewer-nav image-viewer-next" type="button" aria-label="Следующее изображение" onclick="SYLVEX.navigateImageViewer(event,1)">›</button>
+      <button class="image-viewer-download" type="button" data-image-viewer-download hidden aria-label="Download image" title="Download" onclick="SYLVEX.downloadGeneratedFile(event)" data-i18n-attrs="{&quot;title&quot;:&quot;common.download&quot;,&quot;aria-label&quot;:&quot;editor.download_image&quot;}">${generationActionIcon('download')}</button>
+      <button class="image-viewer-nav image-viewer-prev" type="button" aria-label="Предыдущее изображение" onclick="SYLVEX.navigateImageViewer(event,-1)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;public.previous_image&quot;}">‹</button>
+      <img id="imageViewerImg" class="image-viewer-img" src="" alt="generated image"  data-i18n-attrs="{&quot;alt&quot;:&quot;editor.generated_image&quot;}"/>
+      <button class="image-viewer-nav image-viewer-next" type="button" aria-label="Следующее изображение" onclick="SYLVEX.navigateImageViewer(event,1)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;public.next_image&quot;}">›</button>
       <span id="imageViewerCounter" class="image-viewer-counter" aria-live="polite"></span>
     </div>
   `;
@@ -19698,7 +19401,7 @@ function addGenerationImageReference(url) {
   if (studioMode !== 'image') return;
   const existing = imageState.uploadedImageUrls || [];
   if (!existing.includes(url) && existing.length >= uploadLimitForTarget(UPLOAD_TARGETS.IMAGE_UPLOAD)) {
-    toast('Достигнут лимит референсов выбранной модели. Сначала удалите один из черновика.');
+    toast(__svLocaleText("ui.f25fe28879b72321",null,"Достигнут лимит референсов выбранной модели. Сначала удалите один из черновика."));
     return;
   }
   setUploadTarget(UPLOAD_TARGETS.IMAGE_UPLOAD);
@@ -20089,7 +19792,7 @@ function animateGeneratedImageUrl(imageUrl) {
   renderUploadedPhotoGrid();
   renderAllUploadPreviews();
   updateSendButton();
-  toast('Фото добавлено в референсы');
+  toast(__svLocaleText("ui.799a1afa08cc757e",null,"Фото добавлено в референсы"));
   S.haptic && S.haptic.notify && S.haptic.notify('success');
 }
 
@@ -20118,7 +19821,7 @@ function editGeneratedVideo(e) {
   renderVideoInputPreviews();
   updateImageUploadButtonPreview();
   updateSendButton();
-  toast('Видео добавлено для редактирования');
+  toast(__svLocaleText("ui.85147f53ada146bb",null,"Видео добавлено для редактирования"));
   S.haptic && S.haptic.notify && S.haptic.notify('success');
 }
 
@@ -20131,7 +19834,7 @@ function ensureGenerationInfoDrawer() {
   drawer.className = 'generation-info-drawer-backdrop';
   drawer.innerHTML = '<aside class="generation-info-drawer" onclick="event.stopPropagation()">'
     + '<div class="generation-info-head">'
-    + '<div><div class="generation-info-kicker">Generation details</div><h3>Image</h3></div>'
+    + "<div><div class=\"generation-info-kicker\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.generation_details&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Generation details</div><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Image</h3></div>"
     + '<button class="generation-info-close" type="button" onclick="SYLVEX.closeGenerationInfoDrawer(event)">×</button>'
     + '</div>'
     + '<div id="generationInfoBody" class="generation-info-body"></div>'
@@ -20162,7 +19865,7 @@ function toggleGenerationPrompt(e) {
   const block = button && button.closest('.generation-prompt-block');
   if (!block) return;
   const expanded = block.classList.toggle('is-expanded');
-  button.textContent = expanded ? 'Свернуть' : 'Развернуть';
+  __svLocaleAssign(button,"textContent",()=>(expanded ? __svLocaleText("v.collapse",null,"Свернуть") : __svLocaleText("edit.expand",null,"Развернуть")));
   button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
 }
 
@@ -20176,7 +19879,7 @@ function shareStartId() {
 function shareDateLabel(value) {
   if (!value) return '';
   try {
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat((globalThis.SylvexLocale ? globalThis.SylvexLocale.get() : 'en'), {
       day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
     }).format(new Date(value));
   } catch { return String(value); }
@@ -20193,9 +19896,9 @@ function ensureGenerationSharePage() {
   page.id = 'generationSharePage';
   page.className = 'generation-share-page';
   page.innerHTML = '<div class="generation-share-shell">'
-    + '<header class="generation-share-brand"><img src="assets/logo.png" alt=""><div><b>SYLVEX</b><span>Pro Studio</span></div>'
-    + '<button type="button" aria-label="Закрыть" onclick="SYLVEX.closeGenerationSharePage()">×</button></header>'
-    + '<main id="generationShareContent" class="generation-share-content"><div class="generation-share-loading">Загружаем Share Card…</div></main>'
+    + "<header class=\"generation-share-brand\"><img src=\"assets/logo.png\" alt=\"\"><div><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4aab61e2b8a7b57a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">SYLVEX</b><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav_studio&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Pro Studio</span></div>"
+    + "<button type=\"button\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closeGenerationSharePage()\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button></header>"
+    + "<main id=\"generationShareContent\" class=\"generation-share-content\"><div class=\"generation-share-loading\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.share_loading&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загружаем Share Card…</div></main>"
     + '</div>';
   document.body.appendChild(page);
   return page;
@@ -20215,9 +19918,9 @@ function renderGenerationShareCard(share) {
   const thumbnail = S.escapeHtml(share.thumbnail_url || share.media_url || '');
   const model = metadata.model_label || share.model || share.provider || 'SYLVEX AI';
   let media = '';
-  if (mode === 'image') media = '<img src="' + mediaUrl + '" alt="Shared generation" loading="eager">';
+  if (mode === 'image') media = ("<img src=\""+(mediaUrl)+"\" alt=\"Shared generation\" loading=\"eager\" data-i18n-attrs=\"{&quot;alt&quot;:&quot;ui.ca7674b41c09fe3c&quot;}\">");
   else if (mode === 'video') media = '<video src="' + mediaUrl + '" poster="' + thumbnail + '" controls playsinline preload="metadata"></video>';
-  else media = (thumbnail ? '<img class="generation-share-cover" src="' + thumbnail + '" alt="">' : '<div class="generation-share-audio-mark">' + (mode === 'voice' ? 'VO' : '♪') + '</div>')
+  else media = (thumbnail ? '<img class="generation-share-cover" src="' + thumbnail + '" alt="">' : ("<div class=\"generation-share-audio-mark\" data-i18n-lookup=\"[0]\">"+(mode === 'voice' ? __svLocaleText("ui.d94f25c29e156440",null,"VO") : '♪')+"</div>"))
     + '<audio src="' + mediaUrl + '" controls preload="metadata"></audio>';
   const cost = share.cost || {};
   const costText = cost.credits !== '' && cost.credits !== undefined && cost.credits !== null ? String(cost.credits) + ' ⚡' : '';
@@ -20233,11 +19936,7 @@ function renderGenerationShareCard(share) {
     : mode === 'image'
       ? [['download', 'Скачать', 'download'], ['lipsync', 'Использовать как референс', 'reference']]
       : [['play', 'Прослушать', 'play'], ['download', 'Скачать', 'download']];
-  return '<article class="generation-share-card" data-share-id="' + S.escapeHtml(share.share_id || '') + '" data-mode="' + S.escapeHtml(mode) + '">'
-    + '<div class="generation-share-media">' + media + '</div>'
-    + '<div class="generation-share-details">' + rows.map((row) => '<div><span>' + S.escapeHtml(row[0]) + '</span><b>' + S.escapeHtml(String(row[1])) + '</b></div>').join('') + '</div>'
-    + (share.prompt ? '<div class="generation-share-prompt"><span>Prompt</span><p>' + S.escapeHtml(share.prompt) + '</p>' + (String(share.prompt).length > 220 ? '<button type="button" onclick="this.parentElement.classList.toggle(\'is-expanded\');this.textContent=this.parentElement.classList.contains(\'is-expanded\')?\'Свернуть\':\'Развернуть\'">Развернуть</button>' : '') + '</div>' : '')
-    + '<div class="generation-share-actions">' + actionLabels.map((item) => {
+  return ("<article class=\"generation-share-card\" data-share-id=\""+(S.escapeHtml(share.share_id || ''))+"\" data-mode=\""+(S.escapeHtml(mode))+"\"><div class=\"generation-share-media\">"+(media)+"</div><div class=\"generation-share-details\">"+(rows.map((row) => '<div><span>' + S.escapeHtml(row[0]) + '</span><b>' + S.escapeHtml(String(row[1])) + '</b></div>').join(''))+"</div>"+(share.prompt ? ("<div class=\"generation-share-prompt\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.prompt&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Prompt</span><p>"+(S.escapeHtml(share.prompt))+"</p>"+(String(share.prompt).length > 220 ? "<button type=\"button\" onclick=\"this.parentElement.classList.toggle('is-expanded');this.textContent=this.parentElement.classList.contains('is-expanded')?'Свернуть':'Развернуть'\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.expand&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Развернуть</button>" : '')+"</div>") : '')+"<div class=\"generation-share-actions\">"+(actionLabels.map((item) => {
       if (item[2] === 'download' && !share.allow_download) return '';
       if ((item[2] === 'reference' || item[2] === 'editor') && !share.allow_reference) return '';
       if (item[2] === 'download') {
@@ -20246,7 +19945,7 @@ function renderGenerationShareCard(share) {
         return '<button type="button" data-download-url="' + S.escapeHtml(url) + '" data-file-name="' + S.escapeHtml(filename) + '" onclick="SYLVEX.downloadGeneratedFile(event)">' + shareSvg(item[0]) + item[1] + '</button>';
       }
       return '<button type="button" data-share-action="' + item[2] + '" onclick="SYLVEX.handleGenerationShareAction(event)">' + shareSvg(item[0]) + item[1] + '</button>';
-    }).join('') + '</div></article>';
+    }).join(''))+"</div></article>");
 }
 
 async function openGenerationSharePage(shareId) {
@@ -20262,7 +19961,7 @@ async function openGenerationSharePage(shareId) {
     page._share = payload.share;
     content.innerHTML = renderGenerationShareCard(payload.share);
   } catch {
-    content.innerHTML = '<div class="generation-share-error"><b>Share Card недоступна</b><span>Ссылка удалена или публикация закрыта.</span></div>';
+    content.innerHTML = "<div class=\"generation-share-error\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.share_unavailable&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Share Card недоступна</b><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a815da178e84b350&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Ссылка удалена или публикация закрыта.</span></div>";
   }
 }
 
@@ -20302,7 +20001,7 @@ function applySharedMedia(share, includeSettings) {
   updateImageUploadButtonPreview();
   updateSendButton();
   closeGenerationSharePage();
-  if (!includeSettings) toast('Медиа добавлено как референс');
+  if (!includeSettings) toast(__svLocaleText("ui.62ff2ed31e2a2297",null,"Медиа добавлено как референс"));
 }
 
 async function handleGenerationShareAction(event) {
@@ -20331,7 +20030,7 @@ async function handleGenerationShareAction(event) {
     }
     applySharedMedia(share, action === 'remix');
   } catch {
-    toast('Не удалось перенести генерацию');
+    toast(__svLocaleText("feedback.transfer_generation",null,"Не удалось перенести генерацию"));
   }
 }
 
@@ -20372,7 +20071,7 @@ function openGenerationInfoDrawer(e, index) {
   // URL when the provider returned no dedicated thumbnail field, instead of
   // silently showing no preview at all for an otherwise-valid image.
   const previewUrl = imagePreviewUrl(meta, '') || (type === 'image' ? previewFallbackUrl : '');
-  const created = meta.created_at ? new Date(meta.created_at).toLocaleString() : '';
+  const created = meta.created_at ? __svLocaleFormat(new Date(meta.created_at),"toLocaleString",[]) : '';
   const settings = meta.settings || meta.image_options || meta.video_options || meta.music_options || meta.voice_options || {};
   const generationCost = generationCostLabel(meta);
   const titleMap = {
@@ -20382,16 +20081,14 @@ function openGenerationInfoDrawer(e, index) {
     voice: 'Озвучка',
   };
   const titleEl = drawer.querySelector('.generation-info-head h3');
-  if (titleEl) titleEl.textContent = titleMap[type] || 'Result';
+  if (titleEl) __svLocaleAssign(titleEl,"textContent",()=>(titleMap[type] || __svLocaleText("tools.result",null,"Result")));
   const videoThumb = imagePreviewUrl(meta, '');
   const previewHtml = type === 'image' && imageItems.length > 1
-    ? '<div class="generation-info-image-grid">'
-      + imageItems.map((item, imageIndex) => '<button class="generation-info-image-button" type="button" data-image-url="' + S.escapeHtml(item.url) + '" data-generation-job-id="' + S.escapeHtml(jobId) + '" data-result-index="' + imageIndex + '"'
+    ? ("<div class=\"generation-info-image-grid\">"+(imageItems.map((item, imageIndex) => '<button class="generation-info-image-button" type="button" data-image-url="' + S.escapeHtml(item.url) + '" data-generation-job-id="' + S.escapeHtml(jobId) + '" data-result-index="' + imageIndex + '"'
         + imageViewerSetAttribute(imageItems)
         + ' aria-label="Открыть изображение ' + (imageIndex + 1) + ' из ' + imageItems.length + '" onclick="SYLVEX.selectGenerationInfoImage(event)">'
         + previewImgHtml(item.thumb, 'generated image ' + (imageIndex + 1), item.url)
-        + '</button>').join('')
-      + '</div>'
+        + '</button>').join(''))+"</div>")
     : type === 'image' && imageUrl
       ? (isLogoResult
         ? '<div class="generation-info-preview generation-info-preview-logo">' + previewImgHtml(previewUrl, 'generated logo', previewFallbackUrl) + '</div>'
@@ -20402,65 +20099,36 @@ function openGenerationInfoDrawer(e, index) {
         ? (imageUrl ? '<div class="generation-info-preview">' + previewImgHtml(previewUrl, 'generated cover') + '</div>' : '<div class="generation-info-preview generation-info-audio-preview"><span>♪</span></div>')
           + '<audio class="generation-result-inline-audio generation-info-inline-audio" src="' + S.escapeHtml(audioUrl) + '" controls preload="metadata" controlsList="nodownload"></audio>'
       : type === 'voice' && audioUrl
-        ? '<div class="generation-info-preview generation-info-audio-preview"><span>VO</span></div><audio class="generation-result-inline-audio generation-info-inline-audio" src="' + S.escapeHtml(audioUrl) + '" controls preload="metadata" controlsList="nodownload"></audio>'
+        ? ("<div class=\"generation-info-preview generation-info-audio-preview\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d94f25c29e156440&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">VO</span></div><audio class=\"generation-result-inline-audio generation-info-inline-audio\" src=\""+(S.escapeHtml(audioUrl))+"\" controls preload=\"metadata\" controlsList=\"nodownload\"></audio>")
       : audioUrl
         ? '<div class="generation-info-preview generation-info-audio-preview"><span>' + S.escapeHtml(type === 'voice' ? 'VO' : '♪') + '</span></div>'
-        : (previewUrl ? '<div class="generation-info-preview generation-info-audio-preview"><span>AI</span></div>' : '');
+        : (previewUrl ? "<div class=\"generation-info-preview generation-info-audio-preview\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.11fb682be0a0233d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">AI</span></div>" : '');
   let actionHtml = '';
   if (resultUrl) {
     if (type === 'music') {
-      actionHtml += '<button type="button" data-audio-url="' + S.escapeHtml(audioUrl) + '" data-result-url="' + S.escapeHtml(audioUrl) + '" data-result-kind="music" onclick="SYLVEX.playVoiceInCard(event)">' + generationActionIcon('play') + '<span class="generation-info-action-label">Воспроизвести</span></button>';
+      actionHtml += ("<button type=\"button\" data-audio-url=\""+(S.escapeHtml(audioUrl))+"\" data-result-url=\""+(S.escapeHtml(audioUrl))+"\" data-result-kind=\"music\" onclick=\"SYLVEX.playVoiceInCard(event)\">"+(generationActionIcon('play'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.play&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Воспроизвести</span></button>");
     } else if (type === 'voice') {
-      actionHtml += '<button type="button" data-audio-url="' + S.escapeHtml(audioUrl) + '" data-result-url="' + S.escapeHtml(audioUrl) + '" data-result-kind="voice" onclick="SYLVEX.playVoiceInCard(event)">' + generationActionIcon('play') + '<span class="generation-info-action-label">Воспроизвести</span></button>';
+      actionHtml += ("<button type=\"button\" data-audio-url=\""+(S.escapeHtml(audioUrl))+"\" data-result-url=\""+(S.escapeHtml(audioUrl))+"\" data-result-kind=\"voice\" onclick=\"SYLVEX.playVoiceInCard(event)\">"+(generationActionIcon('play'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.play&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Воспроизвести</span></button>");
     } else if (type === 'video') {
-      actionHtml += '<button type="button" data-video-url="' + S.escapeHtml(videoUrl) + '" data-result-url="' + S.escapeHtml(videoUrl) + '" data-result-kind="video" onclick="SYLVEX.playVideoInGenerationCard(event)">' + generationActionIcon('play') + '<span class="generation-info-action-label">Воспроизвести</span></button>';
+      actionHtml += ("<button type=\"button\" data-video-url=\""+(S.escapeHtml(videoUrl))+"\" data-result-url=\""+(S.escapeHtml(videoUrl))+"\" data-result-kind=\"video\" onclick=\"SYLVEX.playVideoInGenerationCard(event)\">"+(generationActionIcon('play'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.play&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Воспроизвести</span></button>");
     } else if (!isLogoResult) {
-      actionHtml += '<button type="button" data-image-url="' + S.escapeHtml(resultUrl) + '"'
-        + (type === 'image' ? ' data-tracks-selected-image="1" data-generation-job-id="' + S.escapeHtml(jobId) + '"' + imageViewerSetAttribute(imageItems) : '')
-        + ' data-result-kind="' + S.escapeHtml(type) + '" onclick="SYLVEX.openImageViewer(event)">' + generationActionIcon('open') + '<span class="generation-info-action-label">Открыть</span></button>';
+      actionHtml += ("<button type=\"button\" data-image-url=\""+(S.escapeHtml(resultUrl))+"\""+(type === 'image' ? ' data-tracks-selected-image="1" data-generation-job-id="' + S.escapeHtml(jobId) + '"' + imageViewerSetAttribute(imageItems) : '')+" data-result-kind=\""+(S.escapeHtml(type))+"\" onclick=\"SYLVEX.openImageViewer(event)\">"+(generationActionIcon('open'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;explore&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Открыть</span></button>");
     }
     actionHtml += type === 'image'
       ? renderGenerationImageDownloadTrigger(jobId, generationStatus, imageItems)
       : renderCompletedGenerationDownload(jobId, generationStatus, '', type);
-    if (svgUrl && jobId) actionHtml += '<button type="button" class="generation-info-svg-download" data-download-url="' + S.escapeHtml(completedGenerationDownloadUrl(jobId) + '&asset=svg') + '" data-file-name="sylvex-logo.svg" onclick="SYLVEX.downloadGeneratedFile(event)">' + generationActionIcon('download') + '<span class="generation-info-action-label">Скачать SVG</span></button>';
+    if (svgUrl && jobId) actionHtml += ("<button type=\"button\" class=\"generation-info-svg-download\" data-download-url=\""+(S.escapeHtml(completedGenerationDownloadUrl(jobId) + '&asset=svg'))+"\" data-file-name=\"sylvex-logo.svg\" onclick=\"SYLVEX.downloadGeneratedFile(event)\">"+(generationActionIcon('download'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.download_svg&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Скачать SVG</span></button>");
     if (type === 'image') {
-      actionHtml += '<button type="button" data-image-url="' + S.escapeHtml(imageUrl) + '" data-tracks-selected-image="1" onclick="SYLVEX.useGenerationImageAsReference(event)">' + generationActionIcon('reference') + '<span class="generation-info-action-label">Использовать как референс</span></button>';
-      actionHtml += '<button type="button" data-image-url="' + S.escapeHtml(resultUrl) + '" data-tracks-selected-image="1" onclick="SYLVEX.animateGeneratedImage(event)">' + generationActionIcon('animate') + '<span class="generation-info-action-label">Оживить фото</span></button>';
+      actionHtml += ("<button type=\"button\" data-image-url=\""+(S.escapeHtml(imageUrl))+"\" data-tracks-selected-image=\"1\" onclick=\"SYLVEX.useGenerationImageAsReference(event)\">"+(generationActionIcon('reference'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.use_reference&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Использовать как референс</span></button>");
+      actionHtml += ("<button type=\"button\" data-image-url=\""+(S.escapeHtml(resultUrl))+"\" data-tracks-selected-image=\"1\" onclick=\"SYLVEX.animateGeneratedImage(event)\">"+(generationActionIcon('animate'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.01eb57adf862a809&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Оживить фото</span></button>");
     } else if (type === 'video') {
-      actionHtml += '<button type="button" data-video-url="' + S.escapeHtml(resultUrl) + '" onclick="SYLVEX.editGeneratedVideo(event)">' + generationActionIcon('edit') + '<span class="generation-info-action-label">Редактировать видео</span></button>';
+      actionHtml += ("<button type=\"button\" data-video-url=\""+(S.escapeHtml(resultUrl))+"\" onclick=\"SYLVEX.editGeneratedVideo(event)\">"+(generationActionIcon('edit'))+"<span class=\"generation-info-action-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a21222d549be6761&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Редактировать видео</span></button>");
     }
   }
   const usedRefs = requestDisplayReferences(meta);
-  body.innerHTML = '<div class="generation-info-layout"><div class="generation-info-media">'
-    + previewHtml
-    + '</div><div class="generation-info-details">'
-    + '<div class="generation-info-section">'
-    + generationInfoRow('Тип', type)
-    + generationInfoRow('Модель', meta.model_label || meta.model)
-    + generationInfoRow('Provider', meta.provider)
-    + generationInfoRow('Provider Model', meta.provider_model)
-    + generationInfoRow('Style', meta.style)
-    + generationInfoRow('Genre', settings.genre)
-    + generationInfoRow('Mood', settings.mood)
-    + generationInfoRow('Tempo', settings.tempo)
-    + generationInfoRow('Character', meta.characterName || meta.character)
-    + generationInfoRow('Object', meta.objectName || meta.objects)
-    + generationInfoRow('Ratio', meta.ratio)
-    + generationInfoRow('Size', meta.size || settings.resolution)
-    + (type === 'image' ? generationInfoRow('Seed', (meta.seed === null || meta.seed === undefined || meta.seed === '') ? 'Случайный' : meta.seed) : '')
-    + generationInfoRow('Стоимость генерации', generationCost)
-    + generationInfoRow('Duration', meta.duration || settings.duration)
-    + generationInfoRow('Count', meta.count)
-    + generationInfoRow('Created', created)
-    + (usesWebSessionAuth() ? '' : generationInfoRow('Telegram', meta.sent_to_telegram ? 'sent' : 'not sent'))
-    + '</div>'
-      + ((meta.catalog_prompt_hidden || meta.image_options?.catalog_prompt_hidden || meta.settings?.catalog_prompt_hidden || meta.photo_tool === 'hair_beard' || meta.photo_tool === 'hair_beard_reference' || meta.settings?.photo_tool === 'hair_beard' || meta.settings?.photo_tool === 'hair_beard_reference' || meta.image_options?.tool === 'hair_beard' || meta.image_options?.tool === 'hair_beard_reference') ? '' : (meta.prompt ? '<div class="generation-info-section generation-prompt-block"><div class="generation-info-label">Промт</div><p class="generation-info-text">' + S.escapeHtml(meta.prompt) + '</p>' + (String(meta.prompt).length > 180 ? '<button class="generation-prompt-toggle" type="button" aria-expanded="false" onclick="SYLVEX.toggleGenerationPrompt(event)">Развернуть</button>' : '') + '</div>' : ''))
-    + (actionHtml ? '<div class="generation-info-actions">' + actionHtml + '</div>' : '')
-    + (usedRefs.length ? '<div class="generation-info-section generation-info-used-section"><div class="generation-info-label">Использовано</div><div class="generation-info-used">'
-      + usedRefs.map((item) => item.kind === 'video'
+  body.innerHTML = ("<div class=\"generation-info-layout\"><div class=\"generation-info-media\">"+(previewHtml)+"</div><div class=\"generation-info-details\"><div class=\"generation-info-section\">"+(generationInfoRow('Тип', type))+""+(generationInfoRow('Модель', meta.model_label || meta.model))+""+(generationInfoRow('Provider', meta.provider))+""+(generationInfoRow('Provider Model', meta.provider_model))+""+(generationInfoRow('Style', meta.style))+""+(generationInfoRow('Genre', settings.genre))+""+(generationInfoRow('Mood', settings.mood))+""+(generationInfoRow('Tempo', settings.tempo))+""+(generationInfoRow('Character', meta.characterName || meta.character))+""+(generationInfoRow('Object', meta.objectName || meta.objects))+""+(generationInfoRow('Ratio', meta.ratio))+""+(generationInfoRow('Size', meta.size || settings.resolution))+""+(type === 'image' ? generationInfoRow('Seed', (meta.seed === null || meta.seed === undefined || meta.seed === '') ? 'Случайный' : meta.seed) : '')+""+(generationInfoRow('Стоимость генерации', generationCost))+""+(generationInfoRow('Duration', meta.duration || settings.duration))+""+(generationInfoRow('Count', meta.count))+""+(generationInfoRow('Created', created))+""+(usesWebSessionAuth() ? '' : generationInfoRow('Telegram', meta.sent_to_telegram ? 'sent' : 'not sent'))+"</div>"+((meta.catalog_prompt_hidden || meta.image_options?.catalog_prompt_hidden || meta.settings?.catalog_prompt_hidden || meta.photo_tool === 'hair_beard' || meta.photo_tool === 'hair_beard_reference' || meta.settings?.photo_tool === 'hair_beard' || meta.settings?.photo_tool === 'hair_beard_reference' || meta.image_options?.tool === 'hair_beard' || meta.image_options?.tool === 'hair_beard_reference') ? '' : (meta.prompt ? ("<div class=\"generation-info-section generation-prompt-block\"><div class=\"generation-info-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8cb63d48c405733c&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Промт</div><p class=\"generation-info-text\">"+(S.escapeHtml(meta.prompt))+"</p>"+(String(meta.prompt).length > 180 ? "<button class=\"generation-prompt-toggle\" type=\"button\" aria-expanded=\"false\" onclick=\"SYLVEX.toggleGenerationPrompt(event)\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.expand&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Развернуть</button>" : '')+"</div>") : ''))+""+(actionHtml ? '<div class="generation-info-actions">' + actionHtml + '</div>' : '')+""+(usedRefs.length ? ("<div class=\"generation-info-section generation-info-used-section\"><div class=\"generation-info-label\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.used&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Использовано</div><div class=\"generation-info-used\">"+(usedRefs.map((item) => item.kind === 'video'
         ? '<video src="' + S.escapeHtml(item.src) + '" muted loop autoplay playsinline preload="metadata"></video>'
-        : '<img src="' + S.escapeHtml(item.src) + '" alt="" loading="lazy" />').join('') + '</div></div>' : '')
-    + '</div></div>';
+        : '<img src="' + S.escapeHtml(item.src) + '" alt="" loading="lazy" />').join(''))+"</div></div>") : '')+"</div></div>");
 
   drawer.classList.add('show');
 }
@@ -20516,7 +20184,7 @@ function selectGeneratedImage(e, url) {
   renderUploadPanelImages();
   closeUploadImagePreview(e);
 
-  toast('Фото добавлено в черновик');
+  toast(__svLocaleText("ui.d3dcaf5c0c89167d",null,"Фото добавлено в черновик"));
   S.haptic && S.haptic.notify && S.haptic.notify('success');
 }
 
@@ -20918,11 +20586,11 @@ function closeUploadPanel(e) {
       ? 1
       : ((isVoiceMode() || isMusicMode()) ? Math.max(0, 4 - audioUploads) : Math.max(0, targetLimit - currentCount));
     if (remaining <= 0) {
-      toast('Можно загрузить не больше ' + targetLimit + ' фото');
+      toast(__svLocaleJoinText("ui.6a6f522e89c25c85",{value0:(''+(targetLimit))},"Можно загрузить не больше {value0} фото"));
       return;
     }
     if (files.length > remaining) {
-      toast('Можно выбрать не больше ' + (singleSelection ? 1 : targetLimit) + ' файлов одновременно');
+      toast(__svLocaleJoinText("ui.748bdc1b5a82f40e",{value0:(''+(singleSelection ? 1 : targetLimit))},"Можно выбрать не больше {value0} файлов одновременно"));
     }
     const readRevision = imageReadRevisionByTarget[target] || 0;
     // The upload window closes the moment the files are picked; each upload
@@ -20949,7 +20617,7 @@ function closeUploadPanel(e) {
       const fileKind = isVideoFileLike(f) ? 'video' : (isAudioFileLike(f) ? 'audio' : 'file');
       const match = voiceFilePurposes().find((item) => item.kind === fileKind);
       if (!match) {
-        toast(fileKind === 'file' ? 'Эта модель не озвучивает документы' : (fileKind === 'video' ? 'Эта модель не озвучивает видео' : 'Эта модель не принимает аудио'));
+        toast(fileKind === 'file' ? __svLocaleText("ui.181f35cada9bcab6",null,"Эта модель не озвучивает документы") : (fileKind === 'video' ? __svLocaleText("ui.60c03f7466fec8b8",null,"Эта модель не озвучивает видео") : __svLocaleText("ui.4ef1c09f799fb1d0",null,"Эта модель не принимает аудио")));
         return;
       }
       applyVoiceUploadPurpose(match.purpose);
@@ -20964,15 +20632,15 @@ function closeUploadPanel(e) {
       pendingKind = 'text_file';
     }
     if (pendingKind === 'image' && !isImageFileLike(f)) {
-      toast('Выберите файл изображения');
+      toast(__svLocaleText("ui.00e0da048db00c59",null,"Выберите файл изображения"));
       return;
     }
     if (pendingKind === 'text_audio' && !/\.(wav|mp3|aiff?|aac|ogg|oga|flac)$/i.test(String(f.name || ''))) {
-      toast('Для анализа поддерживаются WAV, MP3, AIFF, AAC, OGG и FLAC');
+      toast(__svLocaleText("ui.3315115482088194",null,"Для анализа поддерживаются WAV, MP3, AIFF, AAC, OGG и FLAC"));
       return;
     }
     if (pendingKind === 'text_video' && !/\.(mp4|mpeg|mpg|mov|avi|flv|webm|wmv|3gp)$/i.test(String(f.name || ''))) {
-      toast('Для анализа поддерживаются MP4, MPEG, MOV, AVI, FLV, WebM, WMV и 3GP');
+      toast(__svLocaleText("ui.5c3d1fe72a874b67",null,"Для анализа поддерживаются MP4, MPEG, MOV, AVI, FLV, WebM, WMV и 3GP"));
       return;
     }
     const isKlingOmniEdit = isKlingOmniEditUploadContext();
@@ -20994,7 +20662,7 @@ function closeUploadPanel(e) {
     }
     const maxSize = (pendingKind === 'video' || pendingKind === 'text_video') ? 200 * 1024 * 1024 : 50 * 1024 * 1024;
     if (f.size > maxSize) {
-      toast(pendingKind === 'video' ? 'Видео слишком большое (макс. 200 MB)' : 'Файл слишком большой (макс. 50 MB)');
+      toast(pendingKind === 'video' ? __svLocaleText("ui.28529bf63e8d2adb",null,"Видео слишком большое (макс. 200 MB)") : __svLocaleText("wf.file_too_large",null,"Файл слишком большой (макс. 50 MB)"));
       return;
     }
     if (isVoiceMode() && (pendingKind === 'video' || pendingKind === 'audio')) {
@@ -21034,7 +20702,7 @@ function closeUploadPanel(e) {
           };
           renderVoiceToolPanel();
           updateSendButton();
-          toast(pendingKind === 'video' ? 'Видео загружено' : 'Аудио загружено');
+          toast(pendingKind === 'video' ? __svLocaleText("wf.video_uploaded",null,"Видео загружено") : __svLocaleText("editor.audio_uploaded",null,"Аудио загружено"));
         })
         .catch((err) => {
           voiceState.uploading = null;
@@ -21042,7 +20710,7 @@ function closeUploadPanel(e) {
           revokeVoiceUploadPreview();
           renderVoiceToolPanel();
           updateSendButton();
-          toast((err && err.message) || (pendingKind === 'video' ? 'Не удалось загрузить видео' : 'Не удалось загрузить аудио'));
+          toast((err && __svLocaleError(err.message)) || (pendingKind === 'video' ? __svLocaleText("wf.upload_video_failed",null,"Не удалось загрузить видео") : __svLocaleText("feedback.upload_audio",null,"Не удалось загрузить аудио")));
         });
       return;
     }
@@ -21059,14 +20727,14 @@ function closeUploadPanel(e) {
           voiceState.attachment = uploaded;
           renderVoiceToolPanel();
           updateSendButton();
-          toast('Документ загружен');
+          toast(__svLocaleText("surface.document_uploaded",null,"Документ загружен"));
         })
         .catch((err) => {
           voiceState.uploading = null;
           voiceState.attachment = null;
           renderVoiceToolPanel();
           updateSendButton();
-          toast((err && err.message) || 'Не удалось загрузить документ');
+          toast((err && __svLocaleError(err.message)) || __svLocaleText("feedback.upload_document",null,"Не удалось загрузить документ"));
         });
       return;
     }
@@ -21105,14 +20773,14 @@ function closeUploadPanel(e) {
           }
           renderTextControls();
           updateSendButton();
-          toast(uploadKind === 'video' ? 'Видео добавлено' : (uploadKind === 'audio' ? 'Аудио добавлено' : (uploadKind === 'image' ? 'Фото добавлено' : 'Файл добавлен')));
+          toast(uploadKind === 'video' ? __svLocaleText("editor.video_added",null,"Видео добавлено") : (uploadKind === 'audio' ? __svLocaleText("editor.audio_added",null,"Аудио добавлено") : (uploadKind === 'image' ? __svLocaleText("wf.photo_added",null,"Фото добавлено") : __svLocaleText("editor.file_added",null,"Файл добавлен"))));
         })
         .catch((err) => {
           textState.attachment = null;
           pendingAttachment = null;
           renderTextControls();
           updateSendButton();
-          toast((err && err.message) || 'Не удалось загрузить файл');
+          toast((err && __svLocaleError(err.message)) || __svLocaleText("wf.upload_file_failed",null,"Не удалось загрузить файл"));
         });
       return;
     }
@@ -21145,14 +20813,14 @@ function closeUploadPanel(e) {
           if (showReferenceUploading) videoState.referenceUploading = null;
           if (target === UPLOAD_TARGETS.VIDEO_EDIT_INPUT) {
             applyVideoEditInputToState(url);
-            toast('Видео добавлено в редактор');
+            toast(__svLocaleText("ui.f82113e998bac3c0",null,"Видео добавлено в редактор"));
           } else if (target === UPLOAD_TARGETS.VIDEO_REFERENCES) {
             applyVideoReferenceToState(url);
-            toast('Видео добавлено как референс');
+            toast(__svLocaleText("ui.5bc5d2b7505483ca",null,"Видео добавлено как референс"));
           } else {
             applyVideoEditInputToState(url);
             renderVideoControls();
-            toast('Видео загружено');
+            toast(__svLocaleText("wf.video_uploaded",null,"Видео загружено"));
           }
           renderVideoEditPreview();
           renderVideoReferencesPreview();
@@ -21167,7 +20835,7 @@ function closeUploadPanel(e) {
           renderVideoEditPreview();
           renderVideoReferencesPreview();
           renderUploadedPhotoGrid();
-          toast((err && err.message) || 'Не удалось загрузить видео');
+          toast((err && __svLocaleError(err.message)) || __svLocaleText("wf.upload_video_failed",null,"Не удалось загрузить видео"));
         });
       return;
     }
@@ -21204,7 +20872,7 @@ function closeUploadPanel(e) {
         renderUploadedPhotoGrid();
         renderUploadPreviewForTarget(target);
         updateSendButton();
-        toast('Фото добавлено');
+        toast(__svLocaleText("wf.photo_added",null,"Фото добавлено"));
       } catch (err) {
         imageState.uploading = (imageState.uploading || []).filter((item) => item !== uploadEntry);
         if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch {} }
@@ -21218,7 +20886,7 @@ function closeUploadPanel(e) {
           empty_file: 'Файл пустой, попробуйте другое фото',
           'Could not read this HEIC photo': 'Не удалось прочитать это HEIC-фото. Попробуйте другое фото',
         };
-        toast(uploadErrorMessages[(err && err.message) || ''] || (err && err.message) || 'Не удалось загрузить фото');
+        toast(uploadErrorMessages[(err && err.message) || ''] || (err && __svLocaleError(err.message)) || __svLocaleText("wf.upload_photo_failed",null,"Не удалось загрузить фото"));
       }
       return;
     }
@@ -21244,7 +20912,7 @@ function closeUploadPanel(e) {
           mime: f.type || 'application/octet-stream',
         });
         state.uploads = state.uploads.slice(0, 4);
-        toast('Файл загружен');
+        toast(__svLocaleText("editor.file_uploaded",null,"Файл загружен"));
         if (isVoiceMode()) renderVoiceToolPanel();
       }
 
@@ -21315,7 +20983,7 @@ function closeUploadPanel(e) {
     if (!isVoiceMode()) return;
     ensureVoiceSettings();
     if (!voiceFilePurposes().length) {
-      toast('Эта модель не принимает файлы');
+      toast(__svLocaleText("ui.5bc19a89d0662167",null,"Эта модель не принимает файлы"));
       return;
     }
     openNativeFilePicker('voice_upload');
@@ -21339,7 +21007,7 @@ function closeUploadPanel(e) {
       const file = input.files && input.files[0];
       if (!file) return;
       if (file.size > 50 * 1024 * 1024) {
-        toast('Файл слишком большой (макс. 50 MB)');
+        toast(__svLocaleText("wf.file_too_large",null,"Файл слишком большой (макс. 50 MB)"));
         return;
       }
       if (voiceClonePreviewUrl) URL.revokeObjectURL(voiceClonePreviewUrl);
@@ -21360,8 +21028,8 @@ function closeUploadPanel(e) {
     input.onchange = async () => {
       const file = input.files && input.files[0];
       if (!file) return;
-      if (!String(file.type || '').startsWith('image/')) { toast('Выберите изображение'); return; }
-      if (file.size > 12 * 1024 * 1024) { toast('Фото слишком большое (макс. 12 MB)'); return; }
+      if (!String(file.type || '').startsWith('image/')) { toast(__svLocaleText("wf.select_image",null,"Выберите изображение")); return; }
+      if (file.size > 12 * 1024 * 1024) { toast(__svLocaleText("ui.38d7ab88fa04e976",null,"Фото слишком большое (макс. 12 MB)")); return; }
       const temporaryUrl = URL.createObjectURL(file);
       voiceCloneDraft.avatarUrl = temporaryUrl;
       renderVoiceToolPanel();
@@ -21369,7 +21037,7 @@ function closeUploadPanel(e) {
         const url = await uploadProStudioMediaFile(file, 'image');
         if (!url) throw new Error('Не удалось загрузить аватарку');
         voiceCloneDraft.avatarUrl = String(url);
-        toast('Аватарка добавлена');
+        toast(__svLocaleText("surface.avatar_added",null,"Аватарка добавлена"));
       } catch (err) {
         voiceCloneDraft.avatarUrl = '';
         toast(translateGenerationError(err, 'Не удалось загрузить аватарку'));
@@ -21531,28 +21199,28 @@ function closeUploadPanel(e) {
     const lang = (typeof uiLang === 'function' && uiLang()) || 'ru';
     const dict = {
       ru: {
-        video: 'Видео',
-        effects: 'Эффекты движения',
-        catalogEmpty: 'Видео-шаблоны пока не настроены',
-        effectsEmpty: 'Эффекты Kling пока не настроены',
-        uploadTitle: 'Загрузить изображение',
-        uploadHint: 'PNG, JPG или вставить из буфера обмена',
-        create: 'Создать',
-        imageRequired: 'Загрузите изображение для видео-шаблона',
-        ratioRequired: 'Выберите формат видео',
-        templateVideoRequired: 'Для этого видео-шаблона нужно загрузить preview.mp4',
+        get video(){return __svLocaleText("pill_video",null,"Video");},
+        get effects(){return __svLocaleText("boundary.motion_effects",null,"Motion Effects");},
+        get catalogEmpty(){return __svLocaleText("boundary.video_templates_empty",null,"Video templates are not configured yet");},
+        get effectsEmpty(){return __svLocaleText("boundary.kling_effects_empty",null,"Kling effects are not configured yet");},
+        get uploadTitle(){return __svLocaleText("att_image",null,"Upload image");},
+        get uploadHint(){return __svLocaleText("ui.b5af5430809dfa3c",null,"PNG, JPG or paste from clipboard");},
+        get create(){return __svLocaleText("generate_btn",null,"Generate");},
+        get imageRequired(){return __svLocaleText("boundary.template_image_required",null,"Upload an image for this video template");},
+        get ratioRequired(){return __svLocaleText("boundary.choose_video_format",null,"Choose a video format");},
+        get templateVideoRequired(){return __svLocaleText("boundary.template_preview_required",null,"Upload preview.mp4 for this video template first");},
       },
       en: {
-        video: 'Video',
-        effects: 'Motion Effects',
-        catalogEmpty: 'Video templates are not configured yet',
-        effectsEmpty: 'Kling effects are not configured yet',
-        uploadTitle: 'Upload image',
-        uploadHint: 'PNG, JPG or paste from clipboard',
-        create: 'Generate',
-        imageRequired: 'Upload an image for this video template',
-        ratioRequired: 'Choose a video format',
-        templateVideoRequired: 'Upload preview.mp4 for this video template first',
+        get video(){return __svLocaleText("pill_video",null,"Video");},
+        get effects(){return __svLocaleText("boundary.motion_effects",null,"Motion Effects");},
+        get catalogEmpty(){return __svLocaleText("boundary.video_templates_empty",null,"Video templates are not configured yet");},
+        get effectsEmpty(){return __svLocaleText("boundary.kling_effects_empty",null,"Kling effects are not configured yet");},
+        get uploadTitle(){return __svLocaleText("att_image",null,"Upload image");},
+        get uploadHint(){return __svLocaleText("ui.b5af5430809dfa3c",null,"PNG, JPG or paste from clipboard");},
+        get create(){return __svLocaleText("generate_btn",null,"Generate");},
+        get imageRequired(){return __svLocaleText("boundary.template_image_required",null,"Upload an image for this video template");},
+        get ratioRequired(){return __svLocaleText("boundary.choose_video_format",null,"Choose a video format");},
+        get templateVideoRequired(){return __svLocaleText("boundary.template_preview_required",null,"Upload preview.mp4 for this video template first");},
       },
     };
     return (dict[lang] && dict[lang][key]) || dict.ru[key] || key;
@@ -21849,11 +21517,7 @@ function maybeShowVideoTemplateIntro(force) {
     const overlay = document.createElement('div');
     overlay.id = 'videoTemplatesOverlay';
     overlay.className = 'video-templates-overlay ' + (isEffects ? 'kling-effects-overlay' : '');
-    overlay.innerHTML = '<div class="video-templates-panel">'
-      + '<button class="video-templates-close" type="button" aria-label="Close">×</button>'
-      + '<div class="video-templates-heading">' + S.escapeHtml(videoTemplateText(isEffects ? 'effects' : 'video')) + '</div>'
-      + '<div class="video-templates-grid">'
-      + (templates.length ? templates.map((template, index) => {
+    overlay.innerHTML = ("<div class=\"video-templates-panel\"><button class=\"video-templates-close\" type=\"button\" aria-label=\"Close\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button><div class=\"video-templates-heading\">"+(S.escapeHtml(videoTemplateText(isEffects ? 'effects' : 'video')))+"</div><div class=\"video-templates-grid\">"+(templates.length ? templates.map((template, index) => {
       const id = S.escapeHtml(template.id || String(index));
       const encodedId = encodeURIComponent(String(template.id || index));
       const title = S.escapeHtml(template.title || template.id || 'Video');
@@ -21861,14 +21525,8 @@ function maybeShowVideoTemplateIntro(force) {
       const poster = S.escapeHtml(template.poster_url || '');
       const ratio = String(template.aspect_ratio || '').trim();
       const ratioClass = ratio === '16:9' ? 'wide' : (ratio === '1:1' ? 'square' : 'tall');
-      return '<button class="video-template-card ' + ratioClass + '" type="button" data-template-id="' + id + '" onclick="SYLVEX.openVideoTemplateFromCatalog(event,\'' + encodedId + '\',\'' + (isEffects ? 'effects' : 'templates') + '\')">'
-        + '<span class="video-template-card-poster"><span>▶</span></span>'
-        + (src ? '<video data-template-src="' + src + '"' + (poster ? ' poster="' + poster + '"' : '') + ' loop muted playsinline preload="none" onerror="this.style.display=\'none\'"></video>' : '')
-        + '<span class="video-template-card-shade"></span>'
-        + '<span class="video-template-card-title">' + title + '</span>'
-        + '</button>';
-      }).join('') : '<div class="video-templates-empty">' + S.escapeHtml(videoTemplateText(isEffects ? 'effectsEmpty' : 'catalogEmpty')) + '</div>')
-      + '</div></div>';
+      return ("<button class=\"video-template-card "+(ratioClass)+"\" type=\"button\" data-template-id=\""+(id)+"\" onclick=\"SYLVEX.openVideoTemplateFromCatalog(event,'"+(encodedId)+"','"+(isEffects ? 'effects' : 'templates')+"')\"><span class=\"video-template-card-poster\"><span>▶</span></span>"+(src ? '<video data-template-src="' + src + '"' + (poster ? ' poster="' + poster + '"' : '') + ' loop muted playsinline preload="none" onerror="this.style.display=\'none\'"></video>' : '')+"<span class=\"video-template-card-shade\"></span><span class=\"video-template-card-title\">"+(title)+"</span></button>");
+      }).join('') : '<div class="video-templates-empty">' + S.escapeHtml(videoTemplateText(isEffects ? 'effectsEmpty' : 'catalogEmpty')) + '</div>')+"</div></div>");
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay) closeVideoTemplatesCatalog();
     });
@@ -21928,10 +21586,10 @@ function maybeShowVideoTemplateIntro(force) {
     if (!upload) return;
     if (videoTemplateUploadUrl) {
       upload.classList.add('has-file');
-      upload.innerHTML = '<img src="' + S.escapeHtml(videoTemplateUploadUrl) + '" alt="" /><span>' + S.escapeHtml(videoTemplateText('uploadTitle')) + '</span>';
+      upload.innerHTML = ("<img src=\""+(S.escapeHtml(videoTemplateUploadUrl))+"\" alt=\"\" /><span>"+(S.escapeHtml(videoTemplateText('uploadTitle')))+"</span>");
     } else {
       upload.classList.remove('has-file');
-      upload.innerHTML = '<span class="video-template-upload-icon">▧</span><b>' + S.escapeHtml(videoTemplateText('uploadTitle')) + '</b><small>' + S.escapeHtml(videoTemplateText('uploadHint')) + '</small>';
+      upload.innerHTML = ("<span class=\"video-template-upload-icon\">▧</span><b>"+(S.escapeHtml(videoTemplateText('uploadTitle')))+"</b><small>"+(S.escapeHtml(videoTemplateText('uploadHint')))+"</small>");
     }
   }
 
@@ -21967,8 +21625,7 @@ function maybeShowVideoTemplateIntro(force) {
     modal.className = 'video-template-modal-backdrop';
     const cost = videoTemplateCostLabel(template);
     const previewHtml =
-      '<div class="video-template-preview-fallback"><span>▶</span><b>' + S.escapeHtml(template.title || 'Видео') + '</b></div>'
-      + (template.preview_video
+      ("<div class=\"video-template-preview-fallback\"><span>▶</span><b>"+(S.escapeHtml(template.title || 'Видео'))+"</b></div>"+(template.preview_video
         ? '<video class="video-template-preview-video" src="' + S.escapeHtml(template.preview_video || '') + '"'
           + (template.poster_url ? ' poster="' + S.escapeHtml(template.poster_url || '') + '"' : '')
           + ' autoplay loop muted playsinline preload="auto" webkit-playsinline x5-playsinline'
@@ -21976,20 +21633,8 @@ function maybeShowVideoTemplateIntro(force) {
           + ' onloadeddata="this.play().catch(()=>{})"'
           + ' onerror="this.style.display=\'none\'">'
           + '</video>'
-        : '');
-    modal.innerHTML = '<div class="video-template-modal">'
-      + '<button class="video-template-modal-close" type="button" aria-label="Close">×</button>'
-      // Under the fitted video: its cover, blurred, filling the side.
-      + '<div class="video-template-preview"' + (template.poster_url ? ' style="--catalog-backdrop:url(&quot;' + S.escapeHtml(template.poster_url) + '&quot;)"' : '') + '>' + previewHtml + '</div>'
-      + '<div class="video-template-details">'
-      + '<h3>' + S.escapeHtml(template.title || 'Video') + '</h3>'
-      + '<p>' + S.escapeHtml(template.description || '') + '</p>'
-      + '<button id="videoTemplateUpload" class="video-template-upload" type="button"></button>'
-      + '<div class="video-template-ratios">' + ratios.map((ratio) => '<button type="button" data-ratio="' + S.escapeHtml(ratio) + '" class="' + (ratio === videoTemplateRatio ? 'active' : '') + '"><span class="video-template-ratio-icon" data-ratio="' + S.escapeHtml(ratio) + '"></span><span><b>' + S.escapeHtml(ratio) + '</b><small>' + S.escapeHtml(videoTemplateRatioLabel(ratio)) + '</small></span></button>').join('') + '</div>'
-      + '<button id="videoTemplateGenerate" class="video-template-generate" type="button">' + S.escapeHtml(videoTemplateText('create')) + (cost ? ' ' + S.escapeHtml(cost) : '') + '</button>'
-      + '</div>'
-      + '<input id="videoTemplateFileInput" type="file" accept="image/png,image/jpeg,image/jpg" hidden />'
-      + '</div>';
+        : '')+"");
+    modal.innerHTML = ("<div class=\"video-template-modal\"><button class=\"video-template-modal-close\" type=\"button\" aria-label=\"Close\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button><div class=\"video-template-preview\""+(template.poster_url ? ' style="--catalog-backdrop:url(&quot;' + S.escapeHtml(template.poster_url) + '&quot;)"' : '')+">"+(previewHtml)+"</div><div class=\"video-template-details\"><h3>"+(S.escapeHtml(template.title || 'Video'))+"</h3><p>"+(S.escapeHtml(template.description || ''))+"</p><button id=\"videoTemplateUpload\" class=\"video-template-upload\" type=\"button\"></button><div class=\"video-template-ratios\">"+(ratios.map((ratio) => ("<button type=\"button\" data-ratio=\""+(S.escapeHtml(ratio))+"\" class=\""+(ratio === videoTemplateRatio ? 'active' : '')+"\"><span class=\"video-template-ratio-icon\" data-ratio=\""+(S.escapeHtml(ratio))+"\"></span><span><b>"+(S.escapeHtml(ratio))+"</b><small>"+(S.escapeHtml(videoTemplateRatioLabel(ratio)))+"</small></span></button>")).join(''))+"</div><button id=\"videoTemplateGenerate\" class=\"video-template-generate\" type=\"button\">"+(S.escapeHtml(videoTemplateText('create')))+""+(cost ? __svLocaleJoinText("ui.8fdfe95e0dd9c819",{value0:(''+(S.escapeHtml(cost)))}," {value0}") : '')+"</button></div><input id=\"videoTemplateFileInput\" type=\"file\" accept=\"image/png,image/jpeg,image/jpg\" hidden /></div>");
     modal.addEventListener('click', (event) => {
       if (event.target === modal) closeVideoTemplateModal();
     });
@@ -22060,7 +21705,7 @@ function maybeShowVideoTemplateIntro(force) {
     if (/^video_/.test(String(r.kind || ''))) {
       const list = r.kind === 'video_effect' ? await loadKlingEffects() : (r.kind === 'video_template' ? await loadVideoTemplates() : []);
       const template = mediaVideoTemplate(r, list);
-      if (!template) { toast('Этот шаблон сейчас недоступен', 'error'); return false; }
+      if (!template) { toast(__svLocaleText("ui.7f8986e9258cc6b6",null,"Этот шаблон сейчас недоступен"), 'error'); return false; }
       if (!r.stayHome) switchView('tools');
       updateComposerMode('video');
       activeVideoTemplate = Object.assign({}, template, {user_prompt:r.userPrompt || '', replacement_target:r.subjectKind === 'object' ? 'the main foreground object' : 'the main foreground character', resolution:r.resolution || template.resolution || '720p'});
@@ -22107,7 +21752,7 @@ function maybeShowVideoTemplateIntro(force) {
       if (!/^[A-Za-z0-9_-]{1,128}$/.test(r.jobId || '')) return false;
       const res = await fetch('/api/public/prostudio/job/' + encodeURIComponent(r.jobId), {cache:'no-store'});
       const job = await res.json();
-      if (!res.ok || !job.ok) { toast('Could not restore this generation', 'error'); return false; }
+      if (!res.ok || !job.ok) { toast(__svLocaleText("feedback.restore_generation",null,"Could not restore this generation"), 'error'); return false; }
       const info = Object.assign({}, job, {id:r.jobId, mode, prompt:r.title || ''});
       if (isActiveGenerationStatus(job.status)) {
         applyActiveProStudioJob(info);
@@ -22596,9 +22241,9 @@ function maybeShowVideoTemplateIntro(force) {
     const userHost=document.getElementById('studioGridDrawerUser'),list=document.getElementById('studioGridDrawerList');
     if(!userHost||!list)return;
     const user=S.user||{},name=(user.display_name&&String(user.display_name).trim())||[user.first_name,user.last_name].filter(Boolean).join(' ')||user.username||'Пользователь',handle=user.username?'@'+user.username:'SYLVEX ID '+(user.telegram_id||'—'),avatarUrl=user.custom_avatar_url||user.photo_url,initials=((user.first_name||user.username||'·').slice(0,1)+(user.last_name||'').slice(0,1)).toUpperCase();
-    userHost.innerHTML=`<div class="studio-grid-drawer-avatar">${avatarUrl?`<img src="${gridEscape(avatarUrl)}" alt="">`:gridEscape(initials)}</div><div><b>${gridEscape(name)}</b><span>${gridEscape(handle)}</span></div><strong>${Number(user.balance||0).toLocaleString()} ⚡️</strong>`;
+    userHost.innerHTML=`<div class="studio-grid-drawer-avatar">${avatarUrl?`<img src="${gridEscape(avatarUrl)}" alt="">`:gridEscape(initials)}</div><div><b>${gridEscape(name)}</b><span>${gridEscape(handle)}</span></div><strong>${__svLocaleFormat(Number(user.balance||0),"toLocaleString",[])} ⚡️</strong>`;
     const active=loadStudioGridState(),items=loadStudioGridProjects();
-    list.innerHTML=`<small class="studio-grid-drawer-sync" data-grid-sync-status>${gridEscape(studioGridCloudSync||'Saved on this device')}</small>`+(items.length?items.map(item=>`<button type="button" class="studio-grid-drawer-project${item.id===active.projectId?' active':''}" data-grid-drawer-project="${gridEscape(item.id)}"><span><b>${gridEscape(item.title||'Без названия')}</b><small>${item.id===active.projectId?'Открыт сейчас':new Date(item.updated_at||Date.now()).toLocaleString()}</small></span><i>›</i></button>`).join(''):'<div class="hd-empty">Сохранённых проектов пока нет</div>');
+    list.innerHTML=`<small class="studio-grid-drawer-sync" data-grid-sync-status>${gridEscape(studioGridCloudSync||__svLocaleText("wf.saved_device",null,"Saved on this device"))}</small>`+(items.length?items.map(item=>`<button type="button" class="studio-grid-drawer-project${item.id===active.projectId?' active':''}" data-grid-drawer-project="${gridEscape(item.id)}"><span><b>${gridEscape(item.title||__svLocaleText("ui.f5db3a12b79c1c66",null,"Без названия"))}</b><small>${item.id===active.projectId?__svLocaleText("editor.open_now",null,"Открыт сейчас"):__svLocaleFormat(new Date(item.updated_at||Date.now()),"toLocaleString",[])}</small></span><i>›</i></button>`).join(''):"<div class=\"hd-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.74112356a2e135db&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сохранённых проектов пока нет</div>");
     list.querySelectorAll('[data-grid-drawer-project]').forEach(button=>button.addEventListener('click',()=>{openStudioGridProject(button.dataset.gridDrawerProject);toggleStudioGridDrawer()}));
   }
   function toggleStudioGridDrawer(force) {
@@ -22615,7 +22260,7 @@ function maybeShowVideoTemplateIntro(force) {
     const balance = Number(user.balance || 0);
     const nameEl = document.getElementById('hdUserName'); if (nameEl) nameEl.textContent = name;
     const handleEl = document.getElementById('hdUserHandle'); if (handleEl) handleEl.textContent = handle;
-    const balanceEl = document.getElementById('hdUserBalance'); if (balanceEl) balanceEl.textContent = balance.toLocaleString() + ' ⚡️';
+    const balanceEl = document.getElementById('hdUserBalance'); if (balanceEl) __svLocaleAssign(balanceEl,"textContent",()=>(__svLocaleFormat(balance,"toLocaleString",[]) + ' ⚡️'));
     const avatar = document.getElementById('hdUserAvatar');
     if (avatar) {
       avatar.replaceChildren();
@@ -22681,7 +22326,7 @@ async function callGenerate(prompt, attachment, referenceImagesOverride, videoOp
         }
       }
       clearActiveProStudioJob(result.job_id || start.job_id);
-      loadConversations(); toast('Генерация завершена');
+      loadConversations(); toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
       const detached = new Error('Генерация сохранена в исходном чате');
       if (generationOptions?.isolateRequest) return start;
       detached.activeGeneration = true; detached.generationEventSent = true; throw detached;
@@ -23105,69 +22750,69 @@ function isNetworkLoadError(value) {
 
 function translateGenerationError(value, fallback) {
   if (value && typeof value === 'object' && value.textRequestTimeout) {
-    return 'Ответ не получен за отведённое время. Повторите запрос ещё раз.';
+    return __svLocaleText("ui.01c9555deaeec004",null,"Ответ не получен за отведённое время. Повторите запрос ещё раз.");
   }
   if (value && typeof value === 'object' && value.submissionTimeout) {
-    return 'Не удалось подтвердить запуск генерации. Проверьте соединение и попробуйте ещё раз.';
+    return __svLocaleText("ui.173a5bd3505fec64",null,"Не удалось подтвердить запуск генерации. Проверьте соединение и попробуйте ещё раз.");
   }
   const text = errorMessage(value, fallback || 'Во время генерации произошла временная ошибка сервиса. Попробуйте повторить попытку немного позже.');
   const low = String(text || '').toLowerCase();
   if (isNetworkLoadError(text)) {
-    return 'Связь с Mini App временно оборвалась. Повторите запрос ещё раз.';
+    return __svLocaleText("ui.ad2078037abda407",null,"Связь с Mini App временно оборвалась. Повторите запрос ещё раз.");
   }
   if (/prompt.*size.*between.*0.*3072|prompt.*3072|size must be between/.test(low)) {
-    return 'Описание слишком длинное для выбранной модели.\nМаксимальная длина текста для Kling — 3072 символа.\nСократите описание и попробуйте снова.';
+    return __svLocaleText("ui.78dc1f6bae023998",null,"Описание слишком длинное для выбранной модели.\nМаксимальная длина текста для Kling — 3072 символа.\nСократите описание и попробуйте снова.");
   }
   if (/accountoverdueerror|account.?overdue|overdue balance|insufficient funds|account balance not enough|balance.*not enough|insufficient.*balance|payment required|billing hard limit/.test(low)) {
-    return 'На аккаунте AI-провайдера закончился баланс или приостановлен биллинг.\nПопробуйте другую модель или повторите позже.';
+    return __svLocaleText("ui.2195ca3df3f30837",null,"На аккаунте AI-провайдера закончился баланс или приостановлен биллинг.\nПопробуйте другую модель или повторите позже.");
   }
   if (/access denied|account access.*disabled|subscription.*inactive/.test(low)) {
-    return 'AI-провайдер отключил доступ к выбранной модели.\nВыберите другую модель или повторите позже.';
+    return __svLocaleText("ui.cf9e306e76e40ee0",null,"AI-провайдер отключил доступ к выбранной модели.\nВыберите другую модель или повторите позже.");
   }
   if (/quota exhausted|insufficient quota|quota.*exceed/.test(low)) {
-    return 'Квота выбранного AI-провайдера исчерпана.\nВыберите другую модель или повторите позже.';
+    return __svLocaleText("ui.4666d63228ae5a58",null,"Квота выбранного AI-провайдера исчерпана.\nВыберите другую модель или повторите позже.");
   }
   if (/api key|unauthorized|401|forbidden|invalid api key/.test(low)) {
-    return 'Сервис генерации временно недоступен.\nМы уже получили информацию об ошибке. Попробуйте немного позже.';
+    return __svLocaleText("ui.9e412d3044f29c56",null,"Сервис генерации временно недоступен.\nМы уже получили информацию об ошибке. Попробуйте немного позже.");
   }
   if (/unknown parameter|unsupported parameter|invalid parameter|unrecognized.*parameter|candidate_count|badrequest|bad request/.test(low)) {
-    return 'Выбранные параметры не поддерживаются этой моделью.\nИзмените настройки генерации и попробуйте снова.';
+    return __svLocaleText("ui.c5caca0aa6fe578e",null,"Выбранные параметры не поддерживаются этой моделью.\nИзмените настройки генерации и попробуйте снова.");
   }
   if (/duration.*not supported|unsupported.*duration|video too long|duration.*limit/.test(low)) {
-    return 'Длительность видео превышает допустимый лимит для выбранной модели.';
+    return __svLocaleText("ui.549a5435a41f3333",null,"Длительность видео превышает допустимый лимит для выбранной модели.");
   }
   if (/resolution.*not supported|unsupported.*resolution|size.*not supported/.test(low)) {
-    return 'Выбранное разрешение временно недоступно для этой модели. Измените настройки и попробуйте снова.';
+    return __svLocaleText("ui.3f6d01e462e47216",null,"Выбранное разрешение временно недоступно для этой модели. Измените настройки и попробуйте снова.");
   }
   if (/image too large|file too large|payload too large|413/.test(low)) {
-    return 'Размер изображения превышает допустимый лимит.\nУменьшите размер файла и повторите попытку.';
+    return __svLocaleText("ui.0378dd03b030dbd1",null,"Размер изображения превышает допустимый лимит.\nУменьшите размер файла и повторите попытку.");
   }
   if (/invalid image|image.*invalid|cannot process.*image|bad image|unsupported image/.test(low)) {
-    return 'Не удалось обработать загруженное изображение.\nПопробуйте выбрать другое изображение.';
+    return __svLocaleText("ui.367e10bc6ac5790d",null,"Не удалось обработать загруженное изображение.\nПопробуйте выбрать другое изображение.");
   }
   if (/billing hard limit|billing limit|insufficient[_ ]quota|quota|credit.*exceed|limit.*exceed|limit has been reached/.test(low)) {
-    return 'Временный лимит генераций исчерпан.\nПовторите попытку позже.';
+    return __svLocaleText("ui.d86fbd4d65380a60",null,"Временный лимит генераций исчерпан.\nПовторите попытку позже.");
   }
   if (/rate limit|too many requests|429|overloaded|busy/.test(low)) {
-    return 'Сервис сейчас перегружен большим количеством запросов.\nПовторите попытку через несколько минут.';
+    return __svLocaleText("ui.ad26bc7939ac5da5",null,"Сервис сейчас перегружен большим количеством запросов.\nПовторите попытку через несколько минут.");
   }
   if (/timeout|timed out|readtimeout/.test(low)) {
-    return 'Генерация заняла слишком много времени.\nПопробуйте выполнить запрос ещё раз.';
+    return __svLocaleText("ui.4af3fe6d0ece01c1",null,"Генерация заняла слишком много времени.\nПопробуйте выполнить запрос ещё раз.");
   }
   if (/sensitive|safety|policy|blocked|moderation/.test(low)) {
-    return 'Запрос не может быть обработан из-за ограничений выбранной AI-модели.\nПопробуйте изменить изображение или описание.';
+    return __svLocaleText("ui.ef4389ff220d5e3a",null,"Запрос не может быть обработан из-за ограничений выбранной AI-модели.\nПопробуйте изменить изображение или описание.");
   }
   if (/provider returned invalid response|invalid response|non-json|json|decode|html|empty response/.test(low)) {
-    return 'Сервис временно вернул некорректный ответ.\nПопробуйте повторить генерацию через несколько секунд.';
+    return __svLocaleText("ui.3962ecc1c9006c86",null,"Сервис временно вернул некорректный ответ.\nПопробуйте повторить генерацию через несколько секунд.");
   }
   if (/http\s*503|status_code.*503|\b503\b|service unavailable|temporarily unavailable/.test(low)) {
-    return 'Сервис сейчас временно недоступен.\nПовторите попытку немного позже.';
+    return __svLocaleText("ui.d883f7637d14e267",null,"Сервис сейчас временно недоступен.\nПовторите попытку немного позже.");
   }
   if (/http\s*500|status_code.*500|\b500\b|internal server error|bad gateway|\b502\b|\b504\b/.test(low)) {
-    return 'Во время генерации произошла временная ошибка сервиса.\nПопробуйте немного позже.';
+    return __svLocaleText("ui.e13f8f93a20b388a",null,"Во время генерации произошла временная ошибка сервиса.\nПопробуйте немного позже.");
   }
   if (/http 4|400/.test(low)) {
-    return 'Выбранные параметры не поддерживаются этой моделью.\nИзмените настройки генерации и попробуйте снова.';
+    return __svLocaleText("ui.c5caca0aa6fe578e",null,"Выбранные параметры не поддерживаются этой моделью.\nИзмените настройки генерации и попробуйте снова.");
   }
   // Never surface an unrecognized raw string (technical-looking or not) to
   // the user - the exact wording lands in errorMeta.raw for the Report
@@ -23181,7 +22826,7 @@ function translateGenerationError(value, fallback) {
   const looksLikeIdentifier = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/.test(text.trim());
   const looksCurated = !looksLikeIdentifier && text.length <= 140
     && !/[{}\[\]<>]|traceback|exception|stack|provider|request|response|json|http|error\s*code|status_code/i.test(low);
-  return looksCurated ? text : (fallback || 'Во время генерации произошла временная ошибка сервиса. Попробуйте повторить попытку немного позже.');
+  return looksCurated ? text : (fallback || __svLocaleText("ui.585673c51507f18a",null,"Во время генерации произошла временная ошибка сервиса. Попробуйте повторить попытку немного позже."));
 }
 
 // =====================================================
@@ -23476,14 +23121,14 @@ async function waitGenerationJob(jobId, options) {
         };
       }
       loadConversations();
-      toast('Генерация завершена');
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
     } catch (err) {
       if (err && err.activeGeneration) return;
       if (err && err.paywall) {
         chatMessages[index] = buildInsufficientBalanceMessage(err, prompt, attachment, referenceImages, snapshot.imageOptions || null, videoOptions, snapshot.audioUploads || []);
       } else {
         chatMessages[index] = resolveFailureMessage(err, { mode, prompt });
-        toast('Ошибка генерации');
+        toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
       }
     } finally {
       document.body.classList.remove('ai-generating');
@@ -23527,10 +23172,10 @@ async function waitGenerationJob(jobId, options) {
       };
       if (result.conversation_id) currentConvId = result.conversation_id;
       loadConversations();
-      toast('Генерация завершена');
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
     } catch (err) {
       if (err && err.activeGeneration) return;
-      if (!(err && err.subscriptionRequired)) toast('Ошибка генерации');
+      if (!(err && err.subscriptionRequired)) toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
       chatMessages[index] = (err && err.subscriptionRequired)
         ? buildSubscriptionRequiredMessage()
         : Object.assign(
@@ -23557,7 +23202,7 @@ async function waitGenerationJob(jobId, options) {
     const ta = document.getElementById('chatInput');
     if (!ta) return;
     if (textState.attachment && textState.attachment.uploading) {
-      toast('Файл ещё загружается');
+      toast(__svLocaleText("wf.file_uploading",null,"Файл ещё загружается"));
       return;
     }
     const prompt = String(ta.value || '').trim();
@@ -23619,16 +23264,16 @@ async function waitGenerationJob(jobId, options) {
     const visibleInputValue = (ta.value || '').trim();
     const v = String(catalogGeneration ? (catalogGeneration.prompt || '') : visibleInputValue).trim();
     if (isImageMode() && imageState.uploading && imageState.uploading.length) {
-      toast('Фото ещё загружается');
+      toast(__svLocaleText("wf.photo_uploading",null,"Фото ещё загружается"));
       clearActiveProStudioJob();
       return;
     }
     if (studioMode === 'text' && textState.attachment && textState.attachment.uploading) {
-      toast('Файл ещё загружается');
+      toast(__svLocaleText("wf.file_uploading",null,"Файл ещё загружается"));
       clearActiveProStudioJob();
       return;
     }
-    if (generationInputsUploading()) { toast('Дождитесь завершения загрузки исходных файлов'); return; }
+    if (generationInputsUploading()) { toast(__svLocaleText("ui.be3b03ddb7ba2a51",null,"Дождитесь завершения загрузки исходных файлов")); return; }
     const attachment = currentModeAttachment();
     const referenceImages = isVideoMode()
       ? currentVideoReferenceImages()
@@ -23638,12 +23283,12 @@ async function waitGenerationJob(jobId, options) {
       const speakerCount = Math.max(2, Number(voiceState.numSpeakers || 2));
       const missingSpeaker = Array.from({ length:speakerCount }, (_, index) => voiceSpeakerVoiceValue(index)).some((voiceId) => !voiceId);
       if (missingSpeaker) {
-        toast('Выберите голос для каждого диктора');
+        toast(__svLocaleText("ui.b349c52ebfcdb3e5",null,"Выберите голос для каждого диктора"));
         clearActiveProStudioJob();
         return;
       }
       if (visibleInputValue.length > 2000) {
-        toast('Диалог слишком длинный: максимум 2000 символов для одной генерации');
+        toast(__svLocaleText("ui.7062d26f18fa645d",null,"Диалог слишком длинный: максимум 2000 символов для одной генерации"));
         clearActiveProStudioJob();
         return;
       }
@@ -23869,7 +23514,7 @@ async function waitGenerationJob(jobId, options) {
       loadConversations(); // refresh sidebar order
       rememberCurrentChatSpace();
       unlockAfterRender = true;
-      toast('Генерация завершена');
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
     } catch (err) {
       if (err && err.activeGeneration) {
         if (catalogGeneration) pendingCatalogImageGeneration = catalogGeneration;
@@ -23902,7 +23547,7 @@ async function waitGenerationJob(jobId, options) {
       loadingIndex = activeGenerationPlaceholderIndex() >= 0 ? activeGenerationPlaceholderIndex() : loadingIndex;
       if (loadingIndex >= 0) chatMessages.splice(loadingIndex, 1);
       chatMessages.push(resolveFailureMessage(err, { prompt: v }));
-      toast('Ошибка генерации');
+      toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
       if (catalogGeneration) pendingCatalogImageGeneration = catalogGeneration;
       rememberCurrentChatSpace();
       if (err && err.terminalStatus) unlockAfterRender = true;
@@ -23954,11 +23599,11 @@ async function waitGenerationJob(jobId, options) {
     const message = chatMessages[index];
     const text = sanitizeTextForSpeech(message && message.text);
     if (!text) {
-      toast('В ответе нет текста для озвучки.');
+      toast(__svLocaleText("ui.00ff3a4773d8dabc",null,"В ответе нет текста для озвучки."));
       return;
     }
     if (!textSpeechSupported()) {
-      toast('Ваш браузер не поддерживает озвучивание текста.');
+      toast(__svLocaleText("ui.507b50775ee2d40b",null,"Ваш браузер не поддерживает озвучивание текста."));
       return;
     }
     if (textSpeechMessageIndex === index) {
@@ -23984,7 +23629,7 @@ async function waitGenerationJob(jobId, options) {
       renderChat();
     } catch (_) {
       stopTextListen(true);
-      toast('Не удалось запустить озвучивание текста.');
+      toast(__svLocaleText("wfmore.start_voiceover",null,"Не удалось запустить озвучивание текста."));
     }
   }
 
@@ -23999,25 +23644,25 @@ async function waitGenerationJob(jobId, options) {
     const buttons = [];
     const copyText = m.text || (m.metadata && m.metadata.prompt) || m.prompt || '';
     if (copyText) {
-      buttons.push('<button class="msg-action-btn" type="button" onclick="SYLVEX.copyMsg(' + i + ')" aria-label="Копировать" data-tip="Копировать">' + generationActionIcon('copy') + '</button>');
+      buttons.push(("<button class=\"msg-action-btn\" type=\"button\" onclick=\"SYLVEX.copyMsg("+(i)+")\" aria-label=\"Копировать\" data-tip=\"Копировать\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.copy&quot;}\">"+(generationActionIcon('copy'))+"</button>"));
     }
     const hasUserPromptBefore = i > 0 && chatMessages[i - 1] && chatMessages[i - 1].role === 'user';
     const canRestart = m.role === 'ai' && !m.typing && !m.textLoading && !m.imageLoading && !m.generationLoading && !m.insufficientBalance
       && (studioMode === 'text' || hasUserPromptBefore);
     if (canRestart) {
-      buttons.push('<button class="msg-action-btn" type="button" onclick="SYLVEX.regenMsg(' + i + ')" aria-label="Повторить генерацию" data-tip="Повторить генерацию">' + generationActionIcon('restart') + '</button>');
+      buttons.push(("<button class=\"msg-action-btn\" type=\"button\" onclick=\"SYLVEX.regenMsg("+(i)+")\" aria-label=\"Повторить генерацию\" data-tip=\"Повторить генерацию\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;flow.repeat_generation&quot;}\">"+(generationActionIcon('restart'))+"</button>"));
     }
     if (m.role === 'ai' && m.imageResultMini && !m.isError) buttons.push(...generationResultActions(m, i));
     const canListen = m.role === 'ai' && !m.isError && currentChatType() === 'text' && m.text && !m.textGenerationFailed;
     if (canListen) {
       const speaking = textSpeechMessageIndex === i;
-      buttons.push('<button class="msg-action-btn' + (speaking ? ' is-playing' : '') + '" type="button" onclick="SYLVEX.toggleTextListen(' + i + ')" aria-pressed="' + String(speaking) + '" aria-label="Слушать" data-tip="Слушать">' + generationActionIcon(speaking ? 'stop' : 'listen') + '</button>');
+      buttons.push(("<button class=\"msg-action-btn"+(speaking ? ' is-playing' : '')+"\" type=\"button\" onclick=\"SYLVEX.toggleTextListen("+(i)+")\" aria-pressed=\""+(String(speaking))+"\" aria-label=\"Слушать\" data-tip=\"Слушать\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.e63d372642dec23d&quot;}\">"+(generationActionIcon(speaking ? 'stop' : 'listen'))+"</button>"));
     }
     if (m.isError) {
       const reported = !!m.errorReported;
       const sending = !!m.errorReporting;
       const label = reported ? 'Жалоба отправлена' : 'Сообщить об ошибке';
-      buttons.push('<button class="msg-action-btn msg-action-report' + (reported ? ' is-sent' : '') + '" type="button" ' + (reported || sending ? 'disabled' : '') + ' onclick="SYLVEX.reportGenerationError(event,' + i + ')" aria-label="' + label + '" data-tip="' + label + '">' + generationActionIcon(reported ? 'check' : 'report') + '</button>');
+      buttons.push(("<button class=\"msg-action-btn msg-action-report"+(reported ? ' is-sent' : '')+"\" type=\"button\" "+(reported || sending ? 'disabled' : '')+" onclick=\"SYLVEX.reportGenerationError(event,"+(i)+")\" aria-label=\""+(__svLocalePhrase(label))+"\" data-tip=\""+(label)+"\">"+(generationActionIcon(reported ? 'check' : 'report'))+"</button>"));
     }
     if (!buttons.length) return '';
     return '<div class="msg-actions">' + buttons.join('') + '</div>';
@@ -24087,11 +23732,7 @@ async function waitGenerationJob(jobId, options) {
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', GENERATION_PICKER_TEXT[action][0]);
     const render = () => {
-      box.innerHTML = '<div class="gen-picker-head"><b>' + GENERATION_PICKER_TEXT[action][0] + '</b>'
-        + (single ? '' : '<button type="button" class="gen-picker-all" data-picker-all>' + (picked.size === items.length ? 'Снять все' : 'Выбрать все') + '</button>') + '</div>'
-        + '<div class="gen-picker-grid">' + items.map((item, k) => '<button type="button" class="gen-picker-item' + (picked.has(k) ? ' is-on' : '') + '" data-picker-item="' + k + '" aria-pressed="' + picked.has(k) + '" aria-label="Изображение ' + (k + 1) + '">'
-          + '<img src="' + S.escapeHtml(item.thumb || item.url) + '" alt="" loading="lazy"><span class="gen-picker-check">' + generationActionIcon('check') + '</span></button>').join('') + '</div>'
-        + '<button type="button" class="gen-picker-go" data-picker-go' + (picked.size ? '' : ' disabled') + '>' + GENERATION_PICKER_TEXT[action][1] + (single ? '' : ' · ' + picked.size) + '</button>';
+      box.innerHTML = ("<div class=\"gen-picker-head\"><b>"+(GENERATION_PICKER_TEXT[action][0])+"</b>"+(single ? '' : ("<button type=\"button\" class=\"gen-picker-all\" data-picker-all data-i18n-lookup=\"[0]\">"+(picked.size === items.length ? __svLocaleText("ui.29242be9ae30231d",null,"Снять все") : __svLocaleText("copy.all_selected",null,"Выбрать все"))+"</button>"))+"</div><div class=\"gen-picker-grid\">"+(items.map((item, k) => ("<button type=\"button\" class=\"gen-picker-item"+(picked.has(k) ? ' is-on' : '')+"\" data-picker-item=\""+(k)+"\" aria-pressed=\""+(picked.has(k))+"\" aria-label=\"Изображение "+(k + 1)+"\"><img src=\""+(S.escapeHtml(item.thumb || item.url))+"\" alt=\"\" loading=\"lazy\"><span class=\"gen-picker-check\">"+(generationActionIcon('check'))+"</span></button>")).join(''))+"</div><button type=\"button\" class=\"gen-picker-go\" data-picker-go"+(picked.size ? '' : ' disabled')+">"+(GENERATION_PICKER_TEXT[action][1])+""+(single ? '' : __svLocaleJoinText("ui.89adaf2a3a630f48",{value0:(''+(picked.size))}," · {value0}"))+"</button>");
     };
     render();
     box.addEventListener('click', (e) => {
@@ -24175,7 +23816,7 @@ async function waitGenerationJob(jobId, options) {
       m.errorReported = true;
       S.haptic && S.haptic.impact && S.haptic.impact('light');
     } catch (err) {
-      toast('Не удалось отправить жалобу. Попробуйте ещё раз.');
+      toast(__svLocaleText("feedback.report_failed",null,"Не удалось отправить жалобу. Попробуйте ещё раз."));
     } finally {
       m.errorReporting = false;
       renderChat();
@@ -24328,12 +23969,12 @@ async function waitGenerationJob(jobId, options) {
       rememberCurrentChatSpace();
       renderChat();
       clearActiveProStudioJob(activeGeneration.jobId);
-      toast('Генерация завершена');
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
     })
     .catch((err) => {
       if (err && err.activeGeneration) return;
       chatMessages[target] = resolveFailureMessage(err, { prompt: prev.text || '' });
-      toast('Ошибка генерации');
+      toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
 
       rememberCurrentChatSpace();
       renderChat();
@@ -24377,14 +24018,14 @@ async function waitGenerationJob(jobId, options) {
   // =====================================================
   async function startVoiceCloneRecording() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      toast('Микрофон не поддерживается');
+      toast(__svLocaleText("guide.mic_unsupported",null,"Микрофон не поддерживается"));
       renderVoiceToolPanel();
       return;
     }
     try {
       voiceCloneStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      toast('Нет доступа к микрофону');
+      toast(__svLocaleText("wf.no_microphone",null,"Нет доступа к микрофону"));
       renderVoiceToolPanel();
       return;
     }
@@ -24410,7 +24051,7 @@ async function waitGenerationJob(jobId, options) {
       voiceCloneDraft.source = voiceCloneBlob ? 'record' : '';
       voiceClonePreviewUrl = voiceCloneBlob ? URL.createObjectURL(voiceCloneBlob) : '';
       setupVoiceClonePreviewAudio();
-      if (!voiceCloneBlob) toast('Запись слишком короткая');
+      if (!voiceCloneBlob) toast(__svLocaleText("wf.record_short",null,"Запись слишком короткая"));
       renderVoiceToolPanel();
     };
     voiceCloneRecorder.start();
@@ -24448,7 +24089,7 @@ async function waitGenerationJob(jobId, options) {
         voiceClonePreviewPlaying = true;
         renderVoiceToolPanel();
       })
-      .catch(() => toast('Не удалось воспроизвести запись'));
+      .catch(() => toast(__svLocaleText("feedback.play_recording",null,"Не удалось воспроизвести запись")));
   }
 
   // =====================================================
@@ -24497,7 +24138,7 @@ async function waitGenerationJob(jobId, options) {
       e.stopPropagation();
     }
     if (!voiceCloneBlob) {
-      toast('Сначала запишите голос');
+      toast(__svLocaleText("public.record_first",null,"Сначала запишите голос"));
       return;
     }
     if (voiceCloneSubmitting) return;
@@ -24505,7 +24146,7 @@ async function waitGenerationJob(jobId, options) {
     if (nameInput) voiceCloneDraft.name = String(nameInput.value || '').trim();
     const voiceName = (voiceCloneDraft.name || '').trim();
     if (!voiceName) {
-      toast('Введите название голоса');
+      toast(__svLocaleText("status.voice_name",null,"Введите название голоса"));
       updateVoiceCloneSubmitState();
       return;
     }
@@ -24546,7 +24187,7 @@ async function waitGenerationJob(jobId, options) {
         voice_id: data.voice_id,
         name: data.name || voiceName,
         gender: voiceCloneDraft.gender || 'neutral',
-        description: 'Created in SYLVEX Mini App',
+        get description(){return __svLocaleText("ui.22001646d6397f0b",null,"Created in SYLVEX Mini App");},
         avatarUrl: voiceCloneDraft.avatarUrl || '',
         avatar_url: voiceCloneDraft.avatarUrl || '',
         previewUrl: voiceCloneDraft.avatarUrl || '',
@@ -24566,7 +24207,7 @@ async function waitGenerationJob(jobId, options) {
       voiceCloneDraft.avatarUrl = '';
       clearVoiceCloneRecording();
       renderVoiceControls();
-      toast('Голос создан и выбран');
+      toast(__svLocaleText("status.voice_created",null,"Голос создан и выбран"));
     } catch (err) {
       toast(translateGenerationError(err, 'Не удалось создать голос. Попробуйте ещё раз.'));
     } finally {
@@ -24604,7 +24245,7 @@ async function waitGenerationJob(jobId, options) {
     if (textMicLimitTimer) window.clearTimeout(textMicLimitTimer);
     textMicLimitTimer = window.setTimeout(() => {
       if (mediaRecorder && mediaRecorder.state === 'recording') {
-        toast('Достигнут лимит записи 10 минут');
+        toast(__svLocaleText("ui.3970ef27f60368f9",null,"Достигнут лимит записи 10 минут"));
         mediaRecorder.stop();
       }
     }, 10 * 60 * 1000);
@@ -24651,12 +24292,12 @@ async function waitGenerationJob(jobId, options) {
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      toast('Microphone not supported'); return;
+      toast(__svLocaleText("ui.eb32e67cc5eeb5f1",null,"Microphone not supported")); return;
     }
     try {
       mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      toast('Microphone access denied'); return;
+      toast(__svLocaleText("status.mic_denied",null,"Microphone access denied")); return;
     }
     const mime = ['audio/webm', 'audio/mp4'].find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
     try {
@@ -24671,7 +24312,7 @@ async function waitGenerationJob(jobId, options) {
       stopTextMicVisualization();
       try { mediaStream.getTracks().forEach((t) => t.stop()); } catch {}
       const blob = new Blob(mediaChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-      if (blob.size < 800) { toast('Recording too short'); return; }
+      if (blob.size < 800) { toast(__svLocaleText("ui.431cefd407191a72",null,"Recording too short")); return; }
       const ta = document.getElementById('chatInput');
       if (ta) PromptPlaceholderManager.setTemporary('Transcribing…');
       try {
@@ -24738,30 +24379,19 @@ async function waitGenerationJob(jobId, options) {
   // =====================================================
   function renderConvList() {
     const el = document.getElementById('hdConvList'); if (!el) return;
-    const filters = [['all','All'],['image','Photo'],['video','Video'],['music','Music'],['voice','Voice'],['text','Text']];
+    const filters = [['all',__svLocaleText("see_all",null,"All")],['image',__svLocaleText("pill_photo",null,"Photo")],['video',__svLocaleText("pill_video",null,"Video")],['music',__svLocaleText("tool_music",null,"Music")],['voice',__svLocaleText("pill_voice",null,"Voice")],['text',__svLocaleText("pill_text",null,"Text")]];
     const type = filters.some(([key])=>key===conversationHistoryFilter)?conversationHistoryFilter:'all';
     const source = type === 'all' ? conversationsCache : (chatCollections[type] || []);
     const items = [...new Map((source || []).map(item=>[String(item.id),item])).values()].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
     const expanded = !!expandedHistorySections[type];
     const visibleItems = expanded ? items : items.slice(0, 5);
-    el.innerHTML = '<div class="hd-history-filters" role="tablist" aria-label="History filters">'+filters.map(([key,label])=>'<button type="button" role="tab" aria-selected="'+(type===key)+'" class="'+(type===key?'active':'')+'" onclick="SYLVEX.setConversationHistoryFilter(event,\''+key+'\')">'+label+'</button>').join('')+'</div><div class="hd-type-section">'
-      + (items.length
+    el.innerHTML = ("<div class=\"hd-history-filters\" role=\"tablist\" aria-label=\"History filters\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.history_filters&quot;}\">"+(filters.map(([key,label])=>'<button type="button" role="tab" data-i18n-lookup="[0]" aria-selected="'+(type===key)+'" class="'+(type===key?'active':'')+'" onclick="SYLVEX.setConversationHistoryFilter(event,\''+key+'\')">'+label+'</button>').join(''))+"</div><div class=\"hd-type-section\">"+(items.length
         ? visibleItems.map(c =>
-          '<div class="hd-item-row">' +
-            '<button class="hd-item ' + (c.id === currentConvId ? 'act' : '') + '" data-history-title="'+S.escapeHtml(c.title || 'Chat')+'" onclick="SYLVEX.openConv(\'' + S.escapeHtml(c.id) + '\',\'' + chatTypeForMode(c.type||c.mode||'image') + '\')">' +
-              '<span class="history-title-copy">'+S.escapeHtml(c.title || 'Chat')+'</span>'+(c.pinned?historyPinIcon():'') +
-            '</button>' +
-            '<details class="history-item-menu"><summary aria-label="Chat actions">•••</summary><div role="menu">'+
-              '<button type="button" role="menuitem" onclick="SYLVEX.manageConversationHistory(event,\''+S.escapeHtml(c.id)+'\',\''+chatTypeForMode(c.type||c.mode||'image')+'\',\'rename\')">Rename</button>'+
-              '<button type="button" role="menuitem" onclick="SYLVEX.manageConversationHistory(event,\''+S.escapeHtml(c.id)+'\',\''+chatTypeForMode(c.type||c.mode||'image')+'\',\'pin\')">'+(c.pinned?'Unpin':'Pin')+'</button>'+
-              '<button type="button" role="menuitem" class="danger" onclick="SYLVEX.manageConversationHistory(event,\''+S.escapeHtml(c.id)+'\',\''+chatTypeForMode(c.type||c.mode||'image')+'\',\'delete\')">Delete</button>'+
-            '</div></details>' +
-          '</div>'
+          ("<div class=\"hd-item-row\"><button class=\"hd-item "+(c.id === currentConvId ? 'act' : '')+"\" data-history-title=\""+(S.escapeHtml(c.title || 'Chat'))+"\" onclick=\"SYLVEX.openConv('"+(S.escapeHtml(c.id))+"','"+(chatTypeForMode(c.type||c.mode||'image'))+"')\"><span class=\"history-title-copy\">"+(S.escapeHtml(c.title || 'Chat'))+"</span>"+(c.pinned?historyPinIcon():'')+"</button><details class=\"history-item-menu\"><summary aria-label=\"Chat actions\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;detail.chat_actions&quot;}\">•••</summary><div role=\"menu\"><button type=\"button\" role=\"menuitem\" onclick=\"SYLVEX.manageConversationHistory(event,'"+(S.escapeHtml(c.id))+"','"+(chatTypeForMode(c.type||c.mode||'image'))+"','rename')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.rename&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Rename</button><button type=\"button\" role=\"menuitem\" onclick=\"SYLVEX.manageConversationHistory(event,'"+(S.escapeHtml(c.id))+"','"+(chatTypeForMode(c.type||c.mode||'image'))+"','pin')\" data-i18n-lookup=\"[0]\">"+(c.pinned?__svLocaleText("copy.unpin",null,"Unpin"):__svLocaleText("copy.pin",null,"Pin"))+"</button><button type=\"button\" role=\"menuitem\" class=\"danger\" onclick=\"SYLVEX.manageConversationHistory(event,'"+(S.escapeHtml(c.id))+"','"+(chatTypeForMode(c.type||c.mode||'image'))+"','delete')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Delete</button></div></details></div>")
         ).join('') + (!expanded && items.length > 5
-          ? '<button class="hd-more" type="button" onclick="SYLVEX.expandHistorySection(event,\'' + type + '\')">Show all</button>'
+          ? ("<button class=\"hd-more\" type=\"button\" onclick=\"SYLVEX.expandHistorySection(event,'"+(type)+"')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.2150d8df37e48957&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Show all</button>")
           : '')
-        : '<div class="hd-label hd-empty">No history yet</div>')
-      + '</div>';
+        : "<div class=\"hd-label hd-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.no_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">No history yet</div>")+"</div>");
   }
   function setConversationHistoryFilter(e,type){e?.preventDefault();conversationHistoryFilter=['all','image','video','music','voice','text'].includes(type)?type:'all';renderConvList()}
   async function manageConversationHistory(e,id,type,action){
@@ -24774,7 +24404,7 @@ async function waitGenerationJob(jobId, options) {
     try{
       const response=await fetch('/api/public/prostudio/conversations/meta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_id:getTelegramId(),conversation_id:id,...change})});
       if(!response.ok)throw new Error('history_update_failed');Object.assign(item,change);syncChatCollections(conversationsCache);renderConvList();
-    }catch(_){toast('Could not update this chat')}
+    }catch(_){toast(__svLocaleText("feedback.update_chat",null,"Could not update this chat"))}
   }
   // =====================================================
   // ЧАТ И ИСТОРИЯ: expandHistorySection
@@ -24898,7 +24528,7 @@ async function waitGenerationJob(jobId, options) {
   async function deleteConv(e, id, type) {
     e?.stopPropagation();
     const tg = getTelegramId(); if (!tg) return;
-    if (!window.confirm('Delete this chat?')) return;
+    if (!window.confirm(__svLocaleText("surface.delete_chat",null,"Delete this chat?"))) return;
     await fetch('/api/public/prostudio/conversations?telegram_id=' + tg + '&conversation_id=' + id, { method: 'DELETE' });
     const deletedType = chatTypeForMode(type || currentChatType());
     if (id === currentConvId && deletedType === currentChatType()) newChat();
@@ -24960,10 +24590,10 @@ async function waitGenerationJob(jobId, options) {
     if (!paywall) return;
     paywall.configure({
       lang: () => (uiLang() === 'ru' ? 'ru' : 'en'),
-      price: (plan) => (isBrowserApp() ? '$' + plan.monthlyUsd : storeStarsFor(plan.monthlyUsd * 100).toLocaleString('ru-RU') + ' ⭐'),
+      price: (plan) => (isBrowserApp() ? '$' + plan.monthlyUsd : __svLocaleFormat(storeStarsFor(plan.monthlyUsd * 100),"toLocaleString",['ru-RU']) + ' ⭐'),
       packs: () => loadStoreCatalog().then(() => PAYWALL_PACKS.map((id) => storeProduct(id)).filter((p) => p && p.available !== false).map((p) => ({
         id: p.product_id, credits: p.credits,
-        price: isBrowserApp() ? '$' + (p.credits / 100) : Number(p.stars).toLocaleString('ru-RU') + ' ⭐',
+        price: isBrowserApp() ? '$' + (p.credits / 100) : __svLocaleFormat(Number(p.stars),"toLocaleString",['ru-RU']) + ' ⭐',
       }))),
       onPlan: (planId) => paywallProduct('plan_' + planId + '_month'),
       onPack: (packId) => paywallProduct(packId),
@@ -25028,7 +24658,7 @@ async function waitGenerationJob(jobId, options) {
       photoToolState[state.tool.kind] = Object.assign({ files: [], generating: false }, saved);
       openPhotoToolModal(null, state.tool.kind);
     }
-    toast(uiLang() === 'ru' ? 'Оплата прошла — продолжайте с того же места' : 'Payment complete - carry on where you left off');
+    toast(uiLang() === 'ru' ? __svLocaleText("ui.67f86747b099e881",null,"Оплата прошла — продолжайте с того же места") : __svLocaleText("ui.ea436e8c414688aa",null,"Payment complete - carry on where you left off"));
   }
 
   /* ===== Shop: buy flow ===== */
@@ -25080,8 +24710,8 @@ async function waitGenerationJob(jobId, options) {
       }
     }
     const bal = Number(u.balance || 0);
-    const bEl = document.getElementById('payBalance');    if (bEl) bEl.textContent = bal.toLocaleString();
-    const bU  = document.getElementById('payBalanceUsd'); if (bU)  bU.textContent  = '≈ $' + (bal/100).toFixed(2);
+    const bEl = document.getElementById('payBalance');    if (bEl) __svLocaleAssign(bEl,"textContent",()=>(__svLocaleFormat(bal,"toLocaleString",[])));
+    const bU  = document.getElementById('payBalanceUsd'); if (bU)  __svLocaleAssign(bU,"textContent",()=>(__svLocaleJoinText("ui.dfe7a9806ca64788",{value0:(''+((bal/100).toFixed(2)))},"≈ ${value0}")));
     resetPayPalSubscriptionPanel();
     switchView('pay');
     S.haptic && S.haptic.impact('light');
@@ -25153,7 +24783,7 @@ async function waitGenerationJob(jobId, options) {
     if (!Number.isInteger(amount) || amount < custom.min_credits || amount > custom.max_credits) return null;
     return {
       product_id: custom.product_id, kind: 'credits', credits: amount, stars: storeStarsFor(amount),
-      title: amount.toLocaleString('ru-RU') + ' ⚡ SYLVEX', available: true,
+      title: __svLocaleFormat(amount,"toLocaleString",['ru-RU']) + ' ⚡ SYLVEX', available: true,
     };
   }
   function storeMethodState(product, method) {
@@ -25181,14 +24811,14 @@ async function waitGenerationJob(jobId, options) {
       const active = (S.user || {}).subscription_status === 'active';
       if (product.recurring) {
         // Monthly plans are Telegram Stars subscriptions renewing every 30 days.
-        text = SUB_RENEWS_NOTE + ' Каждые 30 дней списывается ' + Number(product.stars).toLocaleString('ru-RU')
-          + ' ⭐ и начисляется ' + Number(product.credits).toLocaleString('ru-RU') + ' ⚡.';
+        text = SUB_RENEWS_NOTE + ' Каждые 30 дней списывается ' + __svLocaleFormat(Number(product.stars),"toLocaleString",['ru-RU'])
+          + ' ⭐ и начисляется ' + __svLocaleFormat(Number(product.credits),"toLocaleString",['ru-RU']) + ' ⚡.';
       } else {
         text = 'Одна оплата за 12 месяцев, без автопродления. ⚡ начисляются сразу после оплаты.';
       }
       if (active) text += ' У вас уже есть тариф — перед оплатой мы покажем, что изменится, и попросим подтвердить.';
     }
-    note.textContent = text;
+    __svLocaleAssign(note,"textContent",()=>(__svLocalePhrase(text)));
     note.hidden = !text;
   }
   function openStoreProduct(productId, credits) {
@@ -25204,17 +24834,17 @@ async function waitGenerationJob(jobId, options) {
     if (!product) { toast(STORE_ERRORS.unknown_product); return; }
     pendingStoreProduct = { productId, credits: isCustom ? Number(credits) : null, product };
     pendingPack = null;
-    const planCredits = product.kind === 'subscription' ? ' · ' + Number(product.credits).toLocaleString('ru-RU') + ' ⚡' : '';
+    const planCredits = product.kind === 'subscription' ? ' · ' + __svLocaleFormat(Number(product.credits),"toLocaleString",['ru-RU']) + ' ⚡' : '';
     setStorePayMethods(product);
     // Stars only: the price shown is the exact invoice amount.
-    showPayView(product.title + planCredits, Number(product.stars).toLocaleString('ru-RU') + ' ⭐');
+    showPayView(product.title + planCredits, __svLocaleFormat(Number(product.stars),"toLocaleString",['ru-RU']) + ' ⭐');
   }
   async function payStoreProduct(method, confirmChange) {
     if (guestNeedsAccount('buy')) return;
     const selected = pendingStoreProduct;
     if (!selected) return;
     const tg = getTelegramId();
-    if (!tg) { toast('Telegram ID не найден'); return; }
+    if (!tg) { toast(__svLocaleText("wf.telegram_id_missing",null,"Telegram ID не найден")); return; }
     if (!STORE_METHODS[method]) { toast(STORE_ERRORS.telegram_stars_only); return; }
     const state = storeMethodState(selected.product, method);
     if (!state.available) { toast(state.message); return; }
@@ -25228,7 +24858,7 @@ async function waitGenerationJob(jobId, options) {
       });
       data = await response.json();
     } catch {
-      toast('Сетевая ошибка');
+      toast(__svLocaleText("ui.2ceb312f306271ff",null,"Сетевая ошибка"));
       return;
     }
     if (response.status === 409 && data && data.subscription) {
@@ -25236,16 +24866,16 @@ async function waitGenerationJob(jobId, options) {
       return;
     }
     if (!response.ok || !data || !data.ok) {
-      toast(STORE_ERRORS[data && data.error] || 'Не удалось создать счёт');
+      toast(STORE_ERRORS[data && data.error] || __svLocaleText("feedback.create_invoice",null,"Не удалось создать счёт"));
       return;
     }
     const tgApp = S.tg;
-    if (!tgApp || !tgApp.openInvoice || !data.invoice_url) { toast('Оплата звёздами доступна в Telegram'); return; }
+    if (!tgApp || !tgApp.openInvoice || !data.invoice_url) { toast(__svLocaleText("ui.323e3e5def9366da",null,"Оплата звёздами доступна в Telegram")); return; }
     tgApp.openInvoice(data.invoice_url, (status) => {
       if (status === 'paid') {
         watchStoreOrder(data.order_id, 3 * 60 * 1000);
       } else if (status === 'failed') {
-        toast('Оплата не прошла');
+        toast(__svLocaleText("wf.payment_failed",null,"Оплата не прошла"));
       }
     });
   }
@@ -25276,7 +24906,7 @@ async function waitGenerationJob(jobId, options) {
       }
       if (order && (order.status === 'expired' || order.status === 'failed')) {
         delete storeOrderWatchers[orderId];
-        toast(order.status === 'expired' ? 'Счёт истёк — создайте новый в магазине' : 'Оплата не прошла');
+        toast(order.status === 'expired' ? __svLocaleText("ui.0d7b36c9c35c3898",null,"Счёт истёк — создайте новый в магазине") : __svLocaleText("wf.payment_failed",null,"Оплата не прошла"));
         return;
       }
       if (Date.now() - started > maxMs) {
@@ -25324,7 +24954,7 @@ async function waitGenerationJob(jobId, options) {
   }
   function fmtDate(iso) {
     if (!iso) return '—';
-    try { return new Date(iso).toLocaleDateString('ru-RU', { day:'2-digit', month:'long', year:'numeric' }); }
+    try { return __svLocaleFormat(new Date(iso),"toLocaleDateString",['ru-RU',{ day:'2-digit', month:'long', year:'numeric' }]); }
     catch { return '—'; }
   }
 
@@ -25352,14 +24982,7 @@ async function waitGenerationJob(jobId, options) {
       const overlay = document.createElement('div');
       overlay.id = 'sxConfirmModal';
       overlay.className = 'modal-overlay sx-confirm-overlay show';
-      overlay.innerHTML = '<div class="modal sx-confirm" role="dialog" aria-modal="true">'
-        + '<h3>' + S.escapeHtml(opts.title) + '</h3>'
-        + opts.body.filter(Boolean).map((line) => '<p>' + S.escapeHtml(line) + '</p>').join('')
-        + '<div class="modal-actions sx-confirm-actions">'
-        + '<button class="btn-primary" type="button" data-sx-confirm="yes">' + S.escapeHtml(opts.confirm) + '</button>'
-        + (opts.alt ? '<button class="btn-ghost" type="button" data-sx-confirm="alt">' + S.escapeHtml(opts.alt) + '</button>' : '')
-        + '<button class="btn-ghost" type="button" data-sx-confirm="no">' + S.escapeHtml(opts.cancel || 'Отмена') + '</button>'
-        + '</div></div>';
+      overlay.innerHTML = ("<div class=\"modal sx-confirm\" role=\"dialog\" aria-modal=\"true\"><h3>"+(S.escapeHtml(opts.title))+"</h3>"+(opts.body.filter(Boolean).map((line) => '<p>' + S.escapeHtml(line) + '</p>').join(''))+"<div class=\"modal-actions sx-confirm-actions\"><button class=\"btn-primary\" type=\"button\" data-sx-confirm=\"yes\">"+(S.escapeHtml(opts.confirm))+"</button>"+(opts.alt ? '<button class="btn-ghost" type="button" data-sx-confirm="alt">' + S.escapeHtml(opts.alt) + '</button>' : '')+"<button class=\"btn-ghost\" type=\"button\" data-sx-confirm=\"no\">"+(S.escapeHtml(opts.cancel || 'Отмена'))+"</button></div></div>");
       const done = (value) => { overlay.remove(); resolve(value); };
       overlay.addEventListener('click', (e) => {
         const choice = e.target.closest && e.target.closest('[data-sx-confirm]');
@@ -25371,7 +24994,7 @@ async function waitGenerationJob(jobId, options) {
   }
   async function subscriptionRequest(action, extra) {
     const tg = getTelegramId();
-    if (!tg) { toast('Telegram ID не найден'); return null; }
+    if (!tg) { toast(__svLocaleText("wf.telegram_id_missing",null,"Telegram ID не найден")); return null; }
     try {
       const response = await fetch('/api/public/subscription/' + action, {
         method: 'POST',
@@ -25418,15 +25041,15 @@ async function waitGenerationJob(jobId, options) {
     if (!r || !r.auto_renew) return;
     const until = fmtDate(r.expires_at);
     const choice = await sxConfirm({
-      title: 'Отменить автопродление?',
-      body: ['Следующего списания ' + Number(r.price_stars).toLocaleString('ru-RU') + ' ⭐ за ' + subPlanName(r.plan_key) + ' не будет.',
+      get title(){return __svLocaleText("ui.6bc17379524326a0",null,"Отменить автопродление?");},
+      body: ['Следующего списания ' + __svLocaleFormat(Number(r.price_stars),"toLocaleString",['ru-RU']) + ' ⭐ за ' + subPlanName(r.plan_key) + ' не будет.',
              dot('Оплаченный доступ сохранится до ' + until + ', все начисленные ⚡ остаются на балансе')],
       confirm: 'Отменить автопродление', cancel: 'Оставить',
     });
     if (choice !== 'yes') return;
     const data = await subscriptionRequest('cancel');
     if (data && data.ok) showSubResult(true, dot('Автопродление отменено — Telegram подтвердил. Доступ сохраняется до ' + until));
-    else showSubResult(false, SUB_ACTION_ERRORS[data && data.error] || 'Не удалось отменить автопродление. Ничего не изменено.');
+    else showSubResult(false, SUB_ACTION_ERRORS[data && data.error] || __svLocaleText("ui.f82d32e95d8ded9e",null,"Не удалось отменить автопродление. Ничего не изменено."));
   }
   async function reactivateSubscriptionRenewal() {
     const d = subDetails();
@@ -25435,7 +25058,7 @@ async function waitGenerationJob(jobId, options) {
     const data = await subscriptionRequest('reactivate');
     const next = data && data.subscription && data.subscription.next_renewal_at;
     if (data && data.ok) showSubResult(true, dot('Автопродление возобновлено — Telegram подтвердил. Следующее списание — ' + fmtDate(next || r.expires_at)));
-    else showSubResult(false, SUB_ACTION_ERRORS[data && data.error] || 'Не удалось возобновить автопродление.');
+    else showSubResult(false, SUB_ACTION_ERRORS[data && data.error] || __svLocaleText("ui.8ff264a156271e66",null,"Не удалось возобновить автопродление."));
   }
   async function scheduleSubscriptionChange(planKey) {
     const d = subDetails();
@@ -25445,7 +25068,7 @@ async function waitGenerationJob(jobId, options) {
     const until = fmtDate(r.expires_at);
     const data = await subscriptionRequest('change', { plan_key: planKey, confirm: true });
     if (data && data.ok) showSubResult(true, dot('Смена запланирована: автопродление ' + subPlanName(r.plan_key) + ' отменено, после ' + until + ' оформите ' + subPlanName(planKey)));
-    else showSubResult(false, SUB_ACTION_ERRORS[data && data.error] || 'Не удалось запланировать смену тарифа.');
+    else showSubResult(false, SUB_ACTION_ERRORS[data && data.error] || __svLocaleText("ui.4ddb5556eaa914fa",null,"Не удалось запланировать смену тарифа."));
     return !!(data && data.ok);
   }
   // A plan bought next to another valid paid plan: the server describes the
@@ -25453,13 +25076,13 @@ async function waitGenerationJob(jobId, options) {
   async function handleSubscriptionConflict(data, selected, method) {
     if (data.subscription) setSubDetails(data.subscription);
     if (data.error === 'already_subscribed') {
-      toast('Этот тариф уже оформлен и продлевается автоматически.');
+      toast(__svLocaleText("ui.94323ffc10c1d375",null,"Этот тариф уже оформлен и продлевается автоматически."));
       return;
     }
     const c = data.change || {};
     const product = selected.product || {};
     const newName = subPlanName(c.new_plan_key || product.plan_key);
-    const price = Number(c.price_stars || product.stars || 0).toLocaleString('ru-RU') + ' ⭐';
+    const price = __svLocaleFormat(Number(c.price_stars || product.stars || 0),"toLocaleString",['ru-RU']) + ' ⭐';
     const periodText = c.new_billing === 'monthly' ? 'продлевается каждые 30 дней' : '365 дней, без автопродления';
     const current = c.current_plan_key ? subscriptionPlanLabel(c.current_plan_key) : '';
     const lines = [];
@@ -25475,7 +25098,7 @@ async function waitGenerationJob(jobId, options) {
       if (current) lines.push(dot('Оплаченный период ' + current + ' сохраняется до ' + fmtDate(c.current_expires_at)));
     }
     if (c.stops_renewal_of) lines.push('Автопродление ' + subPlanName(c.stops_renewal_of) + ' будет отключено — новых списаний за него не будет.');
-    lines.push('Все начисленные ⚡ остаются на балансе; ' + Number(c.credits || product.credits || 0).toLocaleString('ru-RU') + ' ⚡ нового тарифа начислятся после оплаты.');
+    lines.push('Все начисленные ⚡ остаются на балансе; ' + __svLocaleFormat(Number(c.credits || product.credits || 0),"toLocaleString",['ru-RU']) + ' ⚡ нового тарифа начислятся после оплаты.');
     const canSchedule = c.type === 'downgrade' && c.new_billing === 'monthly' && c.stops_renewal_of;
     const choice = await sxConfirm({
       title, body: lines,
@@ -25503,13 +25126,13 @@ async function waitGenerationJob(jobId, options) {
     const plan = p.plan_key || d.plan_key || u.subscription_plan;
     const exp = p.expires_at || d.expires_at || u.subscription_expires_at;
     const state = d.state || (u.subscription_status === 'active' ? 'active_one_time' : 'expired');
-    if (title) title.textContent = state === 'expired' ? 'Подписка закончилась' : state === 'renewal_unconfirmed' && !d.active ? 'Продление не подтверждено' : 'Ваша подписка';
+    if (title) __svLocaleAssign(title,"textContent",()=>(state === 'expired' ? __svLocaleText("wf.expired",null,"Подписка закончилась") : state === 'renewal_unconfirmed' && !d.active ? __svLocaleText("guide.renewal_unconfirmed",null,"Продление не подтверждено") : __svLocaleText("guide.your_subscription",null,"Ваша подписка")));
     const awaitingRenewal = state === 'renewal_unconfirmed' && !d.active;
-    if (subtitle) subtitle.textContent = awaitingRenewal ? 'Доступ продолжится после подтверждённой оплаты' : (SUB_STATES[state] || '');
-    const cell = (k, v, id, html) => '<div><div class="k">' + k + '</div><div class="v"' + (id ? ' id="' + id + '"' : '') + '>' + (html ? String(v) : S.escapeHtml(String(v))) + '</div></div>';
+    if (subtitle) __svLocaleAssign(subtitle,"textContent",()=>(awaitingRenewal ? __svLocaleText("ui.b1345c7f175ad4f5",null,"Доступ продолжится после подтверждённой оплаты") : (SUB_STATES[state] || '')));
+    const cell = (k, v, id, html) => ("<div><div class=\"k\">"+(k)+"</div><div class=\"v\""+(id ? ' id="' + id + '"' : '')+">"+(html ? String(v) : S.escapeHtml(String(v)))+"</div></div>");
     const billing = SUB_BILLING[p.billing || d.billing] || '—';
     const monthly = (p.billing || d.billing) === 'monthly';
-    const price = p.price_stars ? Number(p.price_stars).toLocaleString('ru-RU') + ' ⭐' + (monthly ? ' / 30 дней' : '') : '—';
+    const price = p.price_stars ? __svLocaleFormat(Number(p.price_stars),"toLocaleString",['ru-RU']) + ' ⭐' + (monthly ? ' / 30 дней' : '') : '—';
     let renewalText = 'Нет · разовая оплата';
     if (r) renewalText = r.auto_renew ? 'Включено' : (r.renewal_status === 'stop_pending' ? 'Отключается…' : 'Отключено');
     if (awaitingRenewal) renewalText = 'Ожидается оплата от Telegram';
@@ -25528,7 +25151,7 @@ async function waitGenerationJob(jobId, options) {
     const notes = [];
     if (state === 'active_recurring') notes.push(SUB_RENEWS_NOTE);
     if (r && r.plan_key !== plan && r.auto_renew) {
-      notes.push('Автопродление: ' + subPlanName(r.plan_key) + ' · ' + Number(r.price_stars).toLocaleString('ru-RU') + ' ⭐ / 30 дней, следующее списание ' + fmtDate(r.next_renewal_at) + '.');
+      notes.push('Автопродление: ' + subPlanName(r.plan_key) + ' · ' + __svLocaleFormat(Number(r.price_stars),"toLocaleString",['ru-RU']) + ' ⭐ / 30 дней, следующее списание ' + fmtDate(r.next_renewal_at) + '.');
     }
     if (state === 'renewal_canceled') notes.push(dot('Автопродление отменено. Доступ и начисленные ⚡ сохраняются до ' + fmtDate(exp)));
     if (state === 'renewal_unconfirmed') {
@@ -25538,7 +25161,7 @@ async function waitGenerationJob(jobId, options) {
     }
     if (d.pending_plan_key) {
       notes.push('Запланирован переход: после ' + fmtDate(exp) + ' оформите ' + subPlanName(d.pending_plan_key) + ' за '
-        + Number(d.pending_price_stars || 0).toLocaleString('ru-RU') + ' ⭐ / 30 дней.');
+        + __svLocaleFormat(Number(d.pending_price_stars || 0),"toLocaleString",['ru-RU']) + ' ⭐ / 30 дней.');
     }
     (d.entitlements || []).forEach((e) => {
       notes.push(dot('Также оплачено: ' + subscriptionPlanLabel(e.plan_key) + (e.auto_renew ? ' (продлевается)' : '')
@@ -25551,21 +25174,18 @@ async function waitGenerationJob(jobId, options) {
     }
     const buttons = [];
     if (r && r.auto_renew) {
-      buttons.push('<button class="btn-ghost sa-cancel" type="button" onclick="SYLVEX.cancelSubscriptionRenewal()">Отменить автопродление</button>');
+      buttons.push("<button class=\"btn-ghost sa-cancel\" type=\"button\" onclick=\"SYLVEX.cancelSubscriptionRenewal()\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;step.cancel_renewal&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отменить автопродление</button>");
     } else if (r && r.reactivatable) {
-      buttons.push('<button class="btn-primary sa-reactivate" type="button" onclick="SYLVEX.reactivateSubscriptionRenewal()">'
-        + (d.pending_plan_key ? 'Отменить смену тарифа и возобновить' : 'Возобновить автопродление') + '</button>');
+      buttons.push(("<button class=\"btn-primary sa-reactivate\" type=\"button\" onclick=\"SYLVEX.reactivateSubscriptionRenewal()\" data-i18n-lookup=\"[0]\">"+(d.pending_plan_key ? __svLocaleText("ui.96fa6c32474b87e8",null,"Отменить смену тарифа и возобновить") : __svLocaleText("step.resume_renewal",null,"Возобновить автопродление"))+"</button>"));
     }
     if ((state === 'active_annual' || state === 'active_one_time') && !(r && r.auto_renew)) {
       const yearlyRenewalLocked = String(plan || '').endsWith('year') && exp && new Date(exp).getTime() - Date.now() > 7 * 24 * 60 * 60 * 1000;
-      buttons.push('<button class="btn-primary" type="button" ' + (yearlyRenewalLocked ? 'disabled' : '') + ' onclick="SYLVEX.renewFromModal()">'
-        + (yearlyRenewalLocked ? 'Продление доступно за 7 дней' : 'Продлить подписку') + '</button>');
+      buttons.push(("<button class=\"btn-primary\" type=\"button\" "+(yearlyRenewalLocked ? 'disabled' : '')+" onclick=\"SYLVEX.renewFromModal()\" data-i18n-lookup=\"[0]\">"+(yearlyRenewalLocked ? __svLocaleText("ui.fdd210128841a474",null,"Продление доступно за 7 дней") : __svLocaleText("server.subscription.renew",null,"Продлить подписку"))+"</button>"));
     }
     if (d.pending_product_id && !d.active) {
-      buttons.push('<button class="btn-primary" type="button" onclick="SYLVEX.openExpiredSubscriptionPurchase(event,\'' + S.escapeHtml(d.pending_product_id) + '\')">Оформить '
-        + S.escapeHtml(subPlanName(d.pending_plan_key)) + '</button>');
+      buttons.push(("<button class=\"btn-primary\" type=\"button\" onclick=\"SYLVEX.openExpiredSubscriptionPurchase(event,'"+(S.escapeHtml(d.pending_product_id))+"')\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0eecebdc2e78f295&quot;,&quot;source&quot;:&quot;Оформить {value1}&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">Оформить "+(S.escapeHtml(subPlanName(d.pending_plan_key)))+"</button>"));
     }
-    buttons.push('<button class="btn-ghost sa-plans" type="button" onclick="SYLVEX.openStorePlans()">' + (d.active === false ? 'Выбрать тариф' : 'Сменить тариф') + '</button>');
+    buttons.push(("<button class=\"btn-ghost sa-plans\" type=\"button\" onclick=\"SYLVEX.openStorePlans()\" data-i18n-lookup=\"[0]\">"+(d.active === false ? __svLocaleText("store_select_plan",null,"Выбрать тариф") : __svLocaleText("ui.ab7cfb71675750b2",null,"Сменить тариф"))+"</button>"));
     actions.innerHTML = buttons.join('');
   }
   function openStorePlans() {
@@ -25597,7 +25217,7 @@ async function waitGenerationJob(jobId, options) {
         if (prices) prices.hidden = true;
         priceEls.forEach((el) => { el.hidden = true; el.style.display = 'none'; });
         if (cd) { cd.hidden = false; const v = cd.querySelector('[data-sub-cd]'); if (v && expIso) v.textContent = fmtCountdown(new Date(expIso).getTime() - Date.now()); }
-        if (cta) { cta.hidden = false; cta.textContent = 'Вы подписаны ✓'; cta.classList.add('sub-cta-active'); }
+        if (cta) { cta.hidden = false; __svLocaleAssign(cta,"textContent",()=>(__svLocaleText("editor.subscribed",null,"Вы подписаны ✓"))); cta.classList.add('sub-cta-active'); }
       } else {
         if (badge) badge.hidden = false;
         if (prices) prices.hidden = false;
@@ -25606,7 +25226,7 @@ async function waitGenerationJob(jobId, options) {
         if (key === 'month' || key === 'year') {
           if (cta) {
             cta.hidden = false;
-            cta.textContent = 'Подписка';
+            __svLocaleAssign(cta,"textContent",()=>(__svLocaleText("subscription",null,"Подписка")));
             cta.classList.remove('sub-cta-active');
           }
         }
@@ -25624,10 +25244,10 @@ async function waitGenerationJob(jobId, options) {
     // Manage-subscription row subtitle
     const ms = document.getElementById('manageSubSub');
     const details = subDetails();
-    if (ms) ms.textContent = active
+    if (ms) __svLocaleAssign(ms,"textContent",()=>(active
       ? subscriptionPlanLabel(plan).replace(/^SYLVEX (Pro · )?/, '')
-        + (details && details.auto_renew ? ' · продление ' + fmtDate(details.next_renewal_at) : ' · до ' + fmtDate(expIso))
-      : (details && details.pending_plan_key ? 'Оформите ' + subPlanName(details.pending_plan_key) : 'Нет активной подписки');
+        + (details && details.auto_renew ? __svLocaleJoinText("ui.5af92549a3a6fd6c",{value0:(''+(fmtDate(details.next_renewal_at)))}," · продление {value0}") : __svLocaleJoinText("ui.c3903a2e101a394e",{value0:(''+(fmtDate(expIso)))}," · до {value0}"))
+      : (details && details.pending_plan_key ? __svLocaleJoinText("ui.c22fe5927c91fade",{value0:(''+(subPlanName(details.pending_plan_key)))},"Оформите {value0}") : __svLocaleText("wf.no_subscription",null,"Нет активной подписки"))));
     // Live countdown every second while subscription is active.
     if (_cdTimer) clearInterval(_cdTimer);
     if (active && expIso) {
@@ -25666,17 +25286,17 @@ async function waitGenerationJob(jobId, options) {
     modal.id = 'expiredSubscriptionModal';
     modal.className = 'expired-subscription-modal';
     modal.innerHTML = '<section class="expired-subscription-card" role="dialog" aria-modal="true" aria-labelledby="expiredSubscriptionTitle">'
-      + '<button class="expired-subscription-close" type="button" aria-label="Закрыть" onclick="SYLVEX.closeExpiredSubscriptionModal(event)">×</button>'
-      + '<div class="expired-subscription-badge">SYLVEX PRO</div>'
-      + '<h2 id="expiredSubscriptionTitle">Подписка закончилась</h2>'
-      + '<p id="expiredSubscriptionLead">Продлите подписку, чтобы продолжить пользоваться всеми возможностями SYLVEX.</p>'
+      + "<button class=\"expired-subscription-close\" type=\"button\" aria-label=\"Закрыть\" onclick=\"SYLVEX.closeExpiredSubscriptionModal(event)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button>"
+      + "<div class=\"expired-subscription-badge\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.77427e7381bc8163&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">SYLVEX PRO</div>"
+      + "<h2 id=\"expiredSubscriptionTitle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.expired&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Подписка закончилась</h2>"
+      + "<p id=\"expiredSubscriptionLead\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b7a0b38ce62005e8&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Продлите подписку, чтобы продолжить пользоваться всеми возможностями SYLVEX.</p>"
       + '<div class="expired-subscription-user">'
       + '<span id="expiredSubscriptionAvatar"></span>'
-      + '<div><b id="expiredSubscriptionName">Пользователь</b><small id="expiredSubscriptionHandle">@user</small><em id="expiredSubscriptionDate"></em></div>'
+      + "<div><b id=\"expiredSubscriptionName\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.user&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пользователь</b><small id=\"expiredSubscriptionHandle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b9ab43e18be35528&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">@user</small><em id=\"expiredSubscriptionDate\"></em></div>"
       + '</div>'
       + '<div class="expired-subscription-plans">'
-      + '<button type="button" id="expiredSubscriptionPending" hidden onclick="SYLVEX.openExpiredSubscriptionPurchase(event,this.dataset.productId)"><span><b>Оформить</b><small>Запланированная смена тарифа</small></span><strong>⭐</strong></button>'
-      + '<button type="button" onclick="SYLVEX.openExpiredSubscriptionPurchase(event,\'plans\')"><span><b>Выбрать тариф</b><small>Starter, Pro, Max, Ultra, Creator</small></span><strong>⭐ Stars</strong></button>'
+      + "<button type=\"button\" id=\"expiredSubscriptionPending\" hidden onclick=\"SYLVEX.openExpiredSubscriptionPurchase(event,this.dataset.productId)\"><span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.13d6e662553330f1&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Оформить</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6bfe82eeae7904de&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Запланированная смена тарифа</small></span><strong>⭐</strong></button>"
+      + "<button type=\"button\" onclick=\"SYLVEX.openExpiredSubscriptionPurchase(event,'plans')\"><span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;store_select_plan&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выбрать тариф</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.50f7e44cfc8b4f6e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Starter, Pro, Max, Ultra, Creator</small></span><strong data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0582db17c6e4c5b6&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">⭐ Stars</strong></button>"
       + '</div>'
       + '</section>';
     document.body.appendChild(modal);
@@ -25717,20 +25337,20 @@ async function waitGenerationJob(jobId, options) {
     if (nameEl) nameEl.textContent = fullName;
     if (handleEl) handleEl.textContent = handle;
     const expiredAt = info.last_subscription_expires_at || info.subscription_expires_at;
-    if (dateEl) dateEl.textContent = expiredAt ? 'Завершена: ' + fmtDate(expiredAt) : 'Подписка не активна';
+    if (dateEl) __svLocaleAssign(dateEl,"textContent",()=>(expiredAt ? __svLocaleJoinText("ui.6ef650702bd63bc1",{value0:(''+(fmtDate(expiredAt)))},"Завершена: {value0}") : __svLocaleText("feedback.no_subscription",null,"Подписка не активна")));
     const details = info.subscription_details || subDetails();
     const lead = modal.querySelector('#expiredSubscriptionLead');
-    if (lead) lead.textContent = details && details.renewal_missed
-      ? 'Продление через Telegram Stars не поступило, поэтому подписка не продлена. Оформите её снова, чтобы продолжить.'
-      : 'Продлите подписку, чтобы продолжить пользоваться всеми возможностями SYLVEX.';
+    if (lead) __svLocaleAssign(lead,"textContent",()=>(details && details.renewal_missed
+      ? __svLocaleText("ui.1d444e686fcbb189",null,"Продление через Telegram Stars не поступило, поэтому подписка не продлена. Оформите её снова, чтобы продолжить.")
+      : __svLocaleText("ui.b7a0b38ce62005e8",null,"Продлите подписку, чтобы продолжить пользоваться всеми возможностями SYLVEX.")));
     const pendingBtn = modal.querySelector('#expiredSubscriptionPending');
     if (pendingBtn) {
       const pendingId = details && details.pending_product_id;
       pendingBtn.hidden = !pendingId;
       if (pendingId) {
         pendingBtn.dataset.productId = pendingId;
-        pendingBtn.querySelector('b').textContent = 'Оформить ' + subPlanName(details.pending_plan_key);
-        pendingBtn.querySelector('strong').textContent = Number(details.pending_price_stars || 0).toLocaleString('ru-RU') + ' ⭐ / 30 дней';
+        __svLocaleAssign(pendingBtn.querySelector('b'),"textContent",()=>(__svLocaleJoinText("ui.3077fde5483b432b",{value0:(''+(subPlanName(details.pending_plan_key)))},"Оформить {value0}")));
+        __svLocaleAssign(pendingBtn.querySelector('strong'),"textContent",()=>(__svLocaleFormat(Number(details.pending_price_stars || 0),"toLocaleString",['ru-RU']) + __svLocaleText("ui.bf53a674e1648acf",null," ⭐ / 30 дней")));
       }
     }
     _expiredSubscriptionModalShown = true;
@@ -25747,14 +25367,7 @@ async function waitGenerationJob(jobId, options) {
     const overlay = document.createElement('div');
     overlay.id = 'subscriptionCelebration';
     overlay.className = 'subscription-celebration';
-    overlay.innerHTML = '<div class="subscription-confetti" aria-hidden="true">' + Array.from({length:28}, (_, index) => '<i style="--i:' + index + '"></i>').join('') + '</div>'
-      + '<section class="subscription-celebration-card" role="dialog" aria-modal="true">'
-      + '<button type="button" aria-label="Закрыть" onclick="this.closest(\'#subscriptionCelebration\').remove()">×</button>'
-      + '<span class="subscription-celebration-mark"><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span>'
-      + '<h2>Подписка активирована!</h2><p>' + S.escapeHtml(name) + ', добро пожаловать в ' + S.escapeHtml(planLabel.split(' · ')[0]) + '.</p>'
-      + '<strong>' + S.escapeHtml(planLabel) + '</strong>'
-      + '<button class="subscription-celebration-go" type="button" onclick="this.closest(\'#subscriptionCelebration\').remove();switchView(\'tools\')">Перейти в Pro Studio</button>'
-      + '</section>';
+    overlay.innerHTML = ("<div class=\"subscription-confetti\" aria-hidden=\"true\">"+(Array.from({length:28}, (_, index) => '<i style="--i:' + index + '"></i>').join(''))+"</div><section class=\"subscription-celebration-card\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" aria-label=\"Закрыть\" onclick=\"this.closest('#subscriptionCelebration').remove()\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button><span class=\"subscription-celebration-mark\"><svg viewBox=\"0 0 24 24\"><path d=\"m5 13 4 4L19 7\"/></svg></span><h2 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;feedback.subscription_activated&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Подписка активирована!</h2><p>"+(S.escapeHtml(name))+", добро пожаловать в "+(S.escapeHtml(planLabel.split(' · ')[0]))+".</p><strong>"+(S.escapeHtml(planLabel))+"</strong><button class=\"subscription-celebration-go\" type=\"button\" onclick=\"this.closest('#subscriptionCelebration').remove();switchView('tools')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8a839964a2a28ac6&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Перейти в Pro Studio</button></section>");
     document.body.appendChild(overlay);
     requestAnimationFrame(() => overlay.classList.add('show'));
     S.haptic && S.haptic.notify && S.haptic.notify('success');
@@ -25803,7 +25416,7 @@ async function waitGenerationJob(jobId, options) {
     const user = S.user || {};
     const remainingMs = user.subscription_expires_at ? new Date(user.subscription_expires_at).getTime() - Date.now() : 0;
     if (String(user.subscription_plan || '').endsWith('year') && remainingMs > 7 * 24 * 60 * 60 * 1000) {
-      toast('Годовую подписку можно продлить за 7 дней до окончания');
+      toast(__svLocaleText("ui.3f592e65da837929",null,"Годовую подписку можно продлить за 7 дней до окончания"));
       return;
     }
     closeModal(null, 'subActiveModal');
@@ -25848,17 +25461,11 @@ async function waitGenerationJob(jobId, options) {
     if (u.subscription_status === 'active') {
       const plan = subscriptionPlanLabel(u.subscription_plan);
       const exp = u.subscription_expires_at;
-      body.innerHTML = '<h3 style="margin:6px 0 4px;font-size:17px">✅ Вы подписаны</h3>'
-        + '<div class="sub-info-grid" style="margin-top:12px">'
-        + '<div><div class="k">Тариф</div><div class="v">' + S.escapeHtml(plan) + '</div></div>'
-        + '<div><div class="k">Осталось</div><div class="v">' + (exp ? fmtCountdown(new Date(exp).getTime() - Date.now()) : '—') + '</div></div>'
-        + '<div><div class="k">Окончание</div><div class="v">' + fmtDate(exp) + '</div></div>'
-        + '<div><div class="k">Автопродление</div><div class="v">' + (subDetails() && subDetails().is_recurring ? (subDetails().auto_renew ? 'Включено' : 'Отключено') : 'Нет') + '</div></div>'
-        + '</div>';
+      body.innerHTML = ("<h3 style=\"margin:6px 0 4px;font-size:17px\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3b56763281b870b2&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">✅ Вы подписаны</h3><div class=\"sub-info-grid\" style=\"margin-top:12px\"><div><div class=\"k\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;plan&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Тариф</div><div class=\"v\">"+(S.escapeHtml(plan))+"</div></div><div><div class=\"k\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.remaining&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Осталось</div><div class=\"v\">"+(exp ? fmtCountdown(new Date(exp).getTime() - Date.now()) : '—')+"</div></div><div><div class=\"k\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.cut_end&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Окончание</div><div class=\"v\">"+(fmtDate(exp))+"</div></div><div><div class=\"k\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.auto_renew&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Автопродление</div><div class=\"v\" data-i18n-lookup=\"[0]\">"+(subDetails() && subDetails().is_recurring ? (subDetails().auto_renew ? __svLocaleText("tools.on",null,"Включено") : __svLocaleText("tools.disabled",null,"Отключено")) : __svLocaleText("ui.43e5ab70f691a6a6",null,"Нет"))+"</div></div></div>");
     } else {
-      body.innerHTML = '<h3 style="margin:6px 0 8px;font-size:17px">Нет активной подписки</h3>'
-        + '<p style="opacity:.75;font-size:13px;margin:0 0 14px">Оформите подписку, чтобы получить полный доступ.</p>'
-        + '<button class="topup" style="width:100%" onclick="SYLVEX.closeModal(null,\'proInfoModal\');switchView(\'shop\')">Открыть магазин</button>';
+      body.innerHTML = "<h3 style=\"margin:6px 0 8px;font-size:17px\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.no_subscription&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Нет активной подписки</h3>"
+        + "<p style=\"opacity:.75;font-size:13px;margin:0 0 14px\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.90f1cdbc2d05a6e2&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Оформите подписку, чтобы получить полный доступ.</p>"
+        + "<button class=\"topup\" style=\"width:100%\" onclick=\"SYLVEX.closeModal(null,'proInfoModal');switchView('shop')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;label.open_shop&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Открыть магазин</button>";
     }
     document.getElementById('proInfoModal').classList.add('show');
   }
@@ -25915,7 +25522,7 @@ async function waitGenerationJob(jobId, options) {
     if (!browserProfileSaveAllowed(body)) { clearQueuedProfileSave(); return false; }
     if (profileSaveInFlight) { queueProfileSave(body); return false; }
     profileSaveInFlight = true;
-    if (!silent) showProfileSaveStatus('Сохраняем настройки…', 'saving');
+    if (!silent) showProfileSaveStatus(__svLocaleText("ui.50ff766be5dee3eb",null,"Сохраняем настройки…"), 'saving');
     try {
       const r = await fetchWithTimeout('/api/public/telegram/profile', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -25930,11 +25537,11 @@ async function waitGenerationJob(jobId, options) {
       });
       if (S.cacheProfileIdentity) S.cacheProfileIdentity(S.user);
       if (S.renderUser) S.renderUser(S.user);
-      showProfileSaveStatus('Настройки сохранены', 'saved');
+      showProfileSaveStatus(__svLocaleText("step.saved",null,"Настройки сохранены"), 'saved');
       return true;
     } catch (_) {
       queueProfileSave(body);
-      showProfileSaveStatus('Настройки применены. Сохранение повторится автоматически', 'queued');
+      showProfileSaveStatus(__svLocaleText("ui.cefa727db395d9d0",null,"Настройки применены. Сохранение повторится автоматически"), 'queued');
       window.clearTimeout(profileSaveRetryTimer);
       profileSaveRetryTimer = window.setTimeout(retryQueuedProfileSave, 8000);
       return false;
@@ -26048,7 +25655,7 @@ async function waitGenerationJob(jobId, options) {
     const label = button ? button.textContent : '';
     browserProfileSaving = true;
     setEditProfileError('');
-    if (button) { button.disabled = true; button.textContent = 'Saving…'; }
+    if (button) { button.disabled = true; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("copy.saving",null,"Saving…"))); }
     clearQueuedProfileSave();
     try {
       const response = await saveWebProfile({ display_name: name, custom_avatar_url: epSelectedAvatar || '', theme_preference: appearance });
@@ -26064,7 +25671,7 @@ async function waitGenerationJob(jobId, options) {
       applyProfileAppearance(S.user.theme_preference);
       if (S.renderUser) S.renderUser(S.user);
       closeModal(null, 'editProfileModal');
-      showProfileSaveStatus('Profile saved', 'saved');
+      showProfileSaveStatus(__svLocaleText("ui.ea278dbc0644d8bd",null,"Profile saved"), 'saved');
     } catch (error) {
       const code = error && error.message;
       setEditProfileError(code === 'not_authenticated' || code === 'login_required' || code === '401'
@@ -26104,7 +25711,7 @@ async function waitGenerationJob(jobId, options) {
     modal.id = 'deleteAccountModal';
     modal.innerHTML = '<div class="sheet delete-account-sheet" style="padding:18px 20px 22px">'
       + '<div class="sheet-grab"></div>'
-      + '<h3 style="margin:6px 0 10px;font-size:17px">Удалить аккаунт SYLVEX?</h3>'
+      + "<h3 style=\"margin:6px 0 10px;font-size:17px\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;erasure.question&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удалить аккаунт SYLVEX?</h3>"
       + '<div class="da-step" id="daStep"></div>'
       + '</div>';
     document.body.appendChild(modal);
@@ -26128,34 +25735,30 @@ async function waitGenerationJob(jobId, options) {
       box.textContent = text;
       box.hidden = !text;
     };
-    const cancelButton = '<button class="btn-ghost" type="button" data-da-cancel>Отмена</button>';
+    const cancelButton = "<button class=\"btn-ghost\" type=\"button\" data-da-cancel data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button>";
     const bindCancel = () => { $('[data-da-cancel]').onclick = close; };
     const clock = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 
     function intro() {
-      step.innerHTML = '<p>Аккаунт веб-платформы будет удалён без возможности восстановления: история генераций, загрузки, результаты и файлы, баланс кредитов и подписка. Доступ закроется сразу. Отдельный Telegram-аккаунт не удаляется.</p>'
-        + '<p>Автоматическое продление подписки будет отменено. Возврат оплаты не выполняется. Обязательные по закону платёжные записи сохраняются. При новой регистрации прежние кредиты, подписка и история не восстанавливаются.</p>'
-        + '<p>Для подтверждения мы отправим 6-значный код на почту аккаунта.</p>'
-        + '<p class="ep-error" id="daError" role="alert" hidden></p>'
-        + '<button class="da-send" type="button" id="daSend">Отправить код</button>' + cancelButton;
+      step.innerHTML = ("<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;erasure.web_notice&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Аккаунт веб-платформы будет удалён без возможности восстановления: история генераций, загрузки, результаты и файлы, баланс кредитов и подписка. Доступ закроется сразу. Отдельный Telegram-аккаунт не удаляется.</p><p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;erasure.renewal_notice&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Автоматическое продление подписки будет отменено. Возврат оплаты не выполняется. Обязательные по закону платёжные записи сохраняются. При новой регистрации прежние кредиты, подписка и история не восстанавливаются.</p><p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e9c0d0e4cbf0cbbb&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Для подтверждения мы отправим 6-значный код на почту аккаунта.</p><p class=\"ep-error\" id=\"daError\" role=\"alert\" hidden></p><button class=\"da-send\" type=\"button\" id=\"daSend\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.send_code&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отправить код</button>"+(cancelButton)+"");
       bindCancel();
       $('#daSend').onclick = sendCode;
     }
     async function sendCode() {
       const button = $('#daSend');
-      if (button) { button.disabled = true; button.textContent = 'Отправляем…'; }
+      if (button) { button.disabled = true; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("detail.sending",null,"Отправляем…"))); }
       const res = await post('/api/web/account/delete/start');
       if (!modal.isConnected) return;
       if (res.ok && res.data.code_required === false) { holdStep(null); return; }
       if (res.ok) { codeStep(res.data); return; }
-      if (button) { button.disabled = false; button.textContent = 'Отправить код'; }
+      if (button) { button.disabled = false; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("detail.send_code",null,"Отправить код"))); }
       showError(res.data);
     }
     function codeStep(info) {
       clearInterval(ticker);
       const expiresAt = Date.now() + (Number(info.expires_in) || 600) * 1000;
       let resendAt = Date.now() + (Number(info.resend_in) || 60) * 1000;
-      step.innerHTML = `<p>Введите 6-значный код из письма, отправленного на <b>${S.escapeHtml(info.email || '')}</b>.</p>`
+      step.innerHTML = `<p data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.df1bb4a096b9acfb&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}">Введите 6-значный код из письма, отправленного на <b>${S.escapeHtml(info.email || '')}</b>.</p>`
         + '<div class="da-code" id="daCode"></div>'
         + '<p class="da-meta" id="daMeta"></p>'
         + '<p class="ep-error" id="daError" role="alert" hidden></p>'
@@ -26170,7 +25773,7 @@ async function waitGenerationJob(jobId, options) {
           if (!res.ok) { slots.setStatus('error'); showError(res.data); return; }
           clearInterval(ticker);
           slots.setStatus('success');
-          $('#daMeta').textContent = 'Код подтверждён. Удерживайте кнопку, чтобы удалить аккаунт.';
+          __svLocaleAssign($('#daMeta'),"textContent",()=>(__svLocaleText("ui.db31f9f7351dab73",null,"Код подтверждён. Удерживайте кнопку, чтобы удалить аккаунт.")));
           holdStep(res.data.confirm_token);
         },
       });
@@ -26181,8 +25784,8 @@ async function waitGenerationJob(jobId, options) {
         const now = Date.now();
         const left = expiresAt - now;
         const wait = resendAt - now;
-        meta.innerHTML = (left > 0 ? `Код действует ${clock(left)}` : 'Срок действия кода истёк')
-          + ' · ' + (wait > 0 ? `отправить ещё раз через ${clock(wait)}` : '<button type="button" class="da-link" id="daResend">отправить ещё раз</button>');
+        meta.innerHTML = (left > 0 ? __svLocaleText("ui.a676308c10d44896",{value0:(clock(left))},"Код действует {value0}") : __svLocaleText("ui.e6f9410f83cf626e",null,"Срок действия кода истёк"))
+          + ' · ' + (wait > 0 ? __svLocaleText("ui.41ffb19c9dccbaa9",{value0:(clock(wait))},"отправить ещё раз через {value0}") : "<button type=\"button\" class=\"da-link\" id=\"daResend\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.resend&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">отправить ещё раз</button>");
         const resend = $('#daResend');
         if (resend) resend.onclick = async () => {
           resend.disabled = true;
@@ -26199,12 +25802,11 @@ async function waitGenerationJob(jobId, options) {
     }
     function holdStep(confirmToken) {
       if (confirmToken === null) {
-        step.innerHTML = '<p>Аккаунт, история, файлы, баланс и подписка будут удалены без возможности восстановления. Обязательные по закону платёжные записи сохраняются.</p>'
-          + '<p class="ep-error" id="daError" role="alert" hidden></p><div id="daHold"></div>' + cancelButton;
+        step.innerHTML = ("<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;erasure.telegram_notice&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Аккаунт, история, файлы, баланс и подписка будут удалены без возможности восстановления. Обязательные по закону платёжные записи сохраняются.</p><p class=\"ep-error\" id=\"daError\" role=\"alert\" hidden></p><div id=\"daHold\"></div>"+(cancelButton)+"");
         bindCancel();
       }
       const hold = window.SylvexHoldButton.create({
-        label: 'Удерживайте, чтобы удалить', doneLabel: 'Аккаунт удаляется', hint: 'Удерживайте 2 секунды, чтобы удалить аккаунт без возможности восстановления',
+        get label(){return __svLocaleText("ui.04ac90515acca3e1",null,"Удерживайте, чтобы удалить");}, doneLabel: 'Аккаунт удаляется', get hint(){return __svLocaleText("ui.2ed0164a16a51679",null,"Удерживайте 2 секунды, чтобы удалить аккаунт без возможности восстановления");},
         size: 'lg', block: true, backgroundColor: '#27272a', fillColor: '#f60303', textColor: '#f5f5f5', fillTextColor: '#ffffff',
         radius: 14, holdTime: 2000, releaseTime: 200, pressScale: 0.97, waveAmplitude: 6,
         onHold: async () => {
@@ -26264,8 +25866,8 @@ async function waitGenerationJob(jobId, options) {
     modal.id = 'deleteAccountModal';
     modal.innerHTML = '<div class="sheet delete-account-sheet" style="padding:18px 20px 22px">'
       + '<div class="sheet-grab"></div>'
-      + '<h3 style="margin:6px 0 10px;font-size:17px">Удалить аккаунт SYLVEX?</h3>'
-      + '<div class="da-step" id="daStep"><p>Проверяем аккаунт…</p></div>'
+      + "<h3 style=\"margin:6px 0 10px;font-size:17px\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;erasure.question&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удалить аккаунт SYLVEX?</h3>"
+      + "<div class=\"da-step\" id=\"daStep\"><p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;account.checking&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Проверяем аккаунт…</p></div>"
       + '</div>';
     document.body.appendChild(modal);
     const $ = (sel) => modal.querySelector(sel);
@@ -26274,9 +25876,9 @@ async function waitGenerationJob(jobId, options) {
     modal.addEventListener('click', (event) => { if (event.target === modal) close(); });
     $('.sheet').addEventListener('click', (event) => event.stopPropagation());
     requestAnimationFrame(() => modal.classList.add('show'));
-    const cancelButton = '<button class="btn-ghost" type="button" data-da-cancel>Отмена</button>';
+    const cancelButton = "<button class=\"btn-ghost\" type=\"button\" data-da-cancel data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button>";
     const bindCancel = () => { const b = $('[data-da-cancel]'); if (b) b.onclick = close; };
-    const errorText = (data) => TG_DELETE_ERRORS[data && data.error] || 'Не удалось. Ничего не изменено.';
+    const errorText = (data) => TG_DELETE_ERRORS[data && data.error] || __svLocaleText("ui.26e725ea2268b7ef",null,"Не удалось. Ничего не изменено.");
     const showMessage = (text) => {
       step.innerHTML = '<p class="ep-error" role="alert"></p>' + cancelButton;
       step.querySelector('.ep-error').textContent = text;
@@ -26292,21 +25894,17 @@ async function waitGenerationJob(jobId, options) {
     }
     function renewalStep(info) {
       const r = info.subscription && info.subscription.renewal;
-      step.innerHTML = '<p>У вас подписка Telegram Stars с автопродлением'
-        + (r && r.plan_key ? ' (' + S.escapeHtml(subPlanName(r.plan_key)) + ')' : '') + '.</p>'
-        + '<p>Удаление аккаунта не останавливает списания в Telegram, поэтому сначала отключите автопродление. Оплаченный период и баланс при этом не меняются.</p>'
-        + '<p class="ep-error" id="daError" role="alert" hidden></p>'
-        + '<button class="da-send" type="button" id="daRenewOff">Отключить автопродление</button>' + cancelButton;
+      step.innerHTML = ("<p data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3d0ca55c85047d67&quot;,&quot;source&quot;:&quot;У вас подписка Telegram Stars с автопродлением{value0}.&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">У вас подписка Telegram Stars с автопродлением"+(r && r.plan_key ? __svLocaleJoinText("ui.239f04bc27977c61",{value0:(''+(S.escapeHtml(subPlanName(r.plan_key))))}," ({value0})") : '')+".</p><p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6bca6e2a76f43f83&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удаление аккаунта не останавливает списания в Telegram, поэтому сначала отключите автопродление. Оплаченный период и баланс при этом не меняются.</p><p class=\"ep-error\" id=\"daError\" role=\"alert\" hidden></p><button class=\"da-send\" type=\"button\" id=\"daRenewOff\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d6689015b352e34e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отключить автопродление</button>"+(cancelButton)+"");
       bindCancel();
       $('#daRenewOff').onclick = async () => {
         const button = $('#daRenewOff');
-        button.disabled = true; button.textContent = 'Отключаем…';
+        button.disabled = true; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("detail.disconnecting",null,"Отключаем…")));
         const data = await subscriptionRequest('cancel');
         if (!modal.isConnected) return;
-        if (data && data.ok) { step.innerHTML = '<p>Автопродление отключено. Проверяем аккаунт…</p>'; load(); return; }
-        button.disabled = false; button.textContent = 'Отключить автопродление';
+        if (data && data.ok) { step.innerHTML = "<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6770fc14fa94ec0b&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Автопродление отключено. Проверяем аккаунт…</p>"; load(); return; }
+        button.disabled = false; __svLocaleAssign(button,"textContent",()=>(__svLocaleText("ui.d6689015b352e34e",null,"Отключить автопродление")));
         const box = $('#daError');
-        box.textContent = SUB_ACTION_ERRORS[data && data.error] || 'Не удалось отключить автопродление. Ничего не изменено.';
+        __svLocaleAssign(box,"textContent",()=>(SUB_ACTION_ERRORS[data && data.error] || __svLocaleText("wfmore.cancel_renewal",null,"Не удалось отключить автопродление. Ничего не изменено.")));
         box.hidden = false;
       };
     }
@@ -26314,7 +25912,7 @@ async function waitGenerationJob(jobId, options) {
       const sub = info.subscription;
       const lines = [];
       lines.push('Будут удалены без возможности восстановления: история генераций, загрузки, результаты и файлы, проекты и настройки.');
-      lines.push('Баланс ' + Number(info.balance || 0).toLocaleString('ru-RU') + ' ⚡ будет потерян.');
+      lines.push('Баланс ' + __svLocaleFormat(Number(info.balance || 0),"toLocaleString",['ru-RU']) + ' ⚡ будет потерян.');
       if (sub && sub.active) {
         lines.push('Подписка ' + S.escapeHtml(subPlanName(sub.plan_key) || '') + (sub.expires_at ? ' (до ' + fmtDate(sub.expires_at) + ')' : '')
           + ' прекратится. Возврат оплаты не выполняется.');
@@ -26325,8 +25923,8 @@ async function waitGenerationJob(jobId, options) {
         + '<div id="daHold"></div>' + cancelButton;
       bindCancel();
       const hold = window.SylvexHoldButton.create({
-        label: 'Удерживайте, чтобы удалить', doneLabel: 'Аккаунт удаляется',
-        hint: 'Удерживайте 2 секунды, чтобы удалить аккаунт без возможности восстановления',
+        get label(){return __svLocaleText("ui.04ac90515acca3e1",null,"Удерживайте, чтобы удалить");}, doneLabel: 'Аккаунт удаляется',
+        get hint(){return __svLocaleText("ui.2ed0164a16a51679",null,"Удерживайте 2 секунды, чтобы удалить аккаунт без возможности восстановления");},
         size: 'lg', block: true, backgroundColor: '#27272a', fillColor: '#f60303', textColor: '#f5f5f5', fillTextColor: '#ffffff',
         radius: 14, holdTime: 2000, releaseTime: 200, pressScale: 0.97, waveAmplitude: 6,
         onHold: async () => {
@@ -26342,8 +25940,8 @@ async function waitGenerationJob(jobId, options) {
       $('#daHold').appendChild(hold.el);
     }
     function doneStep() {
-      step.innerHTML = '<p>Запрос принят. Аккаунт и данные удаляются — обычно в течение нескольких минут.</p>'
-        + '<p>Сеанс SYLVEX завершён.</p>';
+      step.innerHTML = "<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.464b5b2c74a7808b&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Запрос принят. Аккаунт и данные удаляются — обычно в течение нескольких минут.</p>"
+        + "<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.session_ended&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сеанс SYLVEX завершён.</p>";
       try { localStorage.clear(); sessionStorage.clear(); } catch {}
       setTimeout(() => { if (S.tg && S.tg.close) S.tg.close(); else window.location.reload(); }, 2500);
     }
@@ -26352,14 +25950,14 @@ async function waitGenerationJob(jobId, options) {
 
   /* ===== Theme picker ===== */
   const THEMES = [
-    { id: 'dark', label: 'Тёмная', covers:['linear-gradient(135deg,#343434,#171717 56%,#10a37f)','radial-gradient(circle at 18% 25%,#167b67,transparent 34%),linear-gradient(145deg,#25282b,#101112)','linear-gradient(115deg,#101827,#303844 48%,#0e6c59)'], css: { '--bg-0':'#212121','--bg-1':'#171717','--bg-2':'#2f2f2f','--surface':'#2f2f2f','--surface-2':'#3a3a3a','--text':'#ececec' }, mode:'dark' },
-    { id: 'black', label: 'Чёрная', covers:['radial-gradient(circle at 82% 15%,#2e2e2e,transparent 38%),linear-gradient(145deg,#111,#000)','linear-gradient(125deg,#020202,#242424 50%,#050505)','radial-gradient(circle at 20% 20%,#444,transparent 28%),#050505'], css: { '--bg-0':'#000000','--bg-1':'#0a0a0a','--bg-2':'#141414','--surface':'#161616','--surface-2':'#222222','--text':'#f5f5f5' }, mode:'dark' },
-    { id: 'blue', label: 'Синяя ночь', covers:['radial-gradient(circle at 78% 20%,#3f69c9,transparent 38%),linear-gradient(135deg,#162b52,#08111f)','linear-gradient(130deg,#091737,#234f91,#090d1d)','radial-gradient(circle at 22% 25%,#2f7bd3,transparent 32%),linear-gradient(145deg,#111a37,#060b18)'], css: { '--bg-0':'#0b1220','--bg-1':'#0a0f1c','--bg-2':'#111a2e','--surface':'#12203a','--surface-2':'#1a2c4d','--text':'#eaf1ff' }, mode:'dark' },
-    { id: 'plum', label: 'Слива', covers:['radial-gradient(circle at 80% 20%,#8d4fb2,transparent 40%),linear-gradient(135deg,#3b1e50,#160b20)','linear-gradient(125deg,#24102f,#70408c,#17091f)','radial-gradient(circle at 20% 25%,#b3599e,transparent 35%),linear-gradient(145deg,#351843,#120816)'], css: { '--bg-0':'#1a0f22','--bg-1':'#120a19','--bg-2':'#241432','--surface':'#2b1a3a','--surface-2':'#3a2450','--text':'#f2eaff' }, mode:'dark' },
-    { id: 'vanilla', label: 'Ванильная', covers:['radial-gradient(circle at 80% 16%,#fff8d9,transparent 38%),linear-gradient(135deg,#e7cf9e,#fff7e6)','linear-gradient(125deg,#e3c991,#fff5d7,#d9bc82)','radial-gradient(circle at 20% 20%,#fff,transparent 35%),linear-gradient(145deg,#ead8ad,#fff8ea)'], css: { '--bg-0':'#f7f0df','--bg-1':'#efe5cf','--bg-2':'#fffaf0','--surface':'#fff8e8','--surface-2':'#eadfc8','--text':'#332d24' }, mode:'light' },
-    { id: 'forest', label: 'Лесная', covers:['radial-gradient(circle at 76% 18%,#4c8b6f,transparent 40%),linear-gradient(135deg,#254b3a,#0a1711)','linear-gradient(125deg,#0c2117,#397458,#08140e)','radial-gradient(circle at 20% 25%,#65a77e,transparent 34%),linear-gradient(145deg,#1f4432,#07130d)'], css: { '--bg-0':'#102019','--bg-1':'#0b1712','--bg-2':'#172a21','--surface':'#1a3026','--surface-2':'#254438','--text':'#e8f3ed' }, mode:'dark' },
-    { id: 'rose', label: 'Розовая', covers:['radial-gradient(circle at 80% 18%,#ffc6d5,transparent 42%),linear-gradient(135deg,#f4ced7,#fff7f9)','linear-gradient(125deg,#f0bdca,#fff1f5,#e8aebd)','radial-gradient(circle at 20% 20%,#fff,transparent 34%),linear-gradient(145deg,#f4c6d0,#fff7f9)'], css: { '--bg-0':'#fff3f5','--bg-1':'#f9e7eb','--bg-2':'#fff9fa','--surface':'#fff7f8','--surface-2':'#f1dce1','--text':'#3e252c' }, mode:'light' },
-    { id: 'light', label: 'Светлая', covers:['radial-gradient(circle at 80% 18%,#d9f7ec,transparent 40%),linear-gradient(135deg,#fff,#e8eceb)','linear-gradient(125deg,#f8faf9,#dceae5,#fff)','radial-gradient(circle at 20% 20%,#bfeada,transparent 32%),linear-gradient(145deg,#fff,#e7efec)'], css: { '--bg-0':'#ffffff','--bg-1':'#f7f7f8','--bg-2':'#ffffff','--surface':'#f4f4f4','--surface-2':'#ececec','--text':'#0d0d0d' }, mode:'light' },
+    { id: 'dark', get label(){return __svLocaleText("ui.1eecfcaa7bdb1269",null,"Тёмная");}, covers:['linear-gradient(135deg,#343434,#171717 56%,#10a37f)','radial-gradient(circle at 18% 25%,#167b67,transparent 34%),linear-gradient(145deg,#25282b,#101112)','linear-gradient(115deg,#101827,#303844 48%,#0e6c59)'], css: { '--bg-0':'#212121','--bg-1':'#171717','--bg-2':'#2f2f2f','--surface':'#2f2f2f','--surface-2':'#3a3a3a','--text':'#ececec' }, mode:'dark' },
+    { id: 'black', get label(){return __svLocaleText("ui.1382d7f7c9e4ea64",null,"Чёрная");}, covers:['radial-gradient(circle at 82% 15%,#2e2e2e,transparent 38%),linear-gradient(145deg,#111,#000)','linear-gradient(125deg,#020202,#242424 50%,#050505)','radial-gradient(circle at 20% 20%,#444,transparent 28%),#050505'], css: { '--bg-0':'#000000','--bg-1':'#0a0a0a','--bg-2':'#141414','--surface':'#161616','--surface-2':'#222222','--text':'#f5f5f5' }, mode:'dark' },
+    { id: 'blue', get label(){return __svLocaleText("ui.340272a475ab8eda",null,"Синяя ночь");}, covers:['radial-gradient(circle at 78% 20%,#3f69c9,transparent 38%),linear-gradient(135deg,#162b52,#08111f)','linear-gradient(130deg,#091737,#234f91,#090d1d)','radial-gradient(circle at 22% 25%,#2f7bd3,transparent 32%),linear-gradient(145deg,#111a37,#060b18)'], css: { '--bg-0':'#0b1220','--bg-1':'#0a0f1c','--bg-2':'#111a2e','--surface':'#12203a','--surface-2':'#1a2c4d','--text':'#eaf1ff' }, mode:'dark' },
+    { id: 'plum', get label(){return __svLocaleText("ui.4831c44fb727329c",null,"Слива");}, covers:['radial-gradient(circle at 80% 20%,#8d4fb2,transparent 40%),linear-gradient(135deg,#3b1e50,#160b20)','linear-gradient(125deg,#24102f,#70408c,#17091f)','radial-gradient(circle at 20% 25%,#b3599e,transparent 35%),linear-gradient(145deg,#351843,#120816)'], css: { '--bg-0':'#1a0f22','--bg-1':'#120a19','--bg-2':'#241432','--surface':'#2b1a3a','--surface-2':'#3a2450','--text':'#f2eaff' }, mode:'dark' },
+    { id: 'vanilla', get label(){return __svLocaleText("ui.fcc9679234be70b8",null,"Ванильная");}, covers:['radial-gradient(circle at 80% 16%,#fff8d9,transparent 38%),linear-gradient(135deg,#e7cf9e,#fff7e6)','linear-gradient(125deg,#e3c991,#fff5d7,#d9bc82)','radial-gradient(circle at 20% 20%,#fff,transparent 35%),linear-gradient(145deg,#ead8ad,#fff8ea)'], css: { '--bg-0':'#f7f0df','--bg-1':'#efe5cf','--bg-2':'#fffaf0','--surface':'#fff8e8','--surface-2':'#eadfc8','--text':'#332d24' }, mode:'light' },
+    { id: 'forest', get label(){return __svLocaleText("ui.3e05f9bc75edc209",null,"Лесная");}, covers:['radial-gradient(circle at 76% 18%,#4c8b6f,transparent 40%),linear-gradient(135deg,#254b3a,#0a1711)','linear-gradient(125deg,#0c2117,#397458,#08140e)','radial-gradient(circle at 20% 25%,#65a77e,transparent 34%),linear-gradient(145deg,#1f4432,#07130d)'], css: { '--bg-0':'#102019','--bg-1':'#0b1712','--bg-2':'#172a21','--surface':'#1a3026','--surface-2':'#254438','--text':'#e8f3ed' }, mode:'dark' },
+    { id: 'rose', get label(){return __svLocaleText("ui.85beb3b29528f0b4",null,"Розовая");}, covers:['radial-gradient(circle at 80% 18%,#ffc6d5,transparent 42%),linear-gradient(135deg,#f4ced7,#fff7f9)','linear-gradient(125deg,#f0bdca,#fff1f5,#e8aebd)','radial-gradient(circle at 20% 20%,#fff,transparent 34%),linear-gradient(145deg,#f4c6d0,#fff7f9)'], css: { '--bg-0':'#fff3f5','--bg-1':'#f9e7eb','--bg-2':'#fff9fa','--surface':'#fff7f8','--surface-2':'#f1dce1','--text':'#3e252c' }, mode:'light' },
+    { id: 'light', get label(){return __svLocaleText("ui.f0cd3a6033724d44",null,"Светлая");}, covers:['radial-gradient(circle at 80% 18%,#d9f7ec,transparent 40%),linear-gradient(135deg,#fff,#e8eceb)','linear-gradient(125deg,#f8faf9,#dceae5,#fff)','radial-gradient(circle at 20% 20%,#bfeada,transparent 32%),linear-gradient(145deg,#fff,#e7efec)'], css: { '--bg-0':'#ffffff','--bg-1':'#f7f7f8','--bg-2':'#ffffff','--surface':'#f4f4f4','--surface-2':'#ececec','--text':'#0d0d0d' }, mode:'light' },
   ];
   const DEFAULT_PROFILE_APPEARANCE = { id:'dark', coverIndex:0 };
   function appearanceStorageKey() { return 'sylvex-profile-appearance-' + (getTelegramId() || 'guest'); }
@@ -26500,9 +26098,7 @@ async function waitGenerationJob(jobId, options) {
       const sel = cur === t.id ? 'sel' : '';
       const sw = 'background:' + t.covers[0];
       const swInner = 'background:' + t.css['--surface-2'];
-      return '<button type="button" class="th-opt ' + sel + '" onclick="SYLVEX.selectProfileTheme(\'' + t.id + '\')">'
-        + '<div class="th-sw" style="' + sw + '"><div class="th-sw-inner" style="' + swInner + '"></div></div>'
-        + '<div class="th-lbl">' + t.label + '</div></button>';
+      return ("<button type=\"button\" class=\"th-opt "+(sel)+"\" onclick=\"SYLVEX.selectProfileTheme('"+(t.id)+"')\"><div class=\"th-sw\" style=\""+(sw)+"\"><div class=\"th-sw-inner\" style=\""+(swInner)+"\"></div></div><div class=\"th-lbl\">"+(t.label)+"</div></button>");
     }).join('');
     grids.forEach((g) => { g.innerHTML = html; });
   }
@@ -26526,7 +26122,7 @@ async function waitGenerationJob(jobId, options) {
   // =====================================================
   async function openReferrals() {
     document.getElementById('refsModal').classList.add('show');
-    document.getElementById('refLinkVal').textContent = 'Загрузка…';
+    __svLocaleAssign(document.getElementById('refLinkVal'),"textContent",()=>(__svLocaleText("copy.loading",null,"Загрузка…")));
     const tg = getTelegramId(); if (!tg) return;
     try {
       const r = await fetch('/api/public/telegram/referrals?telegram_id=' + tg);
@@ -26554,14 +26150,14 @@ async function waitGenerationJob(jobId, options) {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
       const j = await r.json();
-      if (!r.ok || j.error) { toast('Ошибка: ' + (j.error || r.status)); return; }
+      if (!r.ok || j.error) { toast(__svLocaleJoinText("ui.5c81a4e8d2f3261c",{value0:(''+(j.error || r.status))},"Ошибка: {value0}")); return; }
       openReferrals();
-    } catch { toast('Сетевая ошибка'); }
+    } catch { toast(__svLocaleText("ui.2ceb312f306271ff",null,"Сетевая ошибка")); }
   }
 
   /* ===== Sign out ===== */
   function signOut() {
-    if (!window.confirm(isBrowserApp() ? 'Log out of your SYLVEX account?' : 'Выйти из аккаунта SYLVEX?')) return;
+    if (!window.confirm(isBrowserApp() ? __svLocaleText("ui.cfd342a216103ac3",null,"Log out of your SYLVEX account?") : __svLocaleText("editor_notice.logout",null,"Выйти из аккаунта SYLVEX?"))) return;
     try { localStorage.removeItem('sylvex-theme-id'); } catch {}
     if (isBrowserApp()) {
       // Browser: remove everything this account left in local storage, end
@@ -26631,9 +26227,9 @@ async function waitGenerationJob(jobId, options) {
       send.disabled = true;
       send.hidden = false;
       send.classList.remove('has-active-job');
-      if (label) label.textContent = 'Отправка…';
-      send.setAttribute('aria-label', 'Отправка сообщения');
-      send.title = 'Отправка сообщения';
+      if (label) __svLocaleAssign(label,"textContent",()=>(__svLocaleText("auth.sending",null,"Отправка…")));
+      __svLocaleAttr(send,"aria-label",()=>(__svLocaleText("wf.sending_message",null,"Отправка сообщения")));
+      __svLocaleAssign(send,"title",()=>(__svLocaleText("wf.sending_message",null,"Отправка сообщения")));
       return;
     }
     if (activeGenerationLocked()) {
@@ -26647,7 +26243,7 @@ async function waitGenerationJob(jobId, options) {
       return;
     }
     send.classList.remove('has-active-job');
-    if (label) label.textContent = studioMode === 'text' ? 'Отправить' : 'Сгенерировать';
+    if (label) __svLocaleAssign(label,"textContent",()=>(studioMode === 'text' ? __svLocaleText("send",null,"Отправить") : __svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать")));
     const activeReferences = isVideoMode()
       ? currentVideoReferenceImages()
       : (isImageMode() ? imageState.referenceImageUrls : []);
@@ -26675,8 +26271,8 @@ async function waitGenerationJob(jobId, options) {
     if (send.classList.contains('studio-generate')) {
       send.disabled = !canGenerate || generationInputsUploading();
       send.hidden = false;
-      send.setAttribute('aria-label', studioMode === 'text' ? 'Отправить сообщение' : 'Сгенерировать');
-      send.title = studioMode === 'text' ? 'Отправить' : 'Сгенерировать';
+      __svLocaleAttr(send,"aria-label",()=>(studioMode === 'text' ? __svLocaleText("detail.send_message",null,"Отправить сообщение") : __svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать")));
+      __svLocaleAssign(send,"title",()=>(studioMode === 'text' ? __svLocaleText("send",null,"Отправить") : __svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать")));
     } else {
       send.hidden = !has || generationInputsUploading();
     }
@@ -26899,7 +26495,7 @@ async function waitGenerationJob(jobId, options) {
     const ready = homeIdeaRefItems[mode];
     if (!SylvexRefPanel.isOpen()) {
       SylvexRefPanel.open(Object.assign(homeIdeaPanelOptions(ready), {
-        anchor: field, layout: 'grid', cols: 3, rows: 2, closeLabel: 'Закрыть', emptyText: 'Каталог пока пуст',
+        anchor: field, layout: 'grid', cols: 3, rows: 2, closeLabel: 'Закрыть', get emptyText(){return __svLocaleText("ui.4acea29fed12fe34",null,"Каталог пока пуст");},
         onPick: pickHomeIdeaRef,
       }));
     } else {
@@ -26936,18 +26532,18 @@ async function waitGenerationJob(jobId, options) {
   function renderHomeIdeaRefs() {
     const host = document.getElementById('homeIdeaRefs');
     if (!host) return;
-    const thumb = (url, remove, extra) => '<span class="home-idea-ref' + (extra || '') + '"><img src="' + S.escapeHtml(url) + '" alt=""><button type="button" aria-label="Убрать" ' + remove + '>×</button></span>';
+    const thumb = (url, remove, extra) => ("<span class=\"home-idea-ref"+(extra || '')+"\"><img src=\""+(S.escapeHtml(url))+"\" alt=\"\"><button type=\"button\" aria-label=\"Убрать\" "+(remove)+" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;flow.remove&quot;}\">×</button></span>");
     let html = '';
     if (homeIdeaRef) {
       const photo = homeIdeaRefPhoto;
-      html = (homeIdeaRef.kind==='video'&&homeIdeaRef.video ? '<span class="home-idea-ref"><video src="'+S.escapeHtml(homeIdeaRef.video)+'" poster="'+S.escapeHtml(homeIdeaRef.image)+'" controls playsinline preload="metadata"></video><button type="button" aria-label="Убрать" data-home-idea-remove-ref>×</button></span>' : thumb(homeIdeaRef.image, 'data-home-idea-remove-ref'))
+      html = (homeIdeaRef.kind==='video'&&homeIdeaRef.video ? ("<span class=\"home-idea-ref\"><video src=\""+(S.escapeHtml(homeIdeaRef.video))+"\" poster=\""+(S.escapeHtml(homeIdeaRef.image))+"\" controls playsinline preload=\"metadata\"></video><button type=\"button\" aria-label=\"Убрать\" data-home-idea-remove-ref data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;flow.remove&quot;}\">×</button></span>") : thumb(homeIdeaRef.image, 'data-home-idea-remove-ref'))
         + (photo
           ? thumb(photo.preview || photo.url, 'data-home-idea-remove-photo', photo.uploading ? ' is-uploading' : '')
-          : '<button type="button" class="home-idea-upload" data-home-idea-upload><span>＋</span>Загрузите любое изображение</button>');
+          : "<button type=\"button\" class=\"home-idea-upload\" data-home-idea-upload data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;ui.02dc1c05c156f1a0&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\"><span>＋</span>Загрузите любое изображение</button>");
     } else if (homeIdeaAttachment) {
       html = thumb(homeIdeaAttachment.url, 'data-home-idea-remove');
     }
-    if(homeIdeaRef?.kind==='video')html+='<span class="catalog-subject-controls"><button type="button" data-home-catalog-subject="character">Персонаж</button><button type="button" data-home-catalog-subject="object">Объект</button></span>';
+    if(homeIdeaRef?.kind==='video')html+="<span class=\"catalog-subject-controls\"><button type=\"button\" data-home-catalog-subject=\"character\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.character&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Персонаж</button><button type=\"button\" data-home-catalog-subject=\"object\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.object&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Объект</button></span>";
     host.classList.toggle('catalog-chain',!!homeIdeaRef);
     host.innerHTML = html;
     host.hidden = !html;
@@ -26966,7 +26562,7 @@ async function waitGenerationJob(jobId, options) {
 
   async function uploadHomeIdeaRefPhoto(file) {
     if (!file) return;
-    if (!/^image\//.test(file.type || '')) { toast('Выберите изображение'); return; }
+    if (!/^image\//.test(file.type || '')) { toast(__svLocaleText("wf.select_image",null,"Выберите изображение")); return; }
     const preview = URL.createObjectURL(file);
     const photo = { url: '', preview, uploading: true };
     homeIdeaRefPhoto = photo;
@@ -26979,7 +26575,7 @@ async function waitGenerationJob(jobId, options) {
       photo.uploading = false;
     } catch (error) {
       if (homeIdeaRefPhoto === photo) homeIdeaRefPhoto = null;
-      toast(error && error.message ? error.message : 'Не удалось загрузить фото');
+      toast(error && error.message ? __svLocaleError(error.message) : __svLocaleText("wf.upload_photo_failed",null,"Не удалось загрузить фото"));
     } finally {
       if (homeIdeaRefPhoto === photo || !homeIdeaRefPhoto) renderHomeIdeaRefs();
     }
@@ -26995,8 +26591,8 @@ async function waitGenerationJob(jobId, options) {
   async function generateHomeIdeaRef() {
     if (guestNeedsAccount('create')) return;
     const form = document.getElementById('homeIdeaForm');
-    if (!homeIdeaRefPhoto) { document.getElementById('homeIdeaFileInput')?.click(); toast('Загрузите изображение'); return; }
-    if (homeIdeaRefPhoto.uploading) { toast('Фото ещё загружается'); return; }
+    if (!homeIdeaRefPhoto) { document.getElementById('homeIdeaFileInput')?.click(); toast(__svLocaleText("shell.upload_any",null,"Загрузите изображение")); return; }
+    if (homeIdeaRefPhoto.uploading) { toast(__svLocaleText("wf.photo_uploading",null,"Фото ещё загружается")); return; }
     if (form?.classList.contains('loading') || activeGenerationLocked()) return;
     const ref = homeIdeaRef, photo = homeIdeaRefPhoto;
     if (ref.block) return generateHomeIdeaBlock(ref, photo, form);
@@ -27047,7 +26643,7 @@ async function waitGenerationJob(jobId, options) {
     } catch (error) {
       // A refusal starts nothing; the paywall window explains a payment one.
       if (error && error.action === 'login') { guestNeedsAccount('create'); return; }
-      if (!window.SylvexPaywall?.isOpen()) toast((error && error.message) || 'Генерация не запустилась', 'error');
+      if (!window.SylvexPaywall?.isOpen()) toast((error && __svLocaleError(error.message)) || __svLocaleText("editor_notice.not_started",null,"Генерация не запустилась"), 'error');
     } finally {
       form?.classList.remove('loading');
     }
@@ -27089,9 +26685,9 @@ async function waitGenerationJob(jobId, options) {
   async function toggleHomeIdeaMic() {
     const button = document.getElementById('homeIdeaVoice');
     if (homeIdeaRecorder && homeIdeaRecorder.state === 'recording') { homeIdeaRecorder.stop(); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast('Микрофон не поддерживается'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast(__svLocaleText("guide.mic_unsupported",null,"Микрофон не поддерживается")); return; }
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast('Нет доступа к микрофону'); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast(__svLocaleText("wf.no_microphone",null,"Нет доступа к микрофону")); return; }
     const mime = ['audio/webm', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type)) || '';
     const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     const chunks = [];
@@ -27102,7 +26698,7 @@ async function waitGenerationJob(jobId, options) {
       button?.classList.remove('live');
       stream.getTracks().forEach((track) => track.stop());
       const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-      if (blob.size < 800) { toast('Запись слишком короткая'); return; }
+      if (blob.size < 800) { toast(__svLocaleText("wf.record_short",null,"Запись слишком короткая")); return; }
       const input = document.getElementById('homeIdeaInput');
       try {
         const body = new FormData();
@@ -27140,8 +26736,7 @@ async function waitGenerationJob(jobId, options) {
   function renderHomeIdeaTools() {
     const host = document.getElementById('homeIdeaTools');
     if (!host) return;
-    host.innerHTML = homeQuickTools().map((item) => '<button type="button" data-tool="' + S.escapeHtml(item.key) + '"><span>'
-      + HOME_IDEA_TOOL_ICON(HOME_IDEA_TOOL_ICONS[item.key] || HOME_IDEA_TOOL_FALLBACK) + '</span><b>' + S.escapeHtml(item.title) + '</b></button>').join('');
+    host.innerHTML = homeQuickTools().map((item) => ("<button type=\"button\" data-tool=\""+(S.escapeHtml(item.key))+"\"><span>"+(HOME_IDEA_TOOL_ICON(HOME_IDEA_TOOL_ICONS[item.key] || HOME_IDEA_TOOL_FALLBACK))+"</span><b>"+(S.escapeHtml(item.title))+"</b></button>")).join('');
   }
   // Home input = universal router. A clear request is routed locally (free);
   // anything ambiguous asks the server router. Unclear or failed routing
@@ -27252,7 +26847,7 @@ async function waitGenerationJob(jobId, options) {
       }
     }
     homeIdeaRoute = Object.assign({}, route, { prompt: message });
-    if (input) { input.value = ''; input.style.height = ''; input.placeholder = 'Опиши свою идею…'; }
+    if (input) { input.value = ''; input.style.height = ''; __svLocaleAssign(input,"placeholder",()=>(__svLocaleText("studio.describe_idea",null,"Опиши свою идею…"))); }
     window.SylvexRefPanel?.close();
     applyHomeIdeaRoute();
   }
@@ -27364,7 +26959,7 @@ async function waitGenerationJob(jobId, options) {
   }
 
   function openSylvexAssistant() {
-    if (!document.getElementById('aiAssistantModal')) { toast('SYLVEX Assistant недоступен на этой странице'); return; }
+    if (!document.getElementById('aiAssistantModal')) { toast(__svLocaleText("ui.e6ee08a011387dfa",null,"SYLVEX Assistant недоступен на этой странице")); return; }
     closeKnowledgeWorkspace();
     openAiAssistant();
   }
@@ -27446,7 +27041,7 @@ async function waitGenerationJob(jobId, options) {
       fileInput.value = '';
       if (!file) return;
       if (homeIdeaRef) { uploadHomeIdeaRefPhoto(file); return; }
-      if (file.size > 8 * 1024 * 1024) { toast('Фото должно быть меньше 8 МБ'); return; }
+      if (file.size > 8 * 1024 * 1024) { toast(__svLocaleText("ui.b2b2101df39f430a",null,"Фото должно быть меньше 8 МБ")); return; }
       const reader = new FileReader();
       reader.onload = () => {
         const url = String(reader.result || '');
@@ -27676,14 +27271,14 @@ async function waitGenerationJob(jobId, options) {
   // real price from product_id / usd).
   function browserStoreSummary(productId, usd) {
     const cards = window.SylvexStoreCards;
-    const fmtUsd = (value) => '$' + Number(value).toLocaleString('en-US', { minimumFractionDigits: Number(value) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    const fmtUsd = (value) => '$' + __svLocaleFormat(Number(value),"toLocaleString",['en-US',{ minimumFractionDigits: Number(value) % 1 ? 2 : 0, maximumFractionDigits: 2 }]);
     const plan = /^plan_([a-z]+)_(month|year)$/.exec(productId);
     if (plan && cards) {
       const def = (cards.PLANS || []).find((p) => p.id === plan[1]);
       if (!def) return null;
       const price = cards.planPricing(def, plan[2]);
       return {
-        title: 'SYLVEX ' + def.name + ' · ' + Number(price.credits).toLocaleString('ru-RU') + ' ⚡',
+        title: 'SYLVEX ' + def.name + ' · ' + __svLocaleFormat(Number(price.credits),"toLocaleString",['ru-RU']) + ' ⚡',
         price: plan[2] === 'year' ? fmtUsd(price.totalUsd) + ' / год' : fmtUsd(price.displayUsd) + ' / месяц',
         note: (plan[2] === 'year' ? 'Продлевается автоматически каждый год' : 'Продлевается автоматически каждый месяц')
           + ', пока вы не отключите продление. ⚡ начисляются после каждой оплаты.',
@@ -27692,9 +27287,9 @@ async function waitGenerationJob(jobId, options) {
     const dollars = productId === 'credits_custom' ? Number(usd) : Number((/^pack_(\d+)$/.exec(productId) || [])[1]) / 100;
     if (!(dollars > 0)) return null;
     return {
-      title: Math.round(dollars * 100).toLocaleString('ru-RU') + ' ⚡ SYLVEX',
+      title: __svLocaleFormat(Math.round(dollars * 100),"toLocaleString",['ru-RU']) + ' ⚡ SYLVEX',
       price: fmtUsd(dollars),
-      note: '⚡ начисляются сразу после подтверждения оплаты.',
+      get note(){return __svLocaleText("ui.6bc3826d21f6c05b",null,"⚡ начисляются сразу после подтверждения оплаты.");},
     };
   }
   // Subscription plans in the browser: the pay screen shows the selected plan
@@ -27730,7 +27325,7 @@ async function waitGenerationJob(jobId, options) {
       button.hidden = false;
       button.disabled = browserCheckoutBusy;
       const sub = button.querySelector('[data-pm-sub]');
-      if (sub) sub.textContent = browserCheckoutBusy ? 'Открываем безопасную оплату…' : sub.dataset.pmDefault;
+      if (sub) __svLocaleAssign(sub,"textContent",()=>(browserCheckoutBusy ? __svLocaleText("ui.0a432780517a9acd",null,"Открываем безопасную оплату…") : sub.dataset.pmDefault));
     });
   }
   function openBrowserStoreProduct(productId, usd) {
@@ -27774,7 +27369,7 @@ async function waitGenerationJob(jobId, options) {
       if (S.openWebAuthGate) S.openWebAuthGate();
       return;
     }
-    toast(!response ? 'Сетевая ошибка' : (BROWSER_STRIPE_ERRORS[data && data.error] || 'Не удалось открыть оплату. Попробуйте ещё раз.'));
+    toast(!response ? __svLocaleText("ui.2ceb312f306271ff",null,"Сетевая ошибка") : (BROWSER_STRIPE_ERRORS[data && data.error] || __svLocaleText("payment.checkout_failed",null,"Не удалось открыть оплату. Попробуйте ещё раз.")));
   }
   // Back from Stripe Checkout with the browser's Back button: the page can
   // be restored as it was left (still "opening checkout"), so make the pay
@@ -27813,7 +27408,7 @@ async function waitGenerationJob(jobId, options) {
       data = null;
     }
     if (data && data.ok && data.url) { window.location.href = data.url; return; }
-    toast(data && data.error === 'no_stripe_customer' ? 'На этом аккаунте нет подписки по карте.' : 'Не удалось открыть управление подпиской. Попробуйте ещё раз.');
+    toast(data && data.error === 'no_stripe_customer' ? __svLocaleText("feedback.no_card_subscription",null,"На этом аккаунте нет подписки по карте.") : __svLocaleText("wfmore.manage_subscription",null,"Не удалось открыть управление подпиской. Попробуйте ещё раз."));
   }
   // =====================================================
   // МАГАЗИН: мягкое центрирование карточек тарифов и пакетов токенов.
@@ -27943,26 +27538,26 @@ async function waitGenerationJob(jobId, options) {
   }
 
   function switchShopTab(tab){const selected=tab==='tokens'?'tokens':'subscriptions';document.querySelectorAll('[data-shop-tab]').forEach(button=>button.classList.toggle('active',button.dataset.shopTab===selected));document.querySelectorAll('[data-shop-panel]').forEach(panel=>panel.hidden=panel.dataset.shopPanel!==selected)}
-  function spendingDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?'—':new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(date)}
-  function spendingCredits(value){const shown=Math.max(0,Number(value)||0).toLocaleString();return window.SYLVEX_CREDIT?window.SYLVEX_CREDIT.amount(shown):shown+' ⚡'}
+  function spendingDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?'—':new Intl.DateTimeFormat((globalThis.SylvexLocale ? globalThis.SylvexLocale.get() : 'en'),{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(date)}
+  function spendingCredits(value){const shown=__svLocaleFormat(Math.max(0,Number(value)||0),"toLocaleString",[]);return window.SYLVEX_CREDIT?window.SYLVEX_CREDIT.amount(shown):shown+' ⚡'}
   function spendingModal(){let modal=document.getElementById('spendingStatsModal');if(!modal){modal=document.createElement('div');modal.id='spendingStatsModal';modal.className='community-modal spending-stats-modal';document.body.appendChild(modal)}return modal}
   function renderSpendingStats(modal,data,period){
     const summary=data.summary||{},points=data.timeline||[],models=(data.models||[]).slice(0,8),payments=(data.payments||[]).slice(0,8),max=Math.max(1,...points.map(item=>Number(item.credits)||0));
     const periods=[['1d','24H'],['7d','7D'],['30d','30D'],['365d','1Y']].map(item=>'<button type="button" class="'+(item[0]===period?'active':'')+'" onclick="SYLVEX.openSpendingStats(\''+item[0]+'\')">'+item[1]+'</button>').join('');
-    const bars=points.map(item=>'<i style="height:'+Math.max(3,(Number(item.credits)||0)/max*100).toFixed(1)+'%" title="'+S.escapeHtml(spendingDate(item.at)+' · '+Number(item.credits||0).toLocaleString()+' credits')+'"></i>').join('');
-    const modelRows=models.map(item=>'<div><span class="notranslate" translate="no">'+S.escapeHtml(item.model||'Model')+'</span><b>'+spendingCredits(item.credits)+'</b><small>'+Number(item.requests||0).toLocaleString()+' generations</small></div>').join('')||'<p class="spending-note">No model charges in this period.</p>';
-    const paymentRow=(item,when)=>'<div><span>'+S.escapeHtml(item.kind==='subscription'?(item.plan||'Subscription'):'Balance top-up')+'</span><b>'+spendingCredits(item.credits)+'</b><small>'+S.escapeHtml(when)+'</small></div>';
+    const bars=points.map(item=>'<i style="height:'+Math.max(3,(Number(item.credits)||0)/max*100).toFixed(1)+'%" title="'+S.escapeHtml(spendingDate(item.at)+' · '+__svLocaleFormat(Number(item.credits||0),"toLocaleString",[])+' credits')+'"></i>').join('');
+    const modelRows=models.map(item=>("<div><span class=\"notranslate\" translate=\"no\">"+(S.escapeHtml(item.model||'Model'))+"</span><b>"+(spendingCredits(item.credits))+"</b><small data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0956f8e6f7e1aab9&quot;,&quot;source&quot;:&quot;{value2} generations&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">"+(__svLocaleFormat(Number(item.requests||0),"toLocaleString",[]))+" generations</small></div>")).join('')||"<p class=\"spending-note\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3881818d656cc2ec&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">No model charges in this period.</p>";
+    const paymentRow=(item,when)=>("<div><span>"+(S.escapeHtml(item.kind==='subscription'?(item.plan||'Subscription'):'Balance top-up'))+"</span><b>"+(spendingCredits(item.credits))+"</b><small>"+(S.escapeHtml(when))+"</small></div>");
     // Confirmed purchases recorded without a date (only sent for 1Y): their own
     // group, outside the chart and the period's totals.
     const undated=(data.undated_payments||[]).slice(0,8);
-    const paymentRows=(payments.map(item=>paymentRow(item,spendingDate(item.created_at))).join('')||(undated.length?'':'<p class="spending-note">No confirmed payments in this period.</p>'))
-      +(undated.length?'<p class="spending-note spending-undated-title">Дата неизвестна</p>'+undated.map(item=>paymentRow(item,'Дата неизвестна')).join(''):'');
-    modal.innerHTML='<section><header><div><small>Usage &amp; Billing</small><h3>SYLVEX account statistics</h3></div><button type="button" onclick="this.closest(\'.community-modal\').classList.remove(\'show\')">×</button></header><nav class="spending-periods">'+periods+'</nav><div class="spending-summary"><article><span>Spent</span><b>'+spendingCredits(summary.spent_credits)+'</b><small>'+Number(summary.generation_requests||0).toLocaleString()+' generations</small></article><article><span>Purchased</span><b>'+spendingCredits(summary.purchased_credits)+'</b><small>Never expires</small></article><article><span>Subscription</span><b>'+spendingCredits(summary.subscription_credits)+'</b><small>'+(summary.subscription_expires_at?'Until '+S.escapeHtml(spendingDate(summary.subscription_expires_at)):'No expiring credits')+'</small></article><article><span>Total balance</span><b>'+spendingCredits(summary.balance)+'</b><small>Available now</small></article></div><article class="spending-panel"><h4>Generation spending</h4><div class="spending-chart-real">'+bars+'</div></article><div class="spending-columns"><article class="spending-panel"><h4>Models &amp; tools</h4><div class="spending-list">'+modelRows+'</div></article><article class="spending-panel"><h4>Payments &amp; subscriptions</h4><div class="spending-list">'+paymentRows+'</div></article></div><button class="community-publish-submit" type="button" onclick="this.closest(\'.community-modal\').classList.remove(\'show\');switchView(\'history\')">Open generated files</button></section>';
+    const paymentRows=(payments.map(item=>paymentRow(item,spendingDate(item.created_at))).join('')||(undated.length?'':"<p class=\"spending-note\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ffb49e17973ecd88&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">No confirmed payments in this period.</p>"))
+      +(undated.length?("<p class=\"spending-note spending-undated-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;label.unknown_date&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Дата неизвестна</p>"+(undated.map(item=>paymentRow(item,'Дата неизвестна')).join(''))+""):'');
+    modal.innerHTML=("<section><header><div><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d73d767273b4d593&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Usage &amp; Billing</small><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;platform.statistics&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">SYLVEX account statistics</h3></div><button type=\"button\" onclick=\"this.closest('.community-modal').classList.remove('show')\">×</button></header><nav class=\"spending-periods\">"+(periods)+"</nav><div class=\"spending-summary\"><article><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.spent&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Spent</span><b>"+(spendingCredits(summary.spent_credits))+"</b><small data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0956f8e6f7e1aab9&quot;,&quot;source&quot;:&quot;{value2} generations&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">"+(__svLocaleFormat(Number(summary.generation_requests||0),"toLocaleString",[]))+" generations</small></article><article><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.purchased&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Purchased</span><b>"+(spendingCredits(summary.purchased_credits))+"</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.never_expires&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Never expires</small></article><article><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;subscription&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Subscription</span><b>"+(spendingCredits(summary.subscription_credits))+"</b><small>"+(summary.subscription_expires_at?__svLocaleJoinText("ui.605a76cbbaf13eef",{value0:(''+(S.escapeHtml(spendingDate(summary.subscription_expires_at))))},"Until {value0}"):__svLocaleText("ui.60c8fc2e54c8c5d4",null,"No expiring credits"))+"</small></article><article><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.total_balance&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Total balance</span><b>"+(spendingCredits(summary.balance))+"</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.available&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Available now</small></article></div><article class=\"spending-panel\"><h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.generation_spending&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Generation spending</h4><div class=\"spending-chart-real\">"+(bars)+"</div></article><div class=\"spending-columns\"><article class=\"spending-panel\"><h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;label.models_tools&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Models &amp; tools</h4><div class=\"spending-list\">"+(modelRows)+"</div></article><article class=\"spending-panel\"><h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;platform.payments_subscriptions&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Payments &amp; subscriptions</h4><div class=\"spending-list\">"+(paymentRows)+"</div></article></div><button class=\"community-publish-submit\" type=\"button\" onclick=\"this.closest('.community-modal').classList.remove('show');switchView('history')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;public.open_files&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Open generated files</button></section>");
   }
   async function openSpendingStats(period='30d'){
-    const modal=spendingModal();modal.innerHTML='<section><header><div><small>Usage &amp; Billing</small><h3>Loading statistics…</h3></div><button type="button" onclick="this.closest(\'.community-modal\').classList.remove(\'show\')">×</button></header><div class="spending-loading"><i></i><span>Reading confirmed charges and payments</span></div></section>';modal.classList.add('show');
+    const modal=spendingModal();modal.innerHTML="<section><header><div><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d73d767273b4d593&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Usage &amp; Billing</small><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.loading_stats&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Loading statistics…</h3></div><button type=\"button\" onclick=\"this.closest('.community-modal').classList.remove('show')\">×</button></header><div class=\"spending-loading\"><i></i><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.63e9c9d24b9e8881&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Reading confirmed charges and payments</span></div></section>";modal.classList.add('show');
     if(!isBrowserApp()){const spent=Number((S.user&&S.user.tokens_spent)||0);renderSpendingStats(modal,{summary:{spent_credits:spent,balance:Number((S.user&&S.user.balance)||0),purchased_credits:Number((S.user&&S.user.purchased_credits)||0),subscription_credits:Number((S.user&&S.user.subscription_credits)||0),subscription_expires_at:(S.user&&S.user.subscription_credit_expires_at)||null},timeline:[],models:[],payments:[]},period);return}
-    try{const response=await fetch('/api/web/account/usage?period='+encodeURIComponent(period),{credentials:'include'});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'usage_unavailable');renderSpendingStats(modal,data,period)}catch(_){modal.querySelector('section').innerHTML='<header><div><small>Usage &amp; Billing</small><h3>Statistics unavailable</h3></div><button type="button" onclick="this.closest(\'.community-modal\').classList.remove(\'show\')">×</button></header><p class="spending-note">Your balance and history are safe. Check the connection and try again.</p><button class="community-publish-submit" type="button" onclick="SYLVEX.openSpendingStats(\''+period+'\')">Try again</button>'}
+    try{const response=await fetch('/api/web/account/usage?period='+encodeURIComponent(period),{credentials:'include'});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'usage_unavailable');renderSpendingStats(modal,data,period)}catch(_){modal.querySelector('section').innerHTML=("<header><div><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d73d767273b4d593&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Usage &amp; Billing</small><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.stats_unavailable&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Statistics unavailable</h3></div><button type=\"button\" onclick=\"this.closest('.community-modal').classList.remove('show')\">×</button></header><p class=\"spending-note\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8702084fe3ab8073&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Your balance and history are safe. Check the connection and try again.</p><button class=\"community-publish-submit\" type=\"button\" onclick=\"SYLVEX.openSpendingStats('"+(period)+"')\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.retry&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Try again</button>")}
   }
 
   /* ===== Hero carousel ===== */
@@ -28108,7 +27703,7 @@ async function waitGenerationJob(jobId, options) {
             switchView('tools');
             const mv = document.getElementById('modelVal');
             const label = k === 'pro' ? 'SYLVEX Pro' : k === 'lite' ? 'SYLVEX Lite' : 'SYLVEX Studio';
-            if (mv) mv.textContent = label;
+            if (mv) __svLocaleAssign(mv,"textContent",()=>(__svLocalePhrase(label)));
           }
         });
       });
@@ -28341,6 +27936,8 @@ async function waitGenerationJob(jobId, options) {
   }
 
   function initWebsiteProStudioUi() {
+    // Shared localization replaces the former English-only DOM pass.
+    if (window.SylvexLocale) return;
     if (!isWebEmbed()) return;
     const toolsView = document.querySelector('.view[data-view="tools"]');
     if (toolsView) translateWebsiteStudioUi(toolsView);
@@ -29122,20 +28719,20 @@ async function waitGenerationJob(jobId, options) {
         player.setAttribute('aria-live', 'polite');
         player.innerHTML = ''
           + '<audio id="studioAudioElement" preload="metadata"></audio>'
-          + '<div class="studio-track-art" id="studioTrackArt"><img id="studioTrackArtImage" src="" alt="Album cover" hidden /></div>'
-          + '<div class="studio-track-title" id="studioTrackTitle">Untitled Track</div>'
+          + "<div class=\"studio-track-art\" id=\"studioTrackArt\"><img id=\"studioTrackArtImage\" src=\"\" alt=\"Album cover\" hidden  data-i18n-attrs=\"{&quot;alt&quot;:&quot;guide.album_cover&quot;}\"/></div>"
+          + "<div class=\"studio-track-title\" id=\"studioTrackTitle\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.untitled_track&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Untitled Track</div>"
           + '<div class="studio-player-controls">'
-          + '<button type="button" aria-label="Назад" id="studioPrevTrackBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h2v12H7zM10 12l9-6v12z"/></svg></button>'
-          + '<button type="button" aria-label="Play" id="studioPlayPauseBtn"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>'
-          + '<button type="button" aria-label="Повторить" id="studioReplayTrackBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v6h6"/></svg></button>'
-          + '<button type="button" aria-label="Вперёд" id="studioNextTrackBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15 6h2v12h-2zM5 18l9-6-9-6z"/></svg></button>'
+          + "<button type=\"button\" aria-label=\"Назад\" id=\"studioPrevTrackBtn\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.back&quot;}\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M7 6h2v12H7zM10 12l9-6v12z\"/></svg></button>"
+          + "<button type=\"button\" aria-label=\"Play\" id=\"studioPlayPauseBtn\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;copy.play&quot;}\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button>"
+          + "<button type=\"button\" aria-label=\"Повторить\" id=\"studioReplayTrackBtn\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.retry&quot;}\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 3-6.7\"/><path d=\"M3 4v6h6\"/></svg></button>"
+          + "<button type=\"button\" aria-label=\"Вперёд\" id=\"studioNextTrackBtn\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.forward&quot;}\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M15 6h2v12h-2zM5 18l9-6-9-6z\"/></svg></button>"
           + '</div>'
           + '<div class="studio-time" id="studioCurrentTime">00:00</div>'
           + '<div class="studio-progress" id="studioProgressBar"><span id="studioProgressFill"></span></div>'
           + '<div class="studio-duration" id="studioDuration">00:00</div>'
-          + '<button class="studio-player-icon" type="button" aria-label="Громкость" id="studioVolumeBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg></button>'
-          + '<div class="studio-volume-popover" id="studioVolumePopover" hidden><input id="studioVolumeSlider" type="range" min="0" max="100" value="100" aria-label="Громкость" /></div>'
-          + '<button class="studio-player-icon" type="button" aria-label="Закрыть" id="studioClosePlayerBtn">×</button>';
+          + "<button class=\"studio-player-icon\" type=\"button\" aria-label=\"Громкость\" id=\"studioVolumeBtn\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;tools.volume&quot;}\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 9v6h4l5 4V5L9 9H5z\"/><path d=\"M17 9a4 4 0 0 1 0 6\"/><path d=\"M19 6a8 8 0 0 1 0 12\"/></svg></button>"
+          + "<div class=\"studio-volume-popover\" id=\"studioVolumePopover\" hidden><input id=\"studioVolumeSlider\" type=\"range\" min=\"0\" max=\"100\" value=\"100\" aria-label=\"Громкость\"  data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;tools.volume&quot;}\"/></div>"
+          + "<button class=\"studio-player-icon\" type=\"button\" aria-label=\"Закрыть\" id=\"studioClosePlayerBtn\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">×</button>";
       }
       if (player.parentElement !== document.body) document.body.appendChild(player);
       return player;
@@ -29237,7 +28834,7 @@ async function waitGenerationJob(jobId, options) {
       if (promise && typeof promise.catch === 'function') {
         promise.catch(() => {
           this.updateUi();
-          toast('Трек готов в проигрывателе');
+          toast(__svLocaleText("ui.60626fb74aeb0e44",null,"Трек готов в проигрывателе"));
         });
       }
     },
@@ -29416,7 +29013,7 @@ async function waitGenerationJob(jobId, options) {
 
     updateUi() {
       const track = this.currentTrack;
-      if (this.titleEl) this.titleEl.textContent = (track && track.title) || 'Untitled Track';
+      if (this.titleEl) __svLocaleAssign(this.titleEl,"textContent",()=>((track && track.title) || __svLocaleText("wf.untitled_track",null,"Untitled Track")));
       if (this.artEl) {
         if (track && track.coverUrl) {
           this.artEl.src = track.coverUrl;
@@ -29794,14 +29391,10 @@ async function waitGenerationJob(jobId, options) {
       list.hidden = !show;
       this.$('smpListBtn').setAttribute('aria-expanded', String(show));
       if (show) {
-        list.innerHTML = '<div class="smp-list-head">Ваша музыка · ' + this.tracks.length + '</div>' + this.tracks.slice().reverse().map((track) => {
+        list.innerHTML = ("<div class=\"smp-list-head\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.36ef503f26751745&quot;,&quot;source&quot;:&quot;Ваша музыка · {value0}&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">Ваша музыка · "+(this.tracks.length)+"</div>"+(this.tracks.slice().reverse().map((track) => {
           const i = this.tracks.indexOf(track);
-          return '<button type="button" class="smp-list-item' + (i === this.index ? ' is-current' : '') + '" data-smp-index="' + i + '">'
-            + '<span class="smp-list-cover">' + (track.coverUrl ? '<img src="' + this.esc(track.coverUrl) + '" alt="" loading="lazy">' : '') + '</span>'
-            + '<span class="smp-list-title">' + this.esc(track.title) + '</span>'
-            + (i === this.index && this.isPlaying() ? '<i class="smp-eq" aria-hidden="true"><b></b><b></b><b></b></i>' : '')
-            + '</button>';
-        }).join('');
+          return ("<button type=\"button\" class=\"smp-list-item"+(i === this.index ? ' is-current' : '')+"\" data-smp-index=\""+(i)+"\"><span class=\"smp-list-cover\">"+(track.coverUrl ? '<img src="' + this.esc(track.coverUrl) + '" alt="" loading="lazy">' : '')+"</span><span class=\"smp-list-title\">"+(this.esc(track.title))+"</span>"+(i === this.index && this.isPlaying() ? '<i class="smp-eq" aria-hidden="true"><b></b><b></b><b></b></i>' : '')+"</button>");
+        }).join(''))+"");
         const current = list.querySelector('.is-current');
         if (current && current.scrollIntoView) current.scrollIntoView({ block: 'nearest' });
       }
@@ -29849,13 +29442,13 @@ async function waitGenerationJob(jobId, options) {
         img.removeAttribute('src');
         img.hidden = true;
       }
-      this.$('smpTitle').textContent = has ? track.title : 'Здесь появится ваша музыка';
-      this.$('smpSub').textContent = has
+      __svLocaleAssign(this.$('smpTitle'),"textContent",()=>(has ? track.title : __svLocaleText("guide.music_here",null,"Здесь появится ваша музыка")));
+      __svLocaleAssign(this.$('smpSub'),"textContent",()=>(has
         ? [(this.index + 1) + ' из ' + this.tracks.length, track.model].filter(Boolean).join(' · ')
-        : 'Сгенерируйте трек — он сразу будет в плеере';
+        : __svLocaleText("ui.df4e5c8f699ae3ca",null,"Сгенерируйте трек — он сразу будет в плеере")));
       const play = this.$('smpPlay');
       play.disabled = !has;
-      play.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
+      __svLocaleAttr(play,"aria-label",()=>(playing ? __svLocaleText("copy.pause",null,"Пауза") : __svLocaleText("copy.play",null,"Воспроизвести")));
       play.innerHTML = playing
         ? '<svg viewBox="0 0 24 24"><path d="M7.5 5h3.2v14H7.5zM13.3 5h3.2v14h-3.2z" fill="currentColor" stroke="none"/></svg>'
         : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>';
@@ -29869,7 +29462,7 @@ async function waitGenerationJob(jobId, options) {
       const muted = !!(audio && (audio.muted || audio.volume === 0));
       const mute = this.$('smpMute');
       mute.classList.toggle('is-muted', muted);
-      mute.setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
+      __svLocaleAttr(mute,"aria-label",()=>(muted ? __svLocaleText("copy.unmute",null,"Включить звук") : __svLocaleText("ui.7b46add449307a40",null,"Выключить звук")));
       mute.innerHTML = muted
         ? '<svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17.5 9.5l4 5M21.5 9.5l-4 5"/></svg>'
         : '<svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>';
@@ -29883,8 +29476,8 @@ async function waitGenerationJob(jobId, options) {
   /* ===== ProStudio Grid ===== */
   const STUDIO_GRID_LOCAL_PREFIX = 'sylvex-prostudio-grid-v3:';
   const GRID_TYPES = {
-    task:  { title:'Задача', icon:'✦', placeholder:'Опишите желаемый результат…', inputs:[], outputs:['task'] },
-    text:  { title:'Текст', icon:'T', placeholder:'Введите или создайте текст…', inputs:['task','text'], outputs:['text'] },
+    task:  { get title(){return __svLocaleText("v.task",null,"Задача");}, icon:'✦', get placeholder(){return __svLocaleText("ui.9564d348f7bcfd76",null,"Опишите желаемый результат…");}, inputs:[], outputs:['task'] },
+    text:  { get title(){return __svLocaleText("pill_text",null,"Текст");}, icon:'T', get placeholder(){return __svLocaleText("ui.92d11aeddee9039b",null,"Введите или создайте текст…");}, inputs:['task','text'], outputs:['text'] },
     // The reference-image input port must be named 'image' (matching what
     // an image node's own output type is called, and what
     // gridGenerationPayload actually reads via inputs.image) - it was
@@ -29892,11 +29485,11 @@ async function waitGenerationJob(jobId, options) {
     // gridGenerationPayload read and, since no node output type is ever
     // literally called 'image_reference', meant gridConnectionCompatible()
     // could never actually let a connection reach this port at all.
-    image: { title:'Изображение', icon:'▧', placeholder:'Опишите изображение…', inputs:['text','image','character','object'], outputs:['image'] },
-    video: { title:'Видео', icon:'▶', placeholder:'Опишите движение и сцену…', inputs:['text','image','video','character','audio'], outputs:['video'] },
-    music: { title:'Музыка', icon:'♫', placeholder:'Опишите трек, настроение и жанр…', inputs:['text','lyrics'], outputs:['audio'] },
-    voice: { title:'Голос', icon:'◉', placeholder:'Введите текст или диалог…', inputs:['text'], outputs:['audio'] },
-    montage: { title:'Final Montage', icon:'⌘', placeholder:'Порядок монтажа и финальные примечания…', inputs:['video','audio'], outputs:['video'] }
+    image: { get title(){return __svLocaleText("common.image",null,"Изображение");}, icon:'▧', get placeholder(){return __svLocaleText("ui.d1979350797042df",null,"Опишите изображение…");}, inputs:['text','image','character','object'], outputs:['image'] },
+    video: { get title(){return __svLocaleText("pill_video",null,"Видео");}, icon:'▶', get placeholder(){return __svLocaleText("ui.81b06057e1072b04",null,"Опишите движение и сцену…");}, inputs:['text','image','video','character','audio'], outputs:['video'] },
+    music: { get title(){return __svLocaleText("tool_music",null,"Музыка");}, icon:'♫', get placeholder(){return __svLocaleText("ui.d64624dea70b2a75",null,"Опишите трек, настроение и жанр…");}, inputs:['text','lyrics'], outputs:['audio'] },
+    voice: { get title(){return __svLocaleText("pill_voice",null,"Голос");}, icon:'◉', get placeholder(){return __svLocaleText("ui.c53610b69153e047",null,"Введите текст или диалог…");}, inputs:['text'], outputs:['audio'] },
+    montage: { get title(){return __svLocaleText("ui.3883c7228bc3a413",null,"Final Montage");}, icon:'⌘', get placeholder(){return __svLocaleText("ui.0c572f34566a607f",null,"Порядок монтажа и финальные примечания…");}, inputs:['video','audio'], outputs:['video'] }
   };
   let studioGridState = null;
   let studioGridSelectedIds = new Set();
@@ -30086,15 +29679,15 @@ async function waitGenerationJob(jobId, options) {
   function defaultStudioGridState() {
     const stamp=Date.now().toString(36);
     return {
-      version:3, projectId:'grid_project_'+stamp, title:'New project', pinned:false, panX:90, panY:150, zoom:.9,
-      nodes:[{id:'grid_task_'+stamp,type:'task',subtype:'task',x:80,y:120,title:'Describe the result',prompt:'',status:'IDLE',model:'',settings:{},position_locked:false,results:[]}],
+      version:3, projectId:'grid_project_'+stamp, get title(){return __svLocaleText("wf.new_project",null,"New project");}, pinned:false, panX:90, panY:150, zoom:.9,
+      nodes:[{id:'grid_task_'+stamp,type:'task',subtype:'task',x:80,y:120,get title(){return __svLocaleText("surface.describe_result",null,"Describe the result");},prompt:'',status:'IDLE',model:'',settings:{},position_locked:false,results:[]}],
       edges:[]
     };
   }
 
   function emptyStudioGridState() {
     const stamp=Date.now().toString(36);
-    return normalizeStudioGridState({version:3,projectId:'grid_project_'+stamp,title:'New project',pinned:false,panX:90,panY:150,zoom:.9,nodes:[{id:'grid_task_'+stamp,type:'task',subtype:'task',x:80,y:120,title:'Describe the result',prompt:'',status:'IDLE',model:'',settings:{},position_locked:false,results:[]}],edges:[]});
+    return normalizeStudioGridState({version:3,projectId:'grid_project_'+stamp,get title(){return __svLocaleText("wf.new_project",null,"New project");},pinned:false,panX:90,panY:150,zoom:.9,nodes:[{id:'grid_task_'+stamp,type:'task',subtype:'task',x:80,y:120,get title(){return __svLocaleText("surface.describe_result",null,"Describe the result");},prompt:'',status:'IDLE',model:'',settings:{},position_locked:false,results:[]}],edges:[]});
   }
 
   const STUDIO_GRID_TEMPORARY_TITLES=new Set(['New project','New intelligent project','Untitled project']);
@@ -30135,23 +29728,23 @@ async function waitGenerationJob(jobId, options) {
   function renderStudioGridSidebarHistory() {
     const history=document.getElementById('studioGridSidebarHistory'),list=document.getElementById('studioGridSidebarProjectList');
     if(!history||!list)return;
-    const active=loadStudioGridState(),saved=sortStudioGridProjects(loadStudioGridProjects()),items=saved.some(item=>item.id===active.projectId)?saved:[{id:active.projectId,title:'New project',updated_at:'',pinned:false,temporary:true},...saved];
+    const active=loadStudioGridState(),saved=sortStudioGridProjects(loadStudioGridProjects()),items=saved.some(item=>item.id===active.projectId)?saved:[{id:active.projectId,get title(){return __svLocaleText("wf.new_project",null,"New project");},updated_at:'',pinned:false,temporary:true},...saved];
     list.innerHTML=items.length?items.map(item=>{
       const current=item.id===active.projectId,title=gridEscape(item.title||'Untitled project');
-      const updated=new Date(item.updated_at||Date.now()),details=current?'Open now':(Number.isNaN(updated.getTime())?'Saved project':updated.toLocaleString());
-      return `<div class="sx-sidebar-history-row${item.temporary?' is-temporary':''}"><button type="button" class="sx-sidebar-history-item${current?' active':''}" data-grid-sidebar-project="${gridEscape(item.id)}" ${current?'aria-current="true" ':''}data-history-title="${title} · ${gridEscape(details)}"><span class="sx-sidebar-history-text"><span class="history-title-copy">${title}</span>${item.pinned?historyPinIcon():''}</span></button>${item.temporary?'':`<details class="history-item-menu"><summary aria-label="Project actions">•••</summary><div role="menu"><button type="button" role="menuitem" data-grid-project-action="rename" data-grid-project-id="${gridEscape(item.id)}">Rename</button><button type="button" role="menuitem" data-grid-project-action="pin" data-grid-project-id="${gridEscape(item.id)}">${item.pinned?'Unpin':'Pin'}</button><button type="button" role="menuitem" class="danger" data-grid-project-action="delete" data-grid-project-id="${gridEscape(item.id)}">Delete</button></div></details>`}</div>`;
-    }).join(''):'<p class="sx-sidebar-history-empty">No saved Grid projects yet</p>';
+      const updated=new Date(item.updated_at||Date.now()),details=current?'Open now':(Number.isNaN(updated.getTime())?'Saved project':__svLocaleFormat(updated,"toLocaleString",[]));
+      return `<div class="sx-sidebar-history-row${item.temporary?' is-temporary':''}"><button type="button" class="sx-sidebar-history-item${current?' active':''}" data-grid-sidebar-project="${gridEscape(item.id)}" ${current?'aria-current="true" ':''}data-history-title="${title} · ${gridEscape(details)}"><span class="sx-sidebar-history-text"><span class="history-title-copy">${title}</span>${item.pinned?historyPinIcon():''}</span></button>${item.temporary?'':`<details class="history-item-menu"><summary aria-label="Project actions" data-i18n-attrs="{&quot;aria-label&quot;:&quot;editor.project_actions&quot;}">•••</summary><div role="menu"><button type="button" role="menuitem" data-grid-project-action="rename" data-grid-project-id="${gridEscape(item.id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.rename&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Rename</button><button type="button" role="menuitem" data-grid-project-action="pin" data-grid-project-id="${gridEscape(item.id)}" data-i18n-lookup="[0]">${item.pinned?__svLocaleText("copy.unpin",null,"Unpin"):__svLocaleText("copy.pin",null,"Pin")}</button><button type="button" role="menuitem" class="danger" data-grid-project-action="delete" data-grid-project-id="${gridEscape(item.id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Delete</button></div></details>`}</div>`;
+    }).join(''):"<p class=\"sx-sidebar-history-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor_notice.no_grid&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">No saved Grid projects yet</p>";
     list.onclick=event=>{const action=event.target.closest('[data-grid-project-action]');if(action){event.preventDefault();event.stopPropagation();void manageStudioGridProject(action.dataset.gridProjectId,action.dataset.gridProjectAction);return}const button=event.target.closest('[data-grid-sidebar-project]');if(button)void openStudioGridProject(button.dataset.gridSidebarProject)};
     const button=document.getElementById('studioGridSidebarNew');if(button)button.disabled=false;
-    const status=history.querySelector('[data-grid-sync-status]');if(status)status.textContent=studioGridCloudSync||'Saved on this device';
+    const status=history.querySelector('[data-grid-sync-status]');if(status)__svLocaleAssign(status,"textContent",()=>(studioGridCloudSync||__svLocaleText("wf.saved_device",null,"Saved on this device")));
   }
 
   function mountStudioGridSidebarHistory() {
     const sidebar=document.getElementById('sxSidebar');if(!sidebar)return false;
     if(studioGridSidebarCleanup){renderStudioGridSidebarHistory();return true}
     document.getElementById('editSidebarHistory')?.remove();sidebar.classList.remove('has-edit-history');
-    const history=document.createElement('section');history.id='studioGridSidebarHistory';history.className='sx-sidebar-history';history.setAttribute('aria-label','Grid Mode history');
-    history.innerHTML='<button type="button" id="studioGridSidebarNew" class="sx-sidebar-newchat" title="New Grid project" aria-label="New Grid project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New project</span></button><div class="studio-grid-sidebar-history-heading">Grid Mode history</div><div id="studioGridSidebarProjectList" class="sx-sidebar-history-list"></div><small data-grid-sync-status aria-live="polite"></small>';
+    const history=document.createElement('section');history.id='studioGridSidebarHistory';history.className='sx-sidebar-history';__svLocaleAttr(history,"aria-label",()=>(__svLocaleText("surface.grid_history",null,"Grid Mode history")));
+    history.innerHTML="<button type=\"button\" id=\"studioGridSidebarNew\" class=\"sx-sidebar-newchat\" title=\"New Grid project\" aria-label=\"New Grid project\" data-i18n-attrs=\"{&quot;title&quot;:&quot;editor.new_grid&quot;,&quot;aria-label&quot;:&quot;editor.new_grid&quot;}\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.new_project&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">New project</span></button><div class=\"studio-grid-sidebar-history-heading\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.grid_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Grid Mode history</div><div id=\"studioGridSidebarProjectList\" class=\"sx-sidebar-history-list\"></div><small data-grid-sync-status aria-live=\"polite\"></small>";
     sidebar.insertBefore(history,sidebar.querySelector('.sx-sidebar-bottom'));
     sidebar.classList.add('has-grid-history');
     history.querySelector('#studioGridSidebarNew')?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();createStudioGridProject()});
@@ -30235,7 +29828,7 @@ async function waitGenerationJob(jobId, options) {
 
   function renderStudioGridProjects() {
     if(typeof renderStudioGridSidebarHistory==='function')renderStudioGridSidebarHistory();
-    const panel=document.getElementById('studioGridProjectsPanel');if(!panel)return;const active=loadStudioGridState(),items=sortStudioGridProjects(loadStudioGridProjects());panel.innerHTML=`<header><span><b>Grid project history</b><small data-grid-sync-status>${gridEscape(studioGridCloudSync)}</small></span><button type="button" data-grid-project-close aria-label="Close">×</button></header><div>${items.map(item=>`<div class="studio-grid-project${item.id===active.projectId?' active':''}"><button type="button" class="studio-grid-project-open" data-grid-project-open="${gridEscape(item.id)}" data-history-title="${gridEscape(item.title||'Untitled project')}"><span><b><span class="history-title-copy">${gridEscape(item.title||'Untitled project')}</span>${item.pinned?historyPinIcon():''}</b><small>${item.id===active.projectId?'Open now':new Date(item.updated_at||Date.now()).toLocaleString()}</small></span><i>›</i></button><details class="history-item-menu"><summary aria-label="Project actions">•••</summary><div role="menu"><button type="button" data-grid-project-action="rename" data-grid-project-id="${gridEscape(item.id)}">Rename</button><button type="button" data-grid-project-action="pin" data-grid-project-id="${gridEscape(item.id)}">${item.pinned?'Unpin':'Pin'}</button><button type="button" class="danger" data-grid-project-action="delete" data-grid-project-id="${gridEscape(item.id)}">Delete</button></div></details></div>`).join('')||'<p>No saved Grid projects yet</p>'}</div>`;
+    const panel=document.getElementById('studioGridProjectsPanel');if(!panel)return;const active=loadStudioGridState(),items=sortStudioGridProjects(loadStudioGridProjects());panel.innerHTML=`<header><span><b data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;studio.grid_history&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Grid project history</b><small data-grid-sync-status>${gridEscape(studioGridCloudSync)}</small></span><button type="button" data-grid-project-close aria-label="Close" data-i18n-attrs="{&quot;aria-label&quot;:&quot;close&quot;}">×</button></header><div>${items.map(item=>`<div class="studio-grid-project${item.id===active.projectId?' active':''}"><button type="button" class="studio-grid-project-open" data-grid-project-open="${gridEscape(item.id)}" data-history-title="${gridEscape(item.title||'Untitled project')}"><span><b><span class="history-title-copy">${gridEscape(item.title||__svLocaleText("ui.1b5a65c3cdba9e16",null,"Untitled project"))}</span>${item.pinned?historyPinIcon():''}</b><small>${item.id===active.projectId?__svLocaleText("nav.open_now",null,"Open now"):__svLocaleFormat(new Date(item.updated_at||Date.now()),"toLocaleString",[])}</small></span><i>›</i></button><details class="history-item-menu"><summary aria-label="Project actions" data-i18n-attrs="{&quot;aria-label&quot;:&quot;editor.project_actions&quot;}">•••</summary><div role="menu"><button type="button" data-grid-project-action="rename" data-grid-project-id="${gridEscape(item.id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.rename&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Rename</button><button type="button" data-grid-project-action="pin" data-grid-project-id="${gridEscape(item.id)}" data-i18n-lookup="[0]">${item.pinned?__svLocaleText("copy.unpin",null,"Unpin"):__svLocaleText("copy.pin",null,"Pin")}</button><button type="button" class="danger" data-grid-project-action="delete" data-grid-project-id="${gridEscape(item.id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Delete</button></div></details></div>`).join('')||"<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor_notice.no_grid&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">No saved Grid projects yet</p>"}</div>`;
   }
 
   function closeStudioGridProjects(){const panel=document.getElementById('studioGridProjectsPanel');if(panel)panel.hidden=true}
@@ -30248,8 +29841,8 @@ async function waitGenerationJob(jobId, options) {
   // otherwise vanish from storage while still being rendered on screen.
   function deleteStudioGridProject(projectId) {
     if (!projectId) return;
-    if (studioGridHasActiveRun()) { toast('Сначала дождитесь завершения текущей генерации'); return; }
-    if (!window.confirm('Delete this Grid project?')) return;
+    if (studioGridHasActiveRun()) { toast(__svLocaleText("ui.c09fa8c3141f6e87",null,"Сначала дождитесь завершения текущей генерации")); return; }
+    if (!window.confirm(__svLocaleText("editor_notice.delete_grid",null,"Delete this Grid project?"))) return;
     const items = loadStudioGridProjects().filter((item) => item.id !== projectId);
     saveStudioGridProjects(items);
     try { localStorage.removeItem(studioGridProjectStorageKey(projectId)); } catch (_) {}
@@ -30270,8 +29863,8 @@ async function waitGenerationJob(jobId, options) {
   function createStudioGridProject() {
 
     const previous=studioGridSnapshot(loadStudioGridState());
-    if(studioGridIsBlank(previous)&&!studioGridHasDraftContent(previous)){closeStudioGridProjects();renderStudioGrid();resetStudioGridView();toast('This new project is already empty');return}
-    if(studioGridIsBlank(previous)){clearTimeout(studioGridCloudSaveTimer);studioGridProjectSwitchRevision+=1;studioGridState=emptyStudioGridState();studioGridSelectedIds=new Set();studioGridJobsRestored=false;clearStudioGridConnectionMode();saveStudioGridState();closeStudioGridProjects();renderStudioGrid();resetStudioGridView();toast('New Grid project created');return}
+    if(studioGridIsBlank(previous)&&!studioGridHasDraftContent(previous)){closeStudioGridProjects();renderStudioGrid();resetStudioGridView();toast(__svLocaleText("ui.482897bfaacee9d0",null,"This new project is already empty"));return}
+    if(studioGridIsBlank(previous)){clearTimeout(studioGridCloudSaveTimer);studioGridProjectSwitchRevision+=1;studioGridState=emptyStudioGridState();studioGridSelectedIds=new Set();studioGridJobsRestored=false;clearStudioGridConnectionMode();saveStudioGridState();closeStudioGridProjects();renderStudioGrid();resetStudioGridView();toast(__svLocaleText("editor_notice.new_grid",null,"New Grid project created"));return}
     archiveStudioGridProject(previous);
     clearTimeout(studioGridCloudSaveTimer);
     if(studioGridAccountOwner())void queueStudioGridCloudSave(previous);
@@ -30301,7 +29894,7 @@ async function waitGenerationJob(jobId, options) {
     if(studioGridAccountOwner())try{const response=await fetch('/api/public/prostudio/grid-projects/'+encodeURIComponent(projectId),{cache:'no-store'});if(response.ok)stored=(await response.json()).state}catch(_){}
     if(!stored||!Array.isArray(stored.nodes))try{stored=JSON.parse(localStorage.getItem(studioGridProjectStorageKey(projectId))||'null')}catch(_){}
     if(switchRevision!==studioGridProjectSwitchRevision)return;
-    if(!stored||!Array.isArray(stored.nodes)){toast('Could not open this Grid project');return}studioGridState=normalizeStudioGridState(stored);studioGridSelectedIds=new Set();studioGridJobsRestored=false;clearStudioGridConnectionMode();saveStudioGridState();touchStudioGridProject(studioGridState);closeStudioGridProjects();renderStudioGrid();restoreStudioGridJobs();void refreshStudioGridCompletedMedia(studioGridState,switchRevision);
+    if(!stored||!Array.isArray(stored.nodes)){toast(__svLocaleText("feedback.open_grid",null,"Could not open this Grid project"));return}studioGridState=normalizeStudioGridState(stored);studioGridSelectedIds=new Set();studioGridJobsRestored=false;clearStudioGridConnectionMode();saveStudioGridState();touchStudioGridProject(studioGridState);closeStudioGridProjects();renderStudioGrid();restoreStudioGridJobs();void refreshStudioGridCompletedMedia(studioGridState,switchRevision);
   }
 
   function normalizeStudioGridState(state) {
@@ -30310,7 +29903,7 @@ async function waitGenerationJob(jobId, options) {
     state.panY = Number.isFinite(Number(state.panY)) ? Number(state.panY) : 150;
     state.zoom = Math.max(.2,Math.min(2.5,Number(state.zoom)||.9));
     const legacyStarter=Array.isArray(state.nodes)&&state.nodes.length===3&&Array.isArray(state.edges)&&state.edges.length===2&&['grid_task_1','grid_text_1','grid_image_1'].every(id=>state.nodes.some(node=>node.id===id))&&state.nodes.every(node=>!String(node.prompt||'').trim()&&!node.output&&!(node.attachments||[]).length&&!(node.results||[]).length);
-    if(legacyStarter){const task=state.nodes.find(node=>node.id==='grid_task_1')||{},stamp=Date.now().toString(36);state.nodes=[{...task,id:'grid_task_'+stamp,type:'task',subtype:'task',x:80,y:120,title:'Describe the result',status:'IDLE',model:'',settings:task.settings||{},position_locked:false,results:[]}];state.edges=[];state.title='New project'}
+    if(legacyStarter){const task=state.nodes.find(node=>node.id==='grid_task_1')||{},stamp=Date.now().toString(36);state.nodes=[{...task,id:'grid_task_'+stamp,type:'task',subtype:'task',x:80,y:120,get title(){return __svLocaleText("surface.describe_result",null,"Describe the result");},status:'IDLE',model:'',settings:task.settings||{},position_locked:false,results:[]}];state.edges=[];__svLocaleAssign(state,"title",()=>(__svLocaleText("wf.new_project",null,"New project")))}
     state.nodes = (state.nodes || []).map((node) => {
       const type = GRID_TYPES[node.type] ? node.type : 'text';
       const normalized = Object.assign({subtype:type,status:'IDLE',model:gridDefaultModel(type),settings:gridDefaultSettings(type),inputs:{},attachments:[],output:null,generation_id:'',request_id:'',error:'',started_at:'',completed_at:'',position_locked:false,results:[],result_versions:[],selectedResultVersion:null,planner_key:'',reference_ids:[]},node);
@@ -30366,10 +29959,10 @@ async function waitGenerationJob(jobId, options) {
   function gridNodeDownloadKind(node){return node?.output?.type==='audio'?(node.type==='voice'?'voice':'music'):String(node?.output?.type||node?.type||'file')}
   function gridNodeDownloadButton(node,status){
     if(status!=='COMPLETED'||!node?.generation_id||!['image','video','audio'].includes(String(node.output?.type||'')))return'';
-    return `<button type="button" data-grid-download-result aria-label="Download result" title="Download result">${generationActionIcon('download')}</button>`;
+    return `<button type="button" data-grid-download-result aria-label="Download result" title="Download result" data-i18n-attrs="{&quot;title&quot;:&quot;editor.download_result&quot;,&quot;aria-label&quot;:&quot;editor.download_result&quot;}">${generationActionIcon('download')}</button>`;
   }
   function triggerStudioGridDownload(node,index=0,downloadAll=false){
-    if(!node?.generation_id)return toast('File is not available for download');
+    if(!node?.generation_id)return toast(__svLocaleText("wf.download_unavailable",null,"File is not available for download"));
     const kind=gridNodeDownloadKind(node),url=completedGridDownloadUrl(node.generation_id,loadStudioGridState().projectId,node.id,index,downloadAll),filename=downloadAll?`sylvex-${kind}-${String(node.generation_id).slice(0,12)}-all.zip`:generationDownloadFilename(kind,node.generation_id);
     downloadGeneratedFile({preventDefault(){},stopPropagation(){},currentTarget:{dataset:{downloadUrl:url,fileName:filename}}});
   }
@@ -30383,7 +29976,7 @@ async function waitGenerationJob(jobId, options) {
   }
   function downloadStudioGridNode(nodeId,anchor){
     const state=loadStudioGridState(),node=state.nodes.find(item=>item.id===nodeId),items=node?.output?.type==='image'&&Array.isArray(node.output.items)?node.output.items:[];
-    if(!node?.generation_id)return toast('File is not available for download');
+    if(!node?.generation_id)return toast(__svLocaleText("wf.download_unavailable",null,"File is not available for download"));
     if(items.length<=1){triggerStudioGridDownload(node,Number(node.output?.selected_index||0));return}
     openGenerationImageDownloadPicker(null,{jobId:node.generation_id,projectId:state.projectId,nodeId:node.id,images:items,anchor});
   }
@@ -30419,7 +30012,7 @@ async function waitGenerationJob(jobId, options) {
     }
     const canvas=document.getElementById('studioGridCanvas');
     if(canvas){canvas.style.backgroundPosition=`${state.panX||0}px ${state.panY||0}px`;canvas.style.backgroundSize=`${22*(state.zoom||1)}px ${22*(state.zoom||1)}px`}
-    if (zoom) zoom.textContent = `${Math.round((state.zoom || 1) * 100)}%`;
+    if (zoom) __svLocaleAssign(zoom,"textContent",()=>(__svLocaleText("ui.518ef1823474ac99",{value0:(Math.round((state.zoom || 1) * 100))},"{value0}%")));
   }
 
   function studioGridEdgeSides(from,to,fromSize={width:276,height:272},toSize={width:276,height:272}) {
@@ -30458,7 +30051,7 @@ async function waitGenerationJob(jobId, options) {
     if (type === 'voice') return VOICE_MODEL_LIST;
     if (type === 'text') return TEXT_MODEL_LIST;
     if (type === 'task') return [];
-    if (type === 'montage') return [{id:'final_montage',label:'SYLVEX Final Montage'}];
+    if (type === 'montage') return [{id:'final_montage',get label(){return __svLocaleText("ui.9180ef4f52a10bb9",null,"SYLVEX Final Montage");}}];
     return [];
   }
 
@@ -30474,7 +30067,7 @@ async function waitGenerationJob(jobId, options) {
   function gridReferenceRequestsHtml(node){
     const requests=Array.isArray(node.output?.requests)?node.output.requests:[],attachments=Array.isArray(node.attachments)?node.attachments:[],saved=gridSavedReferenceItems();
     if(!requests.length)return'';
-    return `<div class="studio-grid-reference-requests"><b>Product and identity details</b>${requests.map(request=>{const attached=attachments.find(item=>item.reference_id===request.id),attachedUrl=gridRenderableMediaUrl(attached?.url),skipped=!!request.skipped;return `<article data-grid-reference-card="${gridEscape(request.id)}"><span><strong>${gridEscape(request.label||request.kind||'Reference')}</strong><small>${gridEscape(request.reason||'Use the same identity throughout the project')}</small><input type="text" maxlength="120" data-grid-reference-name="${gridEscape(request.id)}" value="${gridEscape(request.user_name||'')}" placeholder="Brand or subject name (optional)"></span>${attached?`${attachedUrl?`<img src="${gridEscape(attachedUrl)}" alt="">`:'<em>Refreshing reference…</em>'}<button type="button" data-grid-clear-reference="${gridEscape(request.id)}">×</button>`:skipped?'<em>Generate an original identity</em>':`<button type="button" data-grid-upload-reference="${gridEscape(request.id)}">＋ Upload</button>${saved.length?`<select data-grid-reference-existing="${gridEscape(request.id)}"><option value="">Saved…</option>${saved.map(item=>`<option value="${gridEscape(item.url)}" data-name="${gridEscape(item.name)}">${gridEscape(item.name)}</option>`).join('')}</select>`:''}<button type="button" data-grid-skip-reference="${gridEscape(request.id)}">Generate without reference</button>`}</article>`}).join('')}<button type="button" class="studio-grid-reference-continue" data-grid-finalize-plan>Build production chain</button></div>`;
+    return `<div class="studio-grid-reference-requests"><b data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8c5230d190fda8ca&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Product and identity details</b>${requests.map(request=>{const attached=attachments.find(item=>item.reference_id===request.id),attachedUrl=gridRenderableMediaUrl(attached?.url),skipped=!!request.skipped;return `<article data-grid-reference-card="${gridEscape(request.id)}"><span><strong>${gridEscape(request.label||request.kind||__svLocaleText("tools.reference",null,"Reference"))}</strong><small>${gridEscape(request.reason||__svLocaleText("ui.517f441d7dafdade",null,"Use the same identity throughout the project"))}</small><input type="text" maxlength="120" data-grid-reference-name="${gridEscape(request.id)}" value="${gridEscape(request.user_name||'')}" placeholder="Brand or subject name (optional)" data-i18n-attrs="{&quot;placeholder&quot;:&quot;ui.d1b23f84ed22214b&quot;}"></span>${attached?`${attachedUrl?`<img src="${gridEscape(attachedUrl)}" alt="">`:'<em>Refreshing reference…</em>'}<button type="button" data-grid-clear-reference="${gridEscape(request.id)}">×</button>`:skipped?'<em>Generate an original identity</em>':`<button type="button" data-grid-upload-reference="${gridEscape(request.id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a03e9b3baab45bdc&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">＋ Upload</button>${saved.length?`<select data-grid-reference-existing="${gridEscape(request.id)}"><option value="" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;nav.saved_progress&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Saved…</option>${saved.map(item=>`<option value="${gridEscape(item.url)}" data-name="${gridEscape(item.name)}">${gridEscape(item.name)}</option>`).join('')}</select>`:''}<button type="button" data-grid-skip-reference="${gridEscape(request.id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;editor_notice.without_reference&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Generate without reference</button>`}</article>`}).join('')}<button type="button" class="studio-grid-reference-continue" data-grid-finalize-plan data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;help.production_chain&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Build production chain</button></div>`;
   }
   function gridResultVersionsHtml(node){
     const versions=Array.isArray(node.result_versions)?node.result_versions:[];if(versions.length<2)return'';
@@ -30484,7 +30077,7 @@ async function waitGenerationJob(jobId, options) {
   function ensureStudioGridVideoViewer(){
     let viewer=document.getElementById('studioGridVideoViewer');
     if(viewer)return viewer;
-    viewer=document.createElement('div');viewer.id='studioGridVideoViewer';viewer.className='studio-grid-video-viewer';viewer.hidden=true;viewer.innerHTML=`<div class="studio-grid-video-viewer-backdrop" data-grid-video-close></div><section role="dialog" aria-modal="true" aria-label="Video preview"><button type="button" class="studio-grid-video-download" data-grid-video-download hidden aria-label="Download video" title="Download">${generationActionIcon('download')}</button><button type="button" class="studio-grid-video-close" data-grid-video-close aria-label="Close video">×</button><video controls autoplay playsinline preload="auto"></video><p class="studio-grid-video-error" hidden>This video cannot be played in the browser. Download the original file.</p></section>`;
+    viewer=document.createElement('div');viewer.id='studioGridVideoViewer';viewer.className='studio-grid-video-viewer';viewer.hidden=true;viewer.innerHTML=`<div class="studio-grid-video-viewer-backdrop" data-grid-video-close></div><section role="dialog" aria-modal="true" aria-label="Video preview" data-i18n-attrs="{&quot;aria-label&quot;:&quot;detail.video_preview&quot;}"><button type="button" class="studio-grid-video-download" data-grid-video-download hidden aria-label="Download video" title="Download" data-i18n-attrs="{&quot;title&quot;:&quot;common.download&quot;,&quot;aria-label&quot;:&quot;editor.download_video&quot;}">${generationActionIcon('download')}</button><button type="button" class="studio-grid-video-close" data-grid-video-close aria-label="Close video" data-i18n-attrs="{&quot;aria-label&quot;:&quot;detail.close_video&quot;}">×</button><video controls autoplay playsinline preload="auto"></video><p class="studio-grid-video-error" hidden data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.7aae0fe4abb2a471&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">This video cannot be played in the browser. Download the original file.</p></section>`;
     viewer.addEventListener('click',event=>{if(event.target.closest('[data-grid-video-close]'))closeStudioGridVideoViewer()});
     viewer.querySelector('[data-grid-video-download]')?.addEventListener('click',downloadGeneratedFile);
     document.body.appendChild(viewer);
@@ -30492,7 +30085,7 @@ async function waitGenerationJob(jobId, options) {
     return viewer;
   }
   function openStudioGridVideoViewer(url,jobId,nodeId){
-    const playableUrl=gridRenderableMediaUrl(url);if(!playableUrl){toast('Video is not available');return}const viewer=ensureStudioGridVideoViewer(),video=viewer.querySelector('video'),error=viewer.querySelector('.studio-grid-video-error'),download=viewer.querySelector('[data-grid-video-download]'),projectId=loadStudioGridState().projectId;if(error)error.hidden=true;if(download){download.hidden=!jobId;download.dataset.downloadUrl=jobId?completedGridDownloadUrl(jobId,projectId,nodeId):'';download.dataset.fileName=generationDownloadFilename('video',jobId||'grid-video')}video.onerror=()=>{if(error)error.hidden=false};video.oncanplay=()=>video.play().catch(()=>{});video.muted=false;video.src=playableUrl;video.load();viewer.hidden=false;document.body.classList.add('studio-grid-media-viewer-open');requestAnimationFrame(()=>video.play().catch(()=>{}));
+    const playableUrl=gridRenderableMediaUrl(url);if(!playableUrl){toast(__svLocaleText("status.video_unavailable",null,"Video is not available"));return}const viewer=ensureStudioGridVideoViewer(),video=viewer.querySelector('video'),error=viewer.querySelector('.studio-grid-video-error'),download=viewer.querySelector('[data-grid-video-download]'),projectId=loadStudioGridState().projectId;if(error)error.hidden=true;if(download){download.hidden=!jobId;download.dataset.downloadUrl=jobId?completedGridDownloadUrl(jobId,projectId,nodeId):'';download.dataset.fileName=generationDownloadFilename('video',jobId||'grid-video')}video.onerror=()=>{if(error)error.hidden=false};video.oncanplay=()=>video.play().catch(()=>{});video.muted=false;video.src=playableUrl;video.load();viewer.hidden=false;document.body.classList.add('studio-grid-media-viewer-open');requestAnimationFrame(()=>video.play().catch(()=>{}));
   }
   function closeStudioGridVideoViewer(){
     const viewer=document.getElementById('studioGridVideoViewer'),video=viewer?.querySelector('video'),error=viewer?.querySelector('.studio-grid-video-error');if(video){video.onerror=null;video.oncanplay=null;video.pause();video.removeAttribute('src');video.load()}if(error)error.hidden=true;if(viewer)viewer.hidden=true;document.body.classList.remove('studio-grid-media-viewer-open');
@@ -30508,39 +30101,39 @@ async function waitGenerationJob(jobId, options) {
     const isClarificationWaiting=node.type==='task'&&status==='WAITING';
     const versions=Array.isArray(node.result_versions)?node.result_versions:[],historical=versions[Number(node.selectedResultVersion)]||versions[versions.length-1]||null;
     const output=(status==='COMPLETED'||isClarificationWaiting)?(node.output||historical):(status!=='RUNNING'?historical:null);
-    if(node.type==='task'&&output?.type==='clarification')return `<div class="studio-grid-clarification"><b>Нужно уточнение</b><span>${gridEscape(output.value||'')}</span></div>`;
+    if(node.type==='task'&&output?.type==='clarification')return `<div class="studio-grid-clarification"><b data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;editor.clarification&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Нужно уточнение</b><span>${gridEscape(output.value||'')}</span></div>`;
     if(node.type==='task'&&output?.type==='references')return gridReferenceRequestsHtml(node);
-    if (node.type==='text'&&output?.value) return `${status==='FAILED'?`<small class="studio-grid-latest-error">${gridEscape(node.error||'Latest attempt failed')}</small>`:''}<textarea class="studio-grid-text-output" data-grid-output-text aria-label="Результат текста">${gridEscape(output.value)}</textarea>${gridResultVersionsHtml(node)}`;
-    if(output?.type==='image'&&Array.isArray(output.items)){const items=output.items.map((item,index)=>{const url=gridRenderableMediaUrl(item.preview_url||item.url);return`<button type="button" data-grid-pick-result="${index}" data-grid-open-result class="${index===Number(output.selected_index||0)?'active':''}" aria-label="Open generated image"${url?'':' disabled'}>${url?`<img src="${gridEscape(url)}" alt="Generated image" loading="lazy">`:'<span>Refreshing image…</span>'}</button>`}).join('');return`<div class="studio-grid-result-list">${items}</div>${gridResultVersionsHtml(node)}`}
-    if(output?.type==='video'&&output.url){const url=gridRenderableMediaUrl(output.url);return url?`<button type="button" class="studio-grid-media-preview" data-grid-preview aria-label="Open video"><video src="${gridEscape(url)}" autoplay muted loop playsinline preload="auto"></video></button>${gridResultVersionsHtml(node)}`:'<span>Refreshing video…</span>'}
-    if(output?.type==='audio'&&output.url){const url=gridRenderableMediaUrl(output.url);return url?`<audio class="studio-grid-audio" src="${gridEscape(url)}" controls preload="metadata"></audio>${gridResultVersionsHtml(node)}`:'<span>Refreshing audio…</span>'}
-    const messages={RUNNING:'Генерация…',FAILED:node.error||'Ошибка генерации',CANCELLED:node.error||'Остановлено',WAITING:node.error||'Ожидает входы',READY:'Готов к запуску',COMPLETED:'Результат готов'};
-    return `<i>${(GRID_TYPES[node.type]||GRID_TYPES.text).icon}</i><span>${gridEscape(messages[status]||'Результат появится здесь')}</span>`;
+    if (node.type==='text'&&output?.value) return `${status==='FAILED'?`<small class="studio-grid-latest-error">${gridEscape(node.error||__svLocaleText("ui.c0dd8533e757bf17",null,"Latest attempt failed"))}</small>`:''}<textarea class="studio-grid-text-output" data-grid-output-text aria-label="Результат текста">${gridEscape(output.value)}</textarea>${gridResultVersionsHtml(node)}`;
+    if(output?.type==='image'&&Array.isArray(output.items)){const items=output.items.map((item,index)=>{const url=gridRenderableMediaUrl(item.preview_url||item.url);return`<button type="button" data-grid-pick-result="${index}" data-grid-open-result class="${index===Number(output.selected_index||0)?'active':''}" aria-label="Open generated image"${url?'':' disabled'} data-i18n-attrs="{&quot;aria-label&quot;:&quot;public.open_image&quot;}">${url?`<img src="${gridEscape(url)}" alt="Generated image" loading="lazy" data-i18n-attrs="{&quot;alt&quot;:&quot;ui.df37e04fda71344a&quot;}">`:"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.refreshing_image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Refreshing image…</span>"}</button>`}).join('');return`<div class="studio-grid-result-list">${items}</div>${gridResultVersionsHtml(node)}`}
+    if(output?.type==='video'&&output.url){const url=gridRenderableMediaUrl(output.url);return url?`<button type="button" class="studio-grid-media-preview" data-grid-preview aria-label="Open video" data-i18n-attrs="{&quot;aria-label&quot;:&quot;edit.open_video&quot;}"><video src="${gridEscape(url)}" autoplay muted loop playsinline preload="auto"></video></button>${gridResultVersionsHtml(node)}`:"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.refreshing_video&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Refreshing video…</span>"}
+    if(output?.type==='audio'&&output.url){const url=gridRenderableMediaUrl(output.url);return url?`<audio class="studio-grid-audio" src="${gridEscape(url)}" controls preload="metadata"></audio>${gridResultVersionsHtml(node)}`:"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.refreshing_audio&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Refreshing audio…</span>"}
+    const messages={RUNNING:__svLocaleText("ui.08866dbeacb0077f",null,"Генерация…"),FAILED:node.error||__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"),CANCELLED:node.error||__svLocaleText("ui.3028fa0907c0ffb8",null,"Остановлено"),WAITING:node.error||__svLocaleText("ui.0c29e8c67fafba7f",null,"Ожидает входы"),READY:__svLocaleText("ui.5f20087f97ad7446",null,"Готов к запуску"),COMPLETED:__svLocaleText("detail.result_ready",null,"Результат готов")};
+    return `<i>${(GRID_TYPES[node.type]||GRID_TYPES.text).icon}</i><span>${gridEscape(messages[status]||__svLocaleText("ui.a3415b62a5d07607",null,"Результат появится здесь"))}</span>`;
   }
 
   function gridNodeSettingsHtml(node) {
-    const settings=node.settings||{},models=gridModelsForType(node.type),model=`<select data-grid-setting="model" aria-label="Модель">${gridSelectOptions(models,node.model)}</select>`;
-    if (node.type==='task') return `<div class="studio-grid-node-settings"><span class="studio-grid-director-label">AI production director</span></div>`;
-    if(node.type==='image')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="size">${['1:1','16:9','9:16','4:3','3:4'].map(v=>`<option value="${v}"${settings.size===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="resolution">${['1024','2048','4096'].map(v=>`<option value="${v}"${String(settings.resolution)===v?' selected':''}>${v}px</option>`).join('')}</select><select data-grid-setting="quality">${['standard','high'].map(v=>`<option value="${v}"${settings.quality===v?' selected':''}>${v==='high'?'High':'Standard'}</option>`).join('')}</select><select data-grid-setting="style">${['auto','photorealistic','cinematic','editorial','illustration'].map(v=>`<option value="${v}"${settings.style===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="count">${[1,2,3,4].map(v=>`<option value="${v}"${Number(settings.count)===v?' selected':''}>${v} image${v>1?'s':''}</option>`).join('')}</select></div>`;
-    if(node.type==='video'){const config=VIDEO_MODEL_CONFIG[node.model]||VIDEO_MODEL_CONFIG.seedance_2_fast,timeline=settings.timeline||node.timeline||{};return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="generation_mode">${(config.modes||['text_to_video']).map(v=>`<option value="${v}"${settings.generation_mode===v?' selected':''}>${v==='image_to_video'?'Image → Video':v==='video_edit'?'Video edit':v==='motion_control'?'Motion control':'Text → Video'}</option>`).join('')}</select><select data-grid-setting="ratio">${(config.ratios||['16:9']).map(v=>`<option${settings.ratio===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="resolution">${(config.resolutions||['720p']).map(v=>`<option${settings.resolution===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="duration">${(config.durations||[5]).map(v=>`<option value="${v}"${Number(settings.duration)===Number(v)?' selected':''}>${v}s</option>`).join('')}</select><input type="number" min="1" data-grid-setting="timeline_order" value="${Number(timeline.order)||1}" aria-label="Timeline order" title="Timeline order">${config.sound?`<label class="studio-grid-toggle"><input type="checkbox" data-grid-setting="sound"${settings.sound?' checked':''}><span>Sound</span></label>`:''}</div>`}
-    if(node.type==='music')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="genre">${['auto','pop','rock','rap','jazz','ambient','cinematic','electronic'].map(v=>`<option${settings.genre===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="duration">${['auto',30,60,120,180].map(v=>`<option value="${v}"${String(settings.duration)===String(v)?' selected':''}>${v==='auto'?'Auto':v+'s'}</option>`).join('')}</select><select data-grid-setting="mood">${['auto','energetic','calm','dramatic','romantic','uplifting','dark'].map(v=>`<option${settings.mood===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="tempo">${['auto','slow','medium','fast'].map(v=>`<option${settings.tempo===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="vocal">${['auto','instrumental','female','male','duet'].map(v=>`<option${settings.vocal===v?' selected':''}>${v}</option>`).join('')}</select><input data-grid-setting="theme" value="${gridEscape(settings.theme||'auto')}" aria-label="Music theme"><input type="number" min="0" data-grid-setting="timeline_offset" value="${Number(settings.timeline?.offset||0)}" aria-label="Timeline offset" title="Audio offset, seconds"></div>`;
-    if(node.type==='voice')return `<div class="studio-grid-node-settings">${model}${/^runway_/.test(node.model)?`<select data-grid-setting="runway_tool">${['text_to_speech','sound_effect'].map(v=>`<option${settings.runway_tool===v?' selected':''}>${v==='sound_effect'?'Sound effect':'Text to speech'}</option>`).join('')}</select>`:''}<input data-grid-setting="voice" value="${gridEscape(settings.voice||'Kore')}" aria-label="Voice"><select data-grid-setting="target_language">${['auto','en','ru','kk','es','de','fr','it','tr','ar'].map(v=>`<option${settings.target_language===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="speaker_mode">${['single','dialogue'].map(v=>`<option${settings.speaker_mode===v?' selected':''}>${v}</option>`).join('')}</select><input data-grid-setting="emotion" value="${gridEscape(settings.emotion||'natural')}" aria-label="Emotion"><input type="number" min="0.5" max="2" step="0.1" data-grid-setting="speed" value="${Number(settings.speed||1)}" aria-label="Speech speed"><input type="number" min="0" data-grid-setting="timeline_offset" value="${Number(settings.timeline?.offset||0)}" aria-label="Timeline offset" title="Audio offset, seconds"></div>`;
-    if(node.type==='montage')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="resolution">${['720p','1080p'].map(v=>`<option${settings.resolution===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="transition">${['cut','fade'].map(v=>`<option${settings.transition===v?' selected':''}>${v}</option>`).join('')}</select><label class="studio-grid-toggle"><input type="checkbox" data-grid-setting="ducking"${settings.ducking!==false?' checked':''}><span>Ducking</span></label></div>`;
-    if(node.type==='text')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="style">${['neutral','professional','cinematic','editorial','conversational'].map(v=>`<option${settings.style===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="format">${['markdown','plain','json'].map(v=>`<option${settings.format===v?' selected':''}>${v}</option>`).join('')}</select><input data-grid-setting="language" value="${gridEscape(settings.language||'auto')}" aria-label="Language"></div>`;
+    const settings=node.settings||{},models=gridModelsForType(node.type),model=`<select data-grid-setting="model" aria-label="Модель" data-i18n-attrs="{&quot;aria-label&quot;:&quot;common.model&quot;}">${gridSelectOptions(models,node.model)}</select>`;
+    if (node.type==='task') return `<div class="studio-grid-node-settings"><span class="studio-grid-director-label" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;actionmore.production_director&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">AI production director</span></div>`;
+    if(node.type==='image')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="size">${['1:1','16:9','9:16','4:3','3:4'].map(v=>`<option value="${v}"${settings.size===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="resolution">${['1024','2048','4096'].map(v=>`<option value="${v}"${String(settings.resolution)===v?' selected':''} data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.50cc621261028eba&quot;,&quot;source&quot;:&quot;{value2}px&quot;,&quot;variable&quot;:&quot;value2&quot;}}">${v}px</option>`).join('')}</select><select data-grid-setting="quality">${['standard','high'].map(v=>`<option value="${v}"${settings.quality===v?' selected':''} data-i18n-lookup="[0]">${v==='high'?__svLocaleText("v.high",null,"High"):__svLocaleText("detail.standard",null,"Standard")}</option>`).join('')}</select><select data-grid-setting="style">${['auto','photorealistic','cinematic','editorial','illustration'].map(v=>`<option value="${v}"${settings.style===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="count">${[1,2,3,4].map(v=>`<option value="${v}"${Number(settings.count)===v?' selected':''}>${v} image${v>1?__svLocaleText("ui.043a718774c572bd",null,"s"):''}</option>`).join('')}</select></div>`;
+    if(node.type==='video'){const config=VIDEO_MODEL_CONFIG[node.model]||VIDEO_MODEL_CONFIG.seedance_2_fast,timeline=settings.timeline||node.timeline||{};return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="generation_mode">${(config.modes||['text_to_video']).map(v=>`<option value="${v}"${settings.generation_mode===v?' selected':''} data-i18n-lookup="[0]">${v==='image_to_video'?__svLocaleText("editor.image_video",null,"Image → Video"):v==='video_edit'?__svLocaleText("edit.video_edit",null,"Video edit"):v==='motion_control'?__svLocaleText("ui.bb005c8521df5caa",null,"Motion control"):__svLocaleText("ui.70a506a3993128ce",null,"Text → Video")}</option>`).join('')}</select><select data-grid-setting="ratio">${(config.ratios||['16:9']).map(v=>`<option${settings.ratio===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="resolution">${(config.resolutions||['720p']).map(v=>`<option${settings.resolution===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="duration">${(config.durations||[5]).map(v=>`<option value="${v}"${Number(settings.duration)===Number(v)?' selected':''} data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.81e900583c96cc5e&quot;,&quot;source&quot;:&quot;{value2}s&quot;,&quot;variable&quot;:&quot;value2&quot;}}">${v}s</option>`).join('')}</select><input type="number" min="1" data-grid-setting="timeline_order" value="${Number(timeline.order)||1}" aria-label="Timeline order" title="Timeline order" data-i18n-attrs="{&quot;title&quot;:&quot;editor.timeline_order&quot;,&quot;aria-label&quot;:&quot;editor.timeline_order&quot;}">${config.sound?`<label class="studio-grid-toggle"><input type="checkbox" data-grid-setting="sound"${settings.sound?' checked':''}><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;tools.sound&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Sound</span></label>`:''}</div>`}
+    if(node.type==='music')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="genre">${['auto','pop','rock','rap','jazz','ambient','cinematic','electronic'].map(v=>`<option${settings.genre===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="duration">${['auto',30,60,120,180].map(v=>`<option value="${v}"${String(settings.duration)===String(v)?' selected':''}>${v==='auto'?__svLocaleText("copy.auto",null,"Auto"):v+__svLocaleText("ui.043a718774c572bd",null,"s")}</option>`).join('')}</select><select data-grid-setting="mood">${['auto','energetic','calm','dramatic','romantic','uplifting','dark'].map(v=>`<option${settings.mood===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="tempo">${['auto','slow','medium','fast'].map(v=>`<option${settings.tempo===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="vocal">${['auto','instrumental','female','male','duet'].map(v=>`<option${settings.vocal===v?' selected':''}>${v}</option>`).join('')}</select><input data-grid-setting="theme" value="${gridEscape(settings.theme||'auto')}" aria-label="Music theme" data-i18n-attrs="{&quot;aria-label&quot;:&quot;editor.music_theme&quot;}"><input type="number" min="0" data-grid-setting="timeline_offset" value="${Number(settings.timeline?.offset||0)}" aria-label="Timeline offset" title="Audio offset, seconds" data-i18n-attrs="{&quot;title&quot;:&quot;public.audio_offset&quot;,&quot;aria-label&quot;:&quot;editor.timeline_offset&quot;}"></div>`;
+    if(node.type==='voice')return `<div class="studio-grid-node-settings">${model}${/^runway_/.test(node.model)?`<select data-grid-setting="runway_tool">${['text_to_speech','sound_effect'].map(v=>`<option${settings.runway_tool===v?' selected':''}>${v==='sound_effect'?__svLocaleText("detail.sound_effect",null,"Sound effect"):__svLocaleText("wf.text_to_speech",null,"Text to speech")}</option>`).join('')}</select>`:''}<input data-grid-setting="voice" value="${gridEscape(settings.voice||'Kore')}" aria-label="Voice" data-i18n-attrs="{&quot;aria-label&quot;:&quot;pill_voice&quot;}"><select data-grid-setting="target_language">${['auto','en','ru','kk','es','de','fr','it','tr','ar'].map(v=>`<option${settings.target_language===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="speaker_mode">${['single','dialogue'].map(v=>`<option${settings.speaker_mode===v?' selected':''}>${v}</option>`).join('')}</select><input data-grid-setting="emotion" value="${gridEscape(settings.emotion||'natural')}" aria-label="Emotion" data-i18n-attrs="{&quot;aria-label&quot;:&quot;tools.emotion&quot;}"><input type="number" min="0.5" max="2" step="0.1" data-grid-setting="speed" value="${Number(settings.speed||1)}" aria-label="Speech speed" data-i18n-attrs="{&quot;aria-label&quot;:&quot;tools.speech_speed&quot;}"><input type="number" min="0" data-grid-setting="timeline_offset" value="${Number(settings.timeline?.offset||0)}" aria-label="Timeline offset" title="Audio offset, seconds" data-i18n-attrs="{&quot;title&quot;:&quot;public.audio_offset&quot;,&quot;aria-label&quot;:&quot;editor.timeline_offset&quot;}"></div>`;
+    if(node.type==='montage')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="resolution">${['720p','1080p'].map(v=>`<option${settings.resolution===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="transition">${['cut','fade'].map(v=>`<option${settings.transition===v?' selected':''}>${v}</option>`).join('')}</select><label class="studio-grid-toggle"><input type="checkbox" data-grid-setting="ducking"${settings.ducking!==false?' checked':''}><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.ducking&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Ducking</span></label></div>`;
+    if(node.type==='text')return `<div class="studio-grid-node-settings">${model}<select data-grid-setting="style">${['neutral','professional','cinematic','editorial','conversational'].map(v=>`<option${settings.style===v?' selected':''}>${v}</option>`).join('')}</select><select data-grid-setting="format">${['markdown','plain','json'].map(v=>`<option${settings.format===v?' selected':''}>${v}</option>`).join('')}</select><input data-grid-setting="language" value="${gridEscape(settings.language||'auto')}" aria-label="Language" data-i18n-attrs="{&quot;aria-label&quot;:&quot;language&quot;}"></div>`;
     return `<div class="studio-grid-node-settings">${model}</div>`;
   }
 
   function gridNodeInputSummary(node) {
     const inputs=node.inputs||{},parts=[];
-    if(inputs.text&&!node.prompt?.trim())parts.push(`<span>Text: ${gridEscape(inputs.text.source_title)}</span>`);
-    if(inputs.text&&node.prompt?.trim())parts.push('<span>Upstream text + node direction</span>');
-    if(inputs.lyrics)parts.push(`<span>Lyrics: ${gridEscape(inputs.lyrics.source_title)}</span>`);
-    if(inputs.image){const image=inputs.image.value||{},url=gridRenderableMediaUrl(image.preview_url||image.url||'');parts.push(`<span class="has-image">${url?`<img src="${gridEscape(url)}" alt="">`:''}Image${inputs.image.values?.length>1?'s '+inputs.image.values.length:''}: ${gridEscape(inputs.image.source_title||inputs.image.values?.[0]?.source_title||'reference')}</span>`)}
-    if(inputs.video?.values?.length)parts.push(`<span>${inputs.video.values.length} video clips</span>`);
-    if(inputs.audio?.values?.length)parts.push(`<span>${inputs.audio.values.length} audio tracks</span>`);
+    if(inputs.text&&!node.prompt?.trim())parts.push(`<span data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c64a224919513ac9&quot;,&quot;source&quot;:&quot;Text: {value0}&quot;,&quot;variable&quot;:&quot;value0&quot;}}">Text: ${gridEscape(inputs.text.source_title)}</span>`);
+    if(inputs.text&&node.prompt?.trim())parts.push("<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.1ca74b672a15c1fe&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Upstream text + node direction</span>");
+    if(inputs.lyrics)parts.push(`<span data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;surface.lyrics&quot;,&quot;source&quot;:&quot;Lyrics: {value0}&quot;,&quot;variable&quot;:&quot;value0&quot;}}">Lyrics: ${gridEscape(inputs.lyrics.source_title)}</span>`);
+    if(inputs.image){const image=inputs.image.value||{},url=gridRenderableMediaUrl(image.preview_url||image.url||'');parts.push(`<span class="has-image">${url?`<img src="${gridEscape(url)}" alt="">`:''}${inputs.image.values?.length>1?__svLocaleText("studio.reference_image_count",{value0:inputs.image.values.length},"Images {value0}"):__svLocaleText("common.image",null,"Image")}: ${gridEscape(inputs.image.source_title||inputs.image.values?.[0]?.source_title||__svLocaleText("ui.52367a6622b19f08",null,"reference"))}</span>`)}
+    if(inputs.video?.values?.length)parts.push(`<span data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;studio.video_clips&quot;,&quot;source&quot;:&quot;{value0} video clips&quot;,&quot;variable&quot;:&quot;value0&quot;}}">${inputs.video.values.length} video clips</span>`);
+    if(inputs.audio?.values?.length)parts.push(`<span data-i18n-dynamic="{&quot;0&quot;:{&quot;key&quot;:&quot;public.audio_tracks&quot;,&quot;source&quot;:&quot;{value0} audio tracks&quot;,&quot;variable&quot;:&quot;value0&quot;}}">${inputs.audio.values.length} audio tracks</span>`);
     return parts.length?`<div class="studio-grid-input-summary">${parts.join('')}</div>`:'';
   }
-  function gridNodeAttachmentsHtml(node){const items=Array.isArray(node.attachments)?node.attachments:[];return `<div class="studio-grid-attachments"><button type="button" data-grid-upload-media><i>＋</i><span>Референс</span></button>${items.map((item,index)=>{const url=gridRenderableMediaUrl(item.url);return`<div class="studio-grid-attachment">${item.kind==='image'&&url?`<img src="${gridEscape(url)}" alt="">`:`<i>${!url&&item.kind==='image'?'…':item.kind==='video'?'▶':item.kind==='audio'?'♫':'▤'}</i>`}<span>${gridEscape(item.name||item.kind)}</span><button type="button" data-grid-remove-media="${index}" aria-label="Удалить">×</button></div>`}).join('')}</div>`}
+  function gridNodeAttachmentsHtml(node){const items=Array.isArray(node.attachments)?node.attachments:[];return `<div class="studio-grid-attachments"><button type="button" data-grid-upload-media><i>＋</i><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;tools.reference&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Референс</span></button>${items.map((item,index)=>{const url=gridRenderableMediaUrl(item.url);return`<div class="studio-grid-attachment">${item.kind==='image'&&url?`<img src="${gridEscape(url)}" alt="">`:`<i>${!url&&item.kind==='image'?'…':item.kind==='video'?'▶':item.kind==='audio'?'♫':'▤'}</i>`}<span>${gridEscape(item.name||item.kind)}</span><button type="button" data-grid-remove-media="${index}" aria-label="Удалить" data-i18n-attrs="{&quot;aria-label&quot;:&quot;common.delete&quot;}">×</button></div>`}).join('')}</div>`}
 
   function renderStudioGrid() {
     const state = loadStudioGridState();
@@ -30554,16 +30147,16 @@ async function waitGenerationJob(jobId, options) {
       const visiblePrompt=node.prompt||(node.type!=='task'&&node.type!=='text'?String(resolvedInputs.effective_prompt?.value||''):'');
       const selected=studioGridSelectedIds.has(node.id),status=String(node.status||'IDLE').toUpperCase(),preview=gridNodePreview(node,status),inputPorts=(type.inputs||[]).map((input,index)=>`<button class="studio-grid-port in side-left" style="top:${62+index*25}px" type="button" data-grid-input="${gridEscape(input)}" data-grid-side="left" title="${gridEscape(input)}" aria-label="Вход ${gridEscape(input)} слева"></button><button class="studio-grid-port in side-top" style="left:${44+index*38}px" type="button" data-grid-input="${gridEscape(input)}" data-grid-side="top" title="${gridEscape(input)}" aria-label="Вход ${gridEscape(input)} сверху"></button>`).join(''),outputPort=gridEscape((type.outputs||['text'])[0]);
       return `<article class="studio-grid-node${selected ? ' selected' : ''}${node.position_locked?' locked':''}" data-grid-id="${gridEscape(node.id)}" data-type="${gridEscape(node.type)}" data-status="${gridEscape(status)}" style="--grid-x:${Number(node.x)||0}px;--grid-y:${Number(node.y)||0}px">
-        ${inputPorts}<button class="studio-grid-port out side-right" type="button" data-grid-output="${outputPort}" data-grid-side="right" aria-label="Подключить выход справа"></button><button class="studio-grid-port out side-bottom" type="button" data-grid-output="${outputPort}" data-grid-side="bottom" aria-label="Подключить выход снизу"></button>
-        <div class="studio-grid-node-card"><div class="studio-grid-node-tile"><header class="studio-grid-node-header"><i class="studio-grid-node-icon">${type.icon}</i><b>${gridEscape(node.title || type.title)}</b>${node.type==='text'&&status==='COMPLETED'&&String(node.output?.value||'').trim()?`<button type="button" data-grid-copy-text aria-label="Copy generated text" title="Copy generated text">${generationActionIcon('copy')}</button>`:''}${gridNodeDownloadButton(node,status)}<button type="button" data-grid-expand-text aria-label="Развернуть редактор" title="Развернуть текст">↗</button><button type="button" data-grid-delete aria-label="Удалить">×</button></header>
+        ${inputPorts}<button class="studio-grid-port out side-right" type="button" data-grid-output="${outputPort}" data-grid-side="right" aria-label="Подключить выход справа" data-i18n-attrs="{&quot;aria-label&quot;:&quot;detailmore.connect_right&quot;}"></button><button class="studio-grid-port out side-bottom" type="button" data-grid-output="${outputPort}" data-grid-side="bottom" aria-label="Подключить выход снизу" data-i18n-attrs="{&quot;aria-label&quot;:&quot;detailmore.connect_below&quot;}"></button>
+        <div class="studio-grid-node-card"><div class="studio-grid-node-tile"><header class="studio-grid-node-header"><i class="studio-grid-node-icon">${type.icon}</i><b${node.type==='task'&&node.title==='Describe the result'?' data-i18n-lookup="[0]"':''}>${gridEscape(node.type==='task'&&node.title==='Describe the result'?__svLocaleText("surface.describe_result",null,node.title):(node.title || type.title))}</b>${node.type==='text'&&status==='COMPLETED'&&String(node.output?.value||'').trim()?`<button type="button" data-grid-copy-text aria-label="Copy generated text" title="Copy generated text" data-i18n-attrs="{&quot;title&quot;:&quot;wf.copy_text&quot;,&quot;aria-label&quot;:&quot;wf.copy_text&quot;}">${generationActionIcon('copy')}</button>`:''}${gridNodeDownloadButton(node,status)}<button type="button" data-grid-expand-text aria-label="Развернуть редактор" title="Развернуть текст" data-i18n-attrs="{&quot;title&quot;:&quot;editor.expand_text&quot;,&quot;aria-label&quot;:&quot;studio.expand_editor&quot;}">↗</button><button type="button" data-grid-delete aria-label="Удалить" data-i18n-attrs="{&quot;aria-label&quot;:&quot;common.delete&quot;}">×</button></header>
         <div class="studio-grid-node-body">${gridNodeSettingsHtml(node)}${gridNodeInputSummary(node)}${gridNodeAttachmentsHtml(node)}<textarea data-grid-prompt placeholder="${gridEscape(type.placeholder)}">${gridEscape(visiblePrompt)}</textarea><div class="studio-grid-node-result">${preview}</div></div></div>
-        <footer class="studio-grid-node-footer"><div class="studio-grid-node-meta"><span class="studio-grid-node-status">${gridEscape(status)}</span>${node.estimated_cost&&node.estimated_cost.credits===null?`<span class="studio-grid-node-cost studio-grid-node-cost-unknown" title="Не удалось оценить стоимость">? ⚡</span>`:(node.estimated_cost?.credits?`<span class="studio-grid-node-cost">${Number(node.estimated_cost.credits)} ⚡</span>`:'')}</div>${node.type==='task'?`<button type="button" data-grid-build${studioGridPlannerRunning?' disabled':''}>${studioGridPlannerRunning?'Building…':'Build intelligent chain'}</button>`:node.type==='text'?`<button type="button" data-grid-build${studioGridPlannerRunning?' disabled':''}>Build chain</button><button type="button" data-grid-run${status==='RUNNING'?' disabled':''}>${status==='FAILED'?'Повторить':'Запустить'}</button>`:`<button type="button" data-grid-run${status==='RUNNING'?' disabled':''}>${status==='FAILED'?'Повторить':'Запустить'}</button>`}<button type="button" data-grid-more aria-label="Действия">•••</button></footer><span class="studio-grid-node-rim" aria-hidden="true"></span></div>
+        <footer class="studio-grid-node-footer"><div class="studio-grid-node-meta"><span class="studio-grid-node-status" data-i18n-lookup="[0]">${gridEscape(__svLocaleText(({IDLE:"ui.5f20087f97ad7446",READY:"ui.5f20087f97ad7446",WAITING:"ui.0c29e8c67fafba7f",RUNNING:"generating",COMPLETED:"tools.completed",FAILED:"tools.failed",CANCELLED:"tools.cancelled"})[status]||status,null,status))}</span>${node.estimated_cost&&node.estimated_cost.credits===null?`<span class="studio-grid-node-cost studio-grid-node-cost-unknown" title="Не удалось оценить стоимость" data-i18n-attrs="{&quot;title&quot;:&quot;feedback.estimate_cost&quot;}">? ⚡</span>`:(node.estimated_cost?.credits?`<span class="studio-grid-node-cost">${Number(node.estimated_cost.credits)} ⚡</span>`:'')}</div>${node.type==='task'?`<button type="button" data-grid-build${studioGridPlannerRunning?' disabled':''} data-i18n-lookup="[0]">${studioGridPlannerRunning?__svLocaleText("nav.building",null,"Building…"):__svLocaleText("actionmore.intelligent_chain",null,"Build intelligent chain")}</button>`:node.type==='text'?`<button type="button" data-grid-build${studioGridPlannerRunning?' disabled':''} data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;guide.build_workflow&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Build chain</button><button type="button" data-grid-run${status==='RUNNING'?' disabled':''} data-i18n-lookup="[0]">${status==='FAILED'?__svLocaleText("common.retry",null,"Повторить"):__svLocaleText("wf.run",null,"Запустить")}</button>`:`<button type="button" data-grid-run${status==='RUNNING'?' disabled':''} data-i18n-lookup="[0]">${status==='FAILED'?__svLocaleText("common.retry",null,"Повторить"):__svLocaleText("wf.run",null,"Запустить")}</button>`}<button type="button" data-grid-more aria-label="Действия" data-i18n-attrs="{&quot;aria-label&quot;:&quot;flow.actions&quot;}">•••</button></footer><span class="studio-grid-node-rim" aria-hidden="true"></span></div>
       </article>`;
     }).join('');
     const workflowButton=document.getElementById('studioGridRunWorkflow');
-    if(workflowButton){const running=state.workflow?.status==='RUNNING'||state.workflow?.status==='STOPPING';workflowButton.textContent=running?'Остановить цепочку':'Запустить цепочку';workflowButton.classList.toggle('running',running)}
+    if(workflowButton){const running=state.workflow?.status==='RUNNING'||state.workflow?.status==='STOPPING';__svLocaleAssign(workflowButton,"textContent",()=>(running?__svLocaleText("surface.stop_chain",null,"Остановить цепочку"):__svLocaleText("wf.run_workflow",null,"Запустить цепочку")));workflowButton.classList.toggle('running',running)}
     const sideRun=document.getElementById('studioGridSideRun');
-    if(sideRun){const running=state.workflow?.status==='RUNNING'||state.workflow?.status==='STOPPING';sideRun.classList.toggle('running',running);const icon=sideRun.querySelector('i'),label=sideRun.querySelector('span');if(icon)icon.textContent=running?'■':'▷';if(label)label.textContent=running?'Стоп':'Запустить'}
+    if(sideRun){const running=state.workflow?.status==='RUNNING'||state.workflow?.status==='STOPPING';sideRun.classList.toggle('running',running);const icon=sideRun.querySelector('i'),label=sideRun.querySelector('span');if(icon)icon.textContent=running?'■':'▷';if(label)__svLocaleAssign(label,"textContent",()=>(running?__svLocaleText("copy.stop",null,"Стоп"):__svLocaleText("wf.run",null,"Запустить")))}
     applyStudioGridTransform();
     renderStudioGridEdges();
     if(studioGridPendingConnection)updateStudioGridConnectionHighlights();
@@ -30823,7 +30416,7 @@ async function waitGenerationJob(jobId, options) {
     const state=loadStudioGridState(),node=state.nodes.find(item=>item.id===id),modal=document.getElementById('studioGridTextEditor'),input=document.getElementById('studioGridTextEditorInput'),title=document.getElementById('studioGridTextEditorTitle');
     if(!node||!modal||!input)return;
     const inline=document.querySelector(`[data-grid-id="${CSS.escape(id)}"] [data-grid-prompt]`);
-    studioGridTextEditorNodeId=id;input.value=inline?.value??node.prompt??'';if(title)title.textContent=node.title||GRID_TYPES[node.type]?.title||'Редактирование текста';modal.hidden=false;document.body.classList.add('studio-grid-editor-open');requestAnimationFrame(()=>{input.focus();input.setSelectionRange(input.value.length,input.value.length)});
+    studioGridTextEditorNodeId=id;input.value=inline?.value??node.prompt??'';if(title)__svLocaleAssign(title,"textContent",()=>(node.title||GRID_TYPES[node.type]?.title||__svLocaleText("wf.edit_text",null,"Редактирование текста")));modal.hidden=false;document.body.classList.add('studio-grid-editor-open');requestAnimationFrame(()=>{input.focus();input.setSelectionRange(input.value.length,input.value.length)});
   }
   function closeStudioGridTextEditor(){const modal=document.getElementById('studioGridTextEditor');if(modal)modal.hidden=true;document.body.classList.remove('studio-grid-editor-open');studioGridTextEditorNodeId=''}
   function saveStudioGridTextEditor(){const node=loadStudioGridState().nodes.find(item=>item.id===studioGridTextEditorNodeId),input=document.getElementById('studioGridTextEditorInput');if(!node||!input){closeStudioGridTextEditor();return}const changed=node.prompt!==input.value;node.prompt=input.value;if(changed){node.status=node.type==='task'?'IDLE':'READY';node.output=node.type==='task'?null:node.output;markStudioGridDownstreamStale(node.id)}saveStudioGridState();renderStudioGrid();closeStudioGridTextEditor()}
@@ -30863,14 +30456,14 @@ async function waitGenerationJob(jobId, options) {
     panel=document.createElement('div');panel.id='studioGridReferencePanel';panel.className='upload-panel-backdrop grid-ref-panel';
     panel.addEventListener('click',event=>{if(event.target===panel)closeStudioGridReferencePanel()});
     panel.innerHTML=`<div class="upload-panel-card grid-ref-card" onclick="event.stopPropagation()">
-        <button class="upload-panel-close" type="button" aria-label="Закрыть" onclick="SYLVEX.closeStudioGridReferencePanel(event)">×</button>
-        <div class="grid-ref-tabs" role="tablist" aria-label="Референсы"></div>
+        <button class="upload-panel-close" type="button" aria-label="Закрыть" onclick="SYLVEX.closeStudioGridReferencePanel(event)" data-i18n-attrs="{&quot;aria-label&quot;:&quot;close&quot;}">×</button>
+        <div class="grid-ref-tabs" role="tablist" aria-label="Референсы" data-i18n-attrs="{&quot;aria-label&quot;:&quot;tools.references&quot;}"></div>
         <div class="upload-panel-body">
           <div class="upload-panel-half upload-panel-generated"><div id="studioGridReferenceGrid" class="upload-generated-grid grid-ref-grid"></div></div>
           <div class="upload-panel-half upload-panel-actions"><div class="upload-photo-grid empty">
             <button class="upload-photo-center-btn" type="button" onclick="SYLVEX.uploadStudioGridReferenceFile(event)">
               <span class="upload-photo-center-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4M7 9l5-5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-              <span class="upload-photo-center-title">Загрузить файл</span>
+              <span class="upload-photo-center-title" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;att_file&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Загрузить файл</span>
               <span class="upload-photo-center-sub" id="studioGridReferenceUploadHint"></span>
             </button>
           </div></div>
@@ -30881,17 +30474,17 @@ async function waitGenerationJob(jobId, options) {
   function renderStudioGridReferencePanel(){
     const panel=document.getElementById('studioGridReferencePanel');if(!panel)return;
     const tabs=[['history','История'],['character','Персонажи'],['object','Объекты']].filter(([key])=>!studioGridReferenceTabs||studioGridReferenceTabs.includes(key));
-    panel.querySelector('.grid-ref-tabs').innerHTML=tabs.map(([key,label])=>`<button type="button" role="tab" aria-selected="${studioGridReferenceTab===key}" class="${studioGridReferenceTab===key?'active':''}" onclick="SYLVEX.setStudioGridReferenceTab(event,'${key}')">${label}</button>`).join('');
-    const hint=document.getElementById('studioGridReferenceUploadHint');if(hint)hint.textContent=studioGridMediaReferenceId||!studioGridMediaNodeId?'Фото с устройства':'Фото, видео, аудио или документ';
+    panel.querySelector('.grid-ref-tabs').innerHTML=tabs.map(([key,label])=>`<button type="button" role="tab" data-i18n-lookup="[0]" aria-selected="${studioGridReferenceTab===key}" class="${studioGridReferenceTab===key?'active':''}" onclick="SYLVEX.setStudioGridReferenceTab(event,'${key}')">${label}</button>`).join('');
+    const hint=document.getElementById('studioGridReferenceUploadHint');if(hint)__svLocaleAssign(hint,"textContent",()=>(studioGridMediaReferenceId||!studioGridMediaNodeId?__svLocaleText("surface.photo_from_device",null,"Фото с устройства"):__svLocaleText("ui.a6099179abd65364",null,"Фото, видео, аудио или документ")));
     const grid=document.getElementById('studioGridReferenceGrid');if(!grid)return;
     if(studioGridReferenceTab==='history'){
       const items=getGeneratedPhotoHistoryItems().map(entry=>normalizeGeneratedImageItem(entry)).filter(item=>item&&item.url);
-      grid.innerHTML=items.length?items.map(item=>`<button class="upload-generated-thumb" type="button" onclick="SYLVEX.pickStudioGridReference(event,'history','${S.escapeHtml(item.url)}')"><img src="${S.escapeHtml(item.thumb||item.url)}" alt="" loading="lazy" decoding="async"></button>`).join(''):'<div class="upload-panel-empty">Пока нет сгенерированных фото</div>';
+      grid.innerHTML=items.length?items.map(item=>`<button class="upload-generated-thumb" type="button" onclick="SYLVEX.pickStudioGridReference(event,'history','${S.escapeHtml(item.url)}')"><img src="${S.escapeHtml(item.thumb||item.url)}" alt="" loading="lazy" decoding="async"></button>`).join(''):"<div class=\"upload-panel-empty\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.91e7ae6315fdc97d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пока нет сгенерированных фото</div>";
       return;
     }
     const isCharacter=studioGridReferenceTab==='character';
     const items=(isCharacter?imageCharacters():imageObjects()).map(normalizeVisualItem).filter(Boolean);
-    const create=`<button class="upload-generated-thumb grid-ref-create" type="button" onclick="SYLVEX.openVisualCreateModal(event,'${isCharacter?'character':'object'}')"><span aria-hidden="true">+</span><b>${isCharacter?'Новый персонаж':'Новый объект'}</b></button>`;
+    const create=`<button class="upload-generated-thumb grid-ref-create" type="button" onclick="SYLVEX.openVisualCreateModal(event,'${isCharacter?'character':'object'}')"><span aria-hidden="true">+</span><b data-i18n-lookup="[0]">${isCharacter?__svLocaleText("wf.new_character",null,"Новый персонаж"):__svLocaleText("wf.new_object",null,"Новый объект")}</b></button>`;
     grid.innerHTML=create+items.map(item=>{const preview=visualPreviewUrl(item);const pending=isCharacter?characterCardPendingStatus(item):objectCardPendingStatus(item);return `<button class="upload-generated-thumb grid-ref-visual" type="button" ${pending||!preview?'disabled':''} onclick="SYLVEX.pickStudioGridReference(event,'${isCharacter?'character':'object'}','${S.escapeHtml(item.id)}')">${preview?`<img src="${S.escapeHtml(preview)}" alt="" loading="lazy" decoding="async">`:''}<b>${S.escapeHtml(item.name||item.label||'')}</b></button>`}).join('');
   }
   function setStudioGridReferenceTab(e,tab){if(e){e.preventDefault();e.stopPropagation()}studioGridReferenceTab=(studioGridReferenceTabs||['history','character','object']).includes(tab)?tab:'history';renderStudioGridReferencePanel()}
@@ -30907,12 +30500,12 @@ async function waitGenerationJob(jobId, options) {
     closeStudioGridReferencePanel();
     if(referenceId){setStudioGridReferenceAttachment(node,referenceId,item)}
     else{node.attachments=Array.isArray(node.attachments)?node.attachments:[];if(node.type==='task')item.reference_id=`task_upload_${node.attachments.length+1}`;node.attachments.push(item);node.status=node.type==='task'?'IDLE':'READY';saveStudioGridState();renderStudioGrid()}
-    studioGridMediaNodeId='';studioGridMediaReferenceId='';toast('Референс добавлен');
+    studioGridMediaNodeId='';studioGridMediaReferenceId='';toast(__svLocaleText("surface.reference_added",null,"Референс добавлен"));
   }
   function uploadStudioGridReferenceFile(e){if(e){e.preventDefault();e.stopPropagation()}if(catalogReferenceResolve){
       const input=document.createElement('input');input.type='file';input.accept='image/*';
       input.addEventListener('cancel',()=>finishCatalogReferencePicker(null),{once:true});
-      input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await uploadProStudioMediaFile(file,'image');finishCatalogReferencePicker({url,kind:'image',name:file.name});}catch(error){toast(error?.message||'Could not upload image');finishCatalogReferencePicker(null);}},{once:true});
+      input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const url=await uploadProStudioMediaFile(file,'image');finishCatalogReferencePicker({url,kind:'image',name:file.name});}catch(error){toast(__svLocaleError(error?.message)||__svLocaleText("feedback.upload_image",null,"Could not upload image"));finishCatalogReferencePicker(null);}},{once:true});
       input.click();return;
     }closeStudioGridReferencePanel();const input=document.getElementById('studioGridMediaInput');if(input){input.value='';input.multiple=!studioGridMediaReferenceId;input.accept=studioGridMediaReferenceId?'image/*':'image/*,video/*,audio/*,.pdf,.txt,.doc,.docx';input.click()}}
   function setStudioGridReferenceAttachment(node,referenceId,item){
@@ -30923,13 +30516,13 @@ async function waitGenerationJob(jobId, options) {
     node.status='WAITING';saveStudioGridState();renderStudioGrid();
   }
   function clearStudioGridReference(nodeId,referenceId,skip=false){const node=loadStudioGridState().nodes.find(item=>item.id===nodeId);if(!node)return;node.attachments=(node.attachments||[]).filter(item=>item.reference_id!==referenceId);const request=(node.output?.requests||[]).find(item=>item.id===referenceId);if(request)request.skipped=!!skip;node.status='WAITING';saveStudioGridState();renderStudioGrid()}
-  async function onStudioGridMediaFiles(event){const files=[...(event?.target?.files||[])],node=loadStudioGridState().nodes.find(item=>item.id===studioGridMediaNodeId),referenceId=studioGridMediaReferenceId;if(!node||!files.length)return;node.attachments=Array.isArray(node.attachments)?node.attachments:[];for(const file of (referenceId?files.slice(0,1):files)){const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'document';try{const url=await uploadProStudioMediaFile(file,kind),item={url,kind,name:file.name,mime:file.type};if(referenceId)setStudioGridReferenceAttachment(node,referenceId,item);else{if(node.type==='task')item.reference_id=`task_upload_${node.attachments.length+1}`;node.attachments.push(item)}}catch(error){toast(error?.message||`Could not upload ${file.name}`)}}node.status=referenceId?'WAITING':(node.type==='task'?'IDLE':'READY');saveStudioGridState();renderStudioGrid();studioGridMediaNodeId='';studioGridMediaReferenceId='';toast('References added')}
+  async function onStudioGridMediaFiles(event){const files=[...(event?.target?.files||[])],node=loadStudioGridState().nodes.find(item=>item.id===studioGridMediaNodeId),referenceId=studioGridMediaReferenceId;if(!node||!files.length)return;node.attachments=Array.isArray(node.attachments)?node.attachments:[];for(const file of (referenceId?files.slice(0,1):files)){const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'document';try{const url=await uploadProStudioMediaFile(file,kind),item={url,kind,name:file.name,mime:file.type};if(referenceId)setStudioGridReferenceAttachment(node,referenceId,item);else{if(node.type==='task')item.reference_id=`task_upload_${node.attachments.length+1}`;node.attachments.push(item)}}catch(error){toast(__svLocaleError(error?.message)||__svLocaleText("feedback.upload_value",{value0:(file.name)},"Could not upload {value0}"))}}node.status=referenceId?'WAITING':(node.type==='task'?'IDLE':'READY');saveStudioGridState();renderStudioGrid();studioGridMediaNodeId='';studioGridMediaReferenceId='';toast(__svLocaleText("editor.references_added",null,"References added"))}
   function removeStudioGridMedia(id,index){const node=loadStudioGridState().nodes.find(item=>item.id===id);if(!node||!Array.isArray(node.attachments))return;node.attachments.splice(Number(index),1);node.status=node.type==='task'?'IDLE':'READY';saveStudioGridState();renderStudioGrid()}
 
-  function duplicateStudioGridNode(id) { const state=loadStudioGridState(),source=state.nodes.find(node=>node.id===id);if(!source)return;const copy=JSON.parse(JSON.stringify(source)),mobile=window.matchMedia('(max-width:700px)').matches;copy.id=`grid_${copy.type}_${Date.now()}`;copy.x=Number(copy.x)+(mobile?0:34);copy.y=Number(copy.y)+(mobile?330:34);copy.title=(copy.title||GRID_TYPES[copy.type].title)+' — копия';copy.status='IDLE';copy.output=null;copy.generation_id='';copy.request_id='';copy.error='';copy.started_at='';copy.completed_at='';copy.results=[];copy.result_versions=[];copy.selectedResultVersion=null;state.nodes.push(copy);studioGridSelectedIds=new Set([copy.id]);saveStudioGridState();renderStudioGrid();if(mobile)requestAnimationFrame(resetStudioGridView) }
+  function duplicateStudioGridNode(id) { const state=loadStudioGridState(),source=state.nodes.find(node=>node.id===id);if(!source)return;const copy=JSON.parse(JSON.stringify(source)),mobile=window.matchMedia('(max-width:700px)').matches;copy.id=`grid_${copy.type}_${Date.now()}`;copy.x=Number(copy.x)+(mobile?0:34);copy.y=Number(copy.y)+(mobile?330:34);__svLocaleAssign(copy,"title",()=>((copy.title||GRID_TYPES[copy.type].title)+__svLocaleText("nav.copy_suffix",null," — копия")));copy.status='IDLE';copy.output=null;copy.generation_id='';copy.request_id='';copy.error='';copy.started_at='';copy.completed_at='';copy.results=[];copy.result_versions=[];copy.selectedResultVersion=null;state.nodes.push(copy);studioGridSelectedIds=new Set([copy.id]);saveStudioGridState();renderStudioGrid();if(mobile)requestAnimationFrame(resetStudioGridView) }
 
   async function copyStudioGridTextResult(id){
-    const node=loadStudioGridState().nodes.find(item=>item.id===id),text=String(node?.output?.value||'');if(!text){toast('No generated text to copy');return}let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);copied=true}}catch(_){}if(!copied)try{const input=document.createElement('textarea');input.value=text;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();copied=document.execCommand('copy');input.remove()}catch(_){}if(!copied)toast('Could not copy text')
+    const node=loadStudioGridState().nodes.find(item=>item.id===id),text=String(node?.output?.value||'');if(!text){toast(__svLocaleText("editor_notice.no_text_copy",null,"No generated text to copy"));return}let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);copied=true}}catch(_){}if(!copied)try{const input=document.createElement('textarea');input.value=text;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();copied=document.execCommand('copy');input.remove()}catch(_){}if(!copied)toast(__svLocaleText("feedback.copy_text",null,"Could not copy text"))
   }
 
   function disconnectStudioGridEdge(edgeId){
@@ -30940,7 +30533,7 @@ async function waitGenerationJob(jobId, options) {
 
   function gridConnectionCreatesCycle(fromId,toId){const state=loadStudioGridState(),queue=[toId],seen=new Set();while(queue.length){const current=queue.shift();if(current===fromId)return true;if(seen.has(current))continue;seen.add(current);state.edges.filter(edge=>edge.from===current).forEach(edge=>queue.push(edge.to))}return false}
 
-  function connectStudioGridNodes(fromId,fromPort,toId,toPort,fromSide='right',toSide='left'){const state=loadStudioGridState(),from=state.nodes.find(n=>n.id===fromId),to=state.nodes.find(n=>n.id===toId);if(!gridConnectionCompatible(from,fromPort,to,toPort)){toast('Этот вход несовместим с выбранным блоком');return false}if(gridConnectionCreatesCycle(fromId,toId)){toast('Соединение создаёт цикл и нарушает последовательность');return false}if(to.type==='task'){toast('Задача всегда является первым блоком');return false}const multi=(to.type==='montage'&&['video','audio'].includes(toPort))||(['image','video'].includes(to.type)&&toPort==='image');if(state.edges.some(edge=>edge.from===fromId&&edge.to===toId&&edge.fromPort===fromPort&&edge.toPort===toPort))return true;if(!multi)state.edges=state.edges.filter(edge=>!(edge.to===toId&&edge.toPort===toPort));state.edges.push({id:'edge_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),from:fromId,fromPort,to:toId,toPort,fromSide,toSide,source_node_id:fromId,source_output:fromPort,target_node_id:toId,target_input:toPort,data_type:fromPort,dataType:fromPort});const inputs=resolveGridNodeInputs(toId);reconcileGridVideoMode(to,inputs);if(to.status!=='RUNNING')to.status='READY';markStudioGridDownstreamStale(toId);saveStudioGridState();renderStudioGrid();return true}
+  function connectStudioGridNodes(fromId,fromPort,toId,toPort,fromSide='right',toSide='left'){const state=loadStudioGridState(),from=state.nodes.find(n=>n.id===fromId),to=state.nodes.find(n=>n.id===toId);if(!gridConnectionCompatible(from,fromPort,to,toPort)){toast(__svLocaleText("ui.71e2bfcf5256a68b",null,"Этот вход несовместим с выбранным блоком"));return false}if(gridConnectionCreatesCycle(fromId,toId)){toast(__svLocaleText("ui.63d686d6f98d49cc",null,"Соединение создаёт цикл и нарушает последовательность"));return false}if(to.type==='task'){toast(__svLocaleText("ui.79e77a580eac6c49",null,"Задача всегда является первым блоком"));return false}const multi=(to.type==='montage'&&['video','audio'].includes(toPort))||(['image','video'].includes(to.type)&&toPort==='image');if(state.edges.some(edge=>edge.from===fromId&&edge.to===toId&&edge.fromPort===fromPort&&edge.toPort===toPort))return true;if(!multi)state.edges=state.edges.filter(edge=>!(edge.to===toId&&edge.toPort===toPort));state.edges.push({id:'edge_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),from:fromId,fromPort,to:toId,toPort,fromSide,toSide,source_node_id:fromId,source_output:fromPort,target_node_id:toId,target_input:toPort,data_type:fromPort,dataType:fromPort});const inputs=resolveGridNodeInputs(toId);reconcileGridVideoMode(to,inputs);if(to.status!=='RUNNING')to.status='READY';markStudioGridDownstreamStale(toId);saveStudioGridState();renderStudioGrid();return true}
 
   function markStudioGridDownstreamStale(sourceId,state=loadStudioGridState()){const direct=new Set(state.edges.filter(edge=>edge.from===sourceId).map(edge=>edge.to)),queue=[sourceId],seen=new Set(queue);while(queue.length){const current=queue.shift();state.edges.filter(edge=>edge.from===current).forEach(edge=>{if(seen.has(edge.to))return;seen.add(edge.to);queue.push(edge.to);const node=state.nodes.find(item=>item.id===edge.to);if(node&&node.status!=='RUNNING')node.status='READY'})}direct.forEach(id=>{const node=state.nodes.find(item=>item.id===id);if(node){const inputs=resolveGridNodeInputs(id,state);reconcileGridVideoMode(node,inputs)}})}
 
@@ -31036,12 +30629,12 @@ async function waitGenerationJob(jobId, options) {
     created.filter(node=>['image','video','music','voice'].includes(node.type)&&state.edges.some(edge=>edge.to===node.id&&edge.fromPort==='text'&&['text','lyrics'].includes(edge.toPort))).forEach(node=>{node.prompt=''});
     const incoming=new Set(state.edges.filter(edge=>created.some(node=>node.id===edge.to)).map(edge=>edge.to));created.filter(node=>!incoming.has(node.id)&&node.type==='text').forEach(node=>addEdge(source.id,source.type==='task'?'task':'text',node.id,source.type==='task'?'task':'text'));
     source.status='COMPLETED';source.output={type:'plan',value:String(plan.summary||`Created ${created.length} production nodes`)};source.error='';source.pending_plan=null;source.completed_at=new Date().toISOString();if(plan.title&&studioGridTitleIsTemporary(state.title))state.title=plan.title;
-    saveStudioGridState();autoLayoutStudioGrid();toast('Production chain is ready — review it or launch the workflow');
+    saveStudioGridState();autoLayoutStudioGrid();toast(__svLocaleText("ui.ae2deb14b2b903db",null,"Production chain is ready — review it or launch the workflow"));
   }
   async function buildStudioGridWorkflow(id) {
     if(studioGridPlannerRunning)return;
     const state=loadStudioGridState(),source=state.nodes.find(node=>node.id===id&&(node.type==='task'||node.type==='text')),brief=String(source?.prompt||source?.output?.value||'').trim();
-    if(!source||!brief){toast('Сначала опишите задачу');return}
+    if(!source||!brief){toast(__svLocaleText("public.describe_first",null,"Сначала опишите задачу"));return}
     if(studioGridTitleIsTemporary(state.title))state.title=brief.replace(/\s+/g,' ').trim().slice(0,120);
     studioGridPlannerRunning=true;source.status='RUNNING';source.error='';source.output=null;(source.attachments||[]).forEach((item,index)=>{if(!item.reference_id)item.reference_id=`task_upload_${index+1}`});source.planner_request_id=source.planner_request_id||`grid_plan_${state.projectId}_${source.id}_${Date.now().toString(36)}`;saveStudioGridState();renderStudioGrid();
     try{
@@ -31231,7 +30824,7 @@ async function waitGenerationJob(jobId, options) {
       // server-side inside executeGridNodeRequest (402 handling below), so
       // this never lets an unaffordable run through unchecked, it only
       // means the client couldn't warn about it in advance.
-      if(estimatedCost===null&&!options.workflow)toast('Не удалось оценить стоимость узла — запуск на свой риск');
+      if(estimatedCost===null&&!options.workflow)toast(__svLocaleText("wfmore.node_estimate",null,"Не удалось оценить стоимость узла — запуск на свой риск"));
       // Clear any output from a previous run before starting - a stale
       // success (or nothing at all, if this is a first run) must never be
       // readable as "current" by a downstream node or by the preview while
@@ -31280,10 +30873,10 @@ async function waitGenerationJob(jobId, options) {
     if (guestNeedsAccount('create')) return;
     const state=loadStudioGridState();
     if(studioGridWorkflowRuns.has(state.projectId)){state.workflow.stop_requested=true;state.workflow.status='STOPPING';saveStudioGridState(state);renderStudioGrid();return}
-    const order=gridTopologicalOrder();if(!order){toast('В цепочке обнаружен цикл');return}
+    const order=gridTopologicalOrder();if(!order){toast(__svLocaleText("editor_notice.cycle",null,"В цепочке обнаружен цикл"));return}
     state.workflow={status:'RUNNING',started_at:new Date().toISOString(),completed_at:'',stop_requested:false};saveStudioGridState(state);renderStudioGrid();
     const workflowRun=(async()=>{
-      const estimatedTotal=await estimateGridWorkflowCost(state);if(estimatedTotal===null)toast('⚠️ Не удалось оценить стоимость части узлов — запуск на свой риск');
+      const estimatedTotal=await estimateGridWorkflowCost(state);if(estimatedTotal===null)toast(__svLocaleText("ui.d1a874869c64167b",null,"⚠️ Не удалось оценить стоимость части узлов — запуск на свой риск"));
       const pending=new Set(order.filter(id=>{const node=state.nodes.find(item=>item.id===id);return node&&node.type!=='task'&&node.status!=='COMPLETED'})),active=new Map(),maxParallel=3;
       studioGridNodeRuns.forEach((promise,id)=>{if(pending.has(id)){active.set(id,Promise.resolve(promise).then(()=>id));pending.delete(id)}});
       while(pending.size||active.size){
@@ -31302,7 +30895,7 @@ async function waitGenerationJob(jobId, options) {
         if(!launched&&pending.size){pending.forEach(id=>{const node=state.nodes.find(item=>item.id===id);if(node){node.status='WAITING';node.error='Ожидание незавершённых зависимостей'}});saveStudioGridState(state);renderStudioGrid();break}
       }
       if(state.workflow.stop_requested)state.nodes.filter(node=>node.type!=='task'&&['IDLE','READY','WAITING'].includes(node.status)).forEach(node=>{node.status='CANCELLED';node.error='Цепочка остановлена'});
-      const unfinished=state.nodes.some(node=>node.type!=='task'&&['FAILED','WAITING','CANCELLED'].includes(node.status));state.workflow.status=state.workflow.stop_requested?'CANCELLED':(unfinished?'FAILED':'COMPLETED');state.workflow.completed_at=new Date().toISOString();saveStudioGridState(state);renderStudioGrid();toast(state.workflow.status==='COMPLETED'?'Цепочка завершена':state.workflow.status==='FAILED'?'Цепочка завершена с ошибками':'Цепочка остановлена')
+      const unfinished=state.nodes.some(node=>node.type!=='task'&&['FAILED','WAITING','CANCELLED'].includes(node.status));state.workflow.status=state.workflow.stop_requested?'CANCELLED':(unfinished?'FAILED':'COMPLETED');state.workflow.completed_at=new Date().toISOString();saveStudioGridState(state);renderStudioGrid();toast(state.workflow.status==='COMPLETED'?__svLocaleText("surface.chain_complete",null,"Цепочка завершена"):state.workflow.status==='FAILED'?__svLocaleText("status.chain_errors",null,"Цепочка завершена с ошибками"):__svLocaleText("wf.workflow_stopped",null,"Цепочка остановлена"))
     })().finally(()=>{studioGridWorkflowRuns.delete(state.projectId)});
     studioGridWorkflowRuns.set(state.projectId,workflowRun);
     return workflowRun;
@@ -31361,7 +30954,7 @@ async function waitGenerationJob(jobId, options) {
         if(event.target.closest('[data-grid-pick-version]')){selectStudioGridResultVersion(id,event.target.closest('[data-grid-pick-version]').dataset.gridPickVersion);return}
         if(event.target.closest('[data-grid-pick-result]')){const node=loadStudioGridState().nodes.find(item=>item.id===id),index=Number(event.target.closest('[data-grid-pick-result]').dataset.gridPickResult);if(node?.output?.type==='image'&&node.output.items[index]){const item=node.output.items[index],urls=node.output.items.map(result=>result.url||result.preview_url).filter(Boolean);node.output.selected_index=index;const selected=node.result_versions?.[Number(node.selectedResultVersion)];if(selected?.type==='image')selected.selected_index=index;markStudioGridDownstreamStale(id);saveStudioGridState();openImageViewer(event,item.url||item.preview_url,urls,{jobId:node.generation_id||item.generation_id||'',gridProjectId:loadStudioGridState().projectId,gridNodeId:node.id});renderStudioGrid()}return}
         if(event.target.closest('[data-grid-preview]')){const node=loadStudioGridState().nodes.find(item=>item.id===id);if(node?.output?.url)openStudioGridVideoViewer(node.output.url,node.generation_id||node.output.generation_id||'',node.id);return}
-        if (event.target.closest('[data-grid-more]')) { const rect=event.target.closest('[data-grid-more]').getBoundingClientRect();showStudioGridContext(rect.left,rect.bottom+5,null);const menu=document.getElementById('studioGridContext');menu.innerHTML=`<button data-grid-node-action="duplicate" data-grid-node-id="${gridEscape(id)}">Дублировать</button><button data-grid-node-action="lock" data-grid-node-id="${gridEscape(id)}">${loadStudioGridState().nodes.find(n=>n.id===id)?.position_locked?'Разблокировать позицию':'Закрепить позицию'}</button><button data-grid-node-action="open" data-grid-node-id="${gridEscape(id)}">Открыть в ProStudio</button>`;placeStudioGridContext(menu,Math.round(rect.right-168),rect.bottom+5,rect.top);return}
+        if (event.target.closest('[data-grid-more]')) { const rect=event.target.closest('[data-grid-more]').getBoundingClientRect();showStudioGridContext(rect.left,rect.bottom+5,null);const menu=document.getElementById('studioGridContext');menu.innerHTML=`<button data-grid-node-action="duplicate" data-grid-node-id="${gridEscape(id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;tools.duplicate&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Дублировать</button><button data-grid-node-action="lock" data-grid-node-id="${gridEscape(id)}" data-i18n-lookup="[0]">${loadStudioGridState().nodes.find(n=>n.id===id)?.position_locked?__svLocaleText("public.unlock_position",null,"Разблокировать позицию"):__svLocaleText("surface.pin_position",null,"Закрепить позицию")}</button><button data-grid-node-action="open" data-grid-node-id="${gridEscape(id)}" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.336edf44f62ed9c7&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Открыть в ProStudio</button>`;placeStudioGridContext(menu,Math.round(rect.right-168),rect.bottom+5,rect.top);return}
         if(event.shiftKey){if(studioGridSelectedIds.has(id))studioGridSelectedIds.delete(id);else studioGridSelectedIds.add(id)}else if(!studioGridSelectedIds.has(id))studioGridSelectedIds=new Set([id]);
         host.querySelectorAll('.studio-grid-node').forEach(item=>item.classList.toggle('selected',studioGridSelectedIds.has(item.dataset.gridId)));
       });
@@ -31438,14 +31031,14 @@ async function waitGenerationJob(jobId, options) {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
     const lang = (window.SYLVEX && window.SYLVEX.getLang && window.SYLVEX.getLang()) || 'en';
-    return d.toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return __svLocaleFormat(d,"toLocaleString",[lang,{ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }]);
   }
   function renderNotifications() {
     const dot = document.getElementById('notifDot');
     const btn = document.getElementById('notifBtn');
     const list = document.getElementById('notifList');
     if (dot) dot.hidden = !notifUnread;
-    if (btn) btn.setAttribute('aria-label', t('notif_title') + (notifUnread ? ` (${notifUnread})` : ''));
+    if (btn) __svLocaleAttr(btn,"aria-label",()=>(t('notif_title') + (notifUnread ? __svLocaleText("ui.239f04bc27977c61",{value0:(notifUnread)}," ({value0})") : '')));
     if (!list) return;
     if (!notifItems.length) { list.innerHTML = `<div class="notif-empty">${S.escapeHtml(t('notif_empty'))}</div>`; return; }
     list.innerHTML = notifItems.map((n) => {
@@ -32134,7 +31727,7 @@ async function waitGenerationJob(jobId, options) {
       }),
     };
     const load=src=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
-    load('js/media.js?v=media-fix-20261030').then(()=>load('js/media-page.js?v=media-layout-20261104')).catch(()=>toast('Could not load Media'));
+    load('js/media.js?v=i18n14-c9a1dbbb5ffc').then(()=>load('js/media-page.js?v=i18n14-177e73be9ce5')).catch(()=>toast(__svLocaleText("wfmore.media_unavailable",null,"Could not load Media")));
   };
 
   S.openVideoTemplatesCatalog = openVideoTemplatesCatalog;

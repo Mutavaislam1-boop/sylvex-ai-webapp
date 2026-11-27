@@ -6,10 +6,14 @@ HTML-страница Mini App. Комментарии подписывают э
 <!DOCTYPE html>
 <html lang="ru" data-theme="dark">
 <head>
+  <script src="/js/locale-catalog.js?v=i18n14-a33150ecea56"></script>
+  <script src="/js/locale.js?v=i18n14-a33150ecea56"></script>
+  <link rel="stylesheet" href="/css/locale.css?v=i18n14-a33150ecea56">
+
   <script src="/js/api-auth.js?v=security-1"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>SYLVEX — HeyGen Voice</title>
+<title data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.19a544cdfa75698f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">SYLVEX — HeyGen Voice</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- ==================================================
 HTML-ЭЛЕМЕНТ: элемент
@@ -25,58 +29,58 @@ HTML-ЭЛЕМЕНТ: элемент
       <div class="brand-logo" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6.5 1-4.7 4.6 1.1 6.4L12 17l-5.9 3 1.1-6.4L2.5 9 9 8z"/></svg>
       </div>
-      <div class="brand-name">SYLVEX</div>
+      <div class="brand-name" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4aab61e2b8a7b57a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">SYLVEX</div>
     </div>
   </header>
 
   <main class="scroll elevenlabs-scroll">
     <section class="payment-hero">
-      <div class="payment-kicker">Озвучка</div>
-      <h1>HeyGen Voice</h1>
-      <p>Выберите Starfish-голос и скорость речи. После сохранения вернитесь в бот и отправьте текст.</p>
+      <div class="payment-kicker" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;cat_voice&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Озвучка</div>
+      <h1 data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.086377c329d04c08&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">HeyGen Voice</h1>
+      <p data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.831a6dcd471f4d8c&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Выберите Starfish-голос и скорость речи. После сохранения вернитесь в бот и отправьте текст.</p>
     </section>
 
     <section class="payment-panel elevenlabs-panel">
       <label class="voice-field">
-        <span>Модель</span>
+        <span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.model&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Модель</span>
         <select id="modelSelect" disabled>
-          <option value="starfish">HeyGen Starfish</option>
+          <option value="starfish" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.bc4c643c9e97b722&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">HeyGen Starfish</option>
         </select>
       </label>
 
       <label class="voice-field">
-        <span>Тип голоса</span>
+        <span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;edit.voice_type&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Тип голоса</span>
         <select id="voiceTypeSelect">
-          <option value="all">Все голоса</option>
-          <option value="male">Мужской</option>
-          <option value="female">Женский</option>
+          <option value="all" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;edit.all_voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Все голоса</option>
+          <option value="male" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;flow.voice_gender_male&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Мужской</option>
+          <option value="female" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;flow.voice_gender_female&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Женский</option>
         </select>
       </label>
 
       <label class="voice-field">
-        <span>Голос</span>
+        <span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;pill_voice&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Голос</span>
         <select id="voiceSelect"></select>
       </label>
 
       <label class="voice-field">
-        <span>Язык</span>
+        <span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;language&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Язык</span>
         <select id="languageSelect">
-          <option value="ru">Русский</option>
-          <option value="en">English</option>
-          <option value="uk">Українська</option>
-          <option value="tr">Türkçe</option>
-          <option value="kk">Қазақша</option>
-          <option value="de">Deutsch</option>
-          <option value="pl">Polski</option>
-          <option value="it">Italiano</option>
-          <option value="fr">Français</option>
-          <option value="ar">العربية</option>
+          <option value="ru" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6da140fdd4be0189&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Русский</option>
+          <option value="en" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ba118bf7fc9c1aed&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">English</option>
+          <option value="uk" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.5d7a83db1991ff96&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Українська</option>
+          <option value="tr" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.0f8b5cb2e84b210d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Türkçe</option>
+          <option value="kk" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.151e02e37b91d1d1&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Қазақша</option>
+          <option value="de" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.801cfe0fa1182664&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Deutsch</option>
+          <option value="pl" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a5989ca14f3485cc&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Polski</option>
+          <option value="it" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.432a99a172ddd26e&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Italiano</option>
+          <option value="fr" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e495d53b967a7b04&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Français</option>
+          <option value="ar" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d274159863057eb5&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">العربية</option>
         </select>
       </label>
 
       <div class="voice-sliders">
         <label class="voice-slider">
-          <span>Скорость <b id="speedValue">1.00</b></span>
+          <span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;tools.speed&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}">Скорость <b id="speedValue">1.00</b></span>
           <input id="speedInput" type="range" min="0.5" max="2" step="0.05" value="1">
         </label>
       </div>
@@ -87,7 +91,7 @@ HTML-ЭЛЕМЕНТ: элемент
         ID используется JavaScript/CSS как точка подключения: saveButton
         CSS-класс задаёт внешний вид и расположение: btn-primary
         =================================================== -->
-        <button class="btn-primary" id="saveButton" type="button">Сохранить</button>
+        <button class="btn-primary" id="saveButton" type="button" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;common.save&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Сохранить</button>
       </div>
     </section>
   </main>
@@ -95,6 +99,6 @@ HTML-ЭЛЕМЕНТ: элемент
 
 <script src="/js/telegram.js"></script>
 <script src="/js/ui.js"></script>
-<script src="/js/heygen-voice.js"></script>
+<script src="/js/heygen-voice.js?v=i18n14-70ee3a82c186"></script>
 </body>
 </html>

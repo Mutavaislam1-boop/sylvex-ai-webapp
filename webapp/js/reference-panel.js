@@ -41,11 +41,7 @@
     var on = state.selected != null && String(item.id) === String(state.selected);
     // A known ratio holds the card's size until the picture loads.
     var ratio = Number(item.ratio) > 0 ? ' style="aspect-ratio:' + Number(item.ratio).toFixed(4) + '"' : '';
-    return '<button type="button" class="ref-panel-card' + (on ? ' is-selected' : '') + '" data-ref-id="' + esc(item.id) + '" aria-pressed="' + on + '"'
-      + (item.title ? ' aria-label="' + esc(item.title) + '"' : '') + '>'
-      + '<span class="ref-panel-frame"' + ratio + '><img src="' + esc(item.image) + '" alt="" loading="lazy" decoding="async"></span>'
-      + (state.kind === 'video' ? '<i class="ref-panel-play" aria-hidden="true"></i>' : '')
-      + '<i class="ref-panel-check" aria-hidden="true">' + CHECK_ICON + '</i></button>';
+    return ("<button type=\"button\" class=\"ref-panel-card"+(on ? ' is-selected' : '')+"\" data-ref-id=\""+(esc(item.id))+"\" aria-pressed=\""+(on)+"\""+(item.title ? ' aria-label="' + esc(item.title) + '"' : '')+"><span class=\"ref-panel-frame\""+(ratio)+"><img src=\""+(esc(item.image))+"\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span>"+(state.kind === 'video' ? '<i class="ref-panel-play" aria-hidden="true"></i>' : '')+"<i class=\"ref-panel-check\" aria-hidden=\"true\">"+(CHECK_ICON)+"</i></button>");
   }
 
   // Masonry: a picture without a known ratio takes its own once loaded.

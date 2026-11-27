@@ -1,3 +1,7 @@
+
+function __svLocaleFormat(value,method,args){var l=globalThis.SylvexLocale;return l&&l.formatValue?l.formatValue(value,method,args):value[method].apply(value,["en"].concat(args.slice(1)));}
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /*
  * Account notices from SYLVEX, shown in the middle of the screen:
  *
@@ -19,32 +23,32 @@
 
   var TEXT = {
     ru: {
-      credits: function (n) { return 'Вам начислено ' + n + ' ' + plural(n, 'кредит', 'кредита', 'кредитов'); },
-      subscription: function (a) { return 'Вам подарена подписка' + (a.plan_label ? ' «' + a.plan_label + '»' : ''); },
-      role: function (a) { return 'Вы в команде SYLVEX'; },
-      roleSub: function (a) { return 'Ваша роль: ' + (a.label || a.role); },
-      days: function (n) { return 'На ' + n + ' ' + plural(n, 'день', 'дня', 'дней'); },
-      until: 'Действует до',
-      from: 'От команды SYLVEX',
-      ok: 'Отлично', next: 'Дальше',
-      reasons: { error_compensation: 'Компенсация ошибки', bonus: 'Бонус', promo: 'Промоакция', gift: 'Подарок', refund: 'Возмещение' },
-      blockedTitle: 'Доступ к аккаунту ограничен',
-      blockedSub: 'Администрация SYLVEX ограничила доступ к генерациям, покупкам и боту для этого аккаунта.',
-      reason: 'Причина', since: 'С', contact: 'Написать в поддержку', signOut: 'Выйти',
+      credits: function (n) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.credits',{n:n}); return 'Вам начислено ' + n + ' ' + plural(n, 'кредит', 'кредита', 'кредитов'); },
+      subscription: function (a) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.subscription',{plan:a.plan_label?': '+a.plan_label:''}); return 'Вам подарена подписка' + (a.plan_label ? ' «' + a.plan_label + '»' : ''); },
+      role: function (a) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.team'); return 'Вы в команде SYLVEX'; },
+      roleSub: function (a) { if (global.SylvexLocale) return localizedRole(a); return 'Ваша роль: ' + (a.label || a.role); },
+      days: function (n) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.days',{n:n}); return 'На ' + n + ' ' + plural(n, 'день', 'дня', 'дней'); },
+      get until(){return __svLocaleText("copy.until",null,"Valid until");},
+      get from(){return __svLocaleText("notice.from",null,"From the SYLVEX team");},
+      get ok(){return __svLocaleText("copy.great",null,"Great");}, get next(){return __svLocaleText("copy.next",null,"Next");},
+      reasons: { get error_compensation(){return __svLocaleText("notice.compensation",null,"Compensation for an error");}, get bonus(){return __svLocaleText("copy.bonus",null,"Bonus");}, get promo(){return __svLocaleText("notice.promotion",null,"Promotion");}, get gift(){return __svLocaleText("copy.gift",null,"Gift");}, get refund(){return __svLocaleText("copy.refund",null,"Refund");} },
+      get blockedTitle(){return __svLocaleText("notice.restricted_title",null,"Access to this account is restricted");},
+      get blockedSub(){return __svLocaleText("notice.restricted_text",null,"The SYLVEX team restricted generations, purchases and the bot for this account.");},
+      get reason(){return __svLocaleText("copy.reason",null,"Reason");}, get since(){return __svLocaleText("copy.since",null,"Since");}, get contact(){return __svLocaleText("support_title",null,"Contact support");}, get signOut(){return __svLocaleText("sign_out",null,"Sign out");},
     },
     en: {
-      credits: function (n) { return 'You received ' + n + ' ' + (n === 1 ? 'credit' : 'credits'); },
-      subscription: function (a) { return 'You received a subscription' + (a.plan_label ? ': ' + a.plan_label : ''); },
-      role: function (a) { return 'You are on the SYLVEX team'; },
-      roleSub: function (a) { return 'Your role: ' + (a.label_en || a.label || a.role); },
-      days: function (n) { return 'For ' + n + ' ' + (n === 1 ? 'day' : 'days'); },
-      until: 'Valid until',
-      from: 'From the SYLVEX team',
-      ok: 'Great', next: 'Next',
-      reasons: { error_compensation: 'Compensation for an error', bonus: 'Bonus', promo: 'Promotion', gift: 'Gift', refund: 'Refund' },
-      blockedTitle: 'Access to this account is restricted',
-      blockedSub: 'The SYLVEX team restricted generations, purchases and the bot for this account.',
-      reason: 'Reason', since: 'Since', contact: 'Contact support', signOut: 'Sign out',
+      credits: function (n) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.credits',{n:n}); return 'You received ' + n + ' ' + (n === 1 ? 'credit' : 'credits'); },
+      subscription: function (a) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.subscription',{plan:a.plan_label?': '+a.plan_label:''}); return 'You received a subscription' + (a.plan_label ? ': ' + a.plan_label : ''); },
+      role: function (a) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.team'); return 'You are on the SYLVEX team'; },
+      roleSub: function (a) { if (global.SylvexLocale) return localizedRole(a); return 'Your role: ' + (a.label_en || a.label || a.role); },
+      days: function (n) { if (global.SylvexLocale) return global.SylvexLocale.t('notice.days',{n:n}); return 'For ' + n + ' ' + (n === 1 ? 'day' : 'days'); },
+      get until(){return __svLocaleText("copy.until",null,"Valid until");},
+      get from(){return __svLocaleText("notice.from",null,"From the SYLVEX team");},
+      get ok(){return __svLocaleText("copy.great",null,"Great");}, get next(){return __svLocaleText("copy.next",null,"Next");},
+      reasons: { get error_compensation(){return __svLocaleText("notice.compensation",null,"Compensation for an error");}, get bonus(){return __svLocaleText("copy.bonus",null,"Bonus");}, get promo(){return __svLocaleText("notice.promotion",null,"Promotion");}, get gift(){return __svLocaleText("copy.gift",null,"Gift");}, get refund(){return __svLocaleText("copy.refund",null,"Refund");} },
+      get blockedTitle(){return __svLocaleText("notice.restricted_title",null,"Access to this account is restricted");},
+      get blockedSub(){return __svLocaleText("notice.restricted_text",null,"The SYLVEX team restricted generations, purchases and the bot for this account.");},
+      get reason(){return __svLocaleText("copy.reason",null,"Reason");}, get since(){return __svLocaleText("copy.since",null,"Since");}, get contact(){return __svLocaleText("support_title",null,"Contact support");}, get signOut(){return __svLocaleText("sign_out",null,"Sign out");},
     },
   };
   // Mini App role labels arrive in Russian; the website shows English ones.
@@ -71,8 +75,14 @@
   function fmtDate(iso, lang) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
-    try { return d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    try { return __svLocaleFormat(d,"toLocaleDateString",[global.SylvexLocale ? global.SylvexLocale.get() : (lang === 'ru' ? 'ru-RU' : 'en-US'),{ day: 'numeric', month: 'long', year: 'numeric' }]); }
     catch (_) { return d.toDateString(); }
+  }
+  function localizedRole(a) {
+    var l=global.SylvexLocale;
+    var label=a.label_en||a.label||a.role;
+    if (['administrator','finance','support','moderator','analyst','read_only'].indexOf(a.role)!==-1) label=l.t('role.'+a.role,null,label);
+    return l.t('notice.role',{role:label});
   }
   function textFor(lang) { return TEXT[lang === 'ru' ? 'ru' : 'en']; }
   function layer(theme, extra) {
@@ -100,15 +110,7 @@
       lines.push(t.roleSub(a));
     }
     var reason = a.reason_code && t.reasons[a.reason_code];
-    return '<div class="sxn-card sxn-award" role="dialog" aria-modal="true" aria-labelledby="sxnTitle">' +
-      '<div class="sxn-burst" aria-hidden="true"></div>' +
-      '<div class="sxn-mark sxn-' + type + '">' + ICON[type] + '</div>' +
-      '<small class="sxn-from">' + esc(t.from) + '</small>' +
-      '<h3 id="sxnTitle">' + esc(title) + '</h3>' +
-      lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') +
-      (reason ? '<span class="sxn-reason">' + esc(reason) + '</span>' : '') +
-      '<button type="button" class="sxn-primary" data-sxn-ok>' + esc(last ? t.ok : t.next) + '</button>' +
-      '</div>';
+    return ("<div class=\"sxn-card sxn-award\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sxnTitle\"><div class=\"sxn-burst\" aria-hidden=\"true\"></div><div class=\"sxn-mark sxn-"+(type)+"\">"+(ICON[type])+"</div><small class=\"sxn-from\">"+(esc(t.from))+"</small><h3 id=\"sxnTitle\">"+(esc(title))+"</h3>"+(lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''))+""+(reason ? '<span class="sxn-reason">' + esc(reason) + '</span>' : '')+"<button type=\"button\" class=\"sxn-primary\" data-sxn-ok>"+(esc(last ? t.ok : t.next))+"</button></div>");
   }
 
   function renderAward() {
@@ -164,15 +166,7 @@
     if (awards) closeAwards();
     if (!blocked) blocked = layer(opts.theme, 'sxn-blocked');
     var since = opts.since ? fmtDate(opts.since, opts.lang) : '';
-    blocked.innerHTML = '<div class="sxn-card" role="alertdialog" aria-modal="true" aria-labelledby="sxnBlockTitle">' +
-      '<div class="sxn-mark sxn-lock">' + ICON.lock + '</div>' +
-      '<h3 id="sxnBlockTitle">' + esc(t.blockedTitle) + '</h3>' +
-      '<p>' + esc(t.blockedSub) + '</p>' +
-      (opts.reason ? '<div class="sxn-detail"><small>' + esc(t.reason) + '</small><b>' + esc(opts.reason) + '</b></div>' : '') +
-      (since ? '<div class="sxn-detail"><small>' + esc(t.since) + '</small><b>' + esc(since) + '</b></div>' : '') +
-      '<button type="button" class="sxn-primary" data-sxn-contact>' + esc(t.contact) + '</button>' +
-      (typeof opts.onSignOut === 'function' ? '<button type="button" class="sxn-quiet" data-sxn-signout>' + esc(t.signOut) + '</button>' : '') +
-      '</div>';
+    blocked.innerHTML = ("<div class=\"sxn-card\" role=\"alertdialog\" aria-modal=\"true\" aria-labelledby=\"sxnBlockTitle\"><div class=\"sxn-mark sxn-lock\">"+(ICON.lock)+"</div><h3 id=\"sxnBlockTitle\">"+(esc(t.blockedTitle))+"</h3><p>"+(esc(t.blockedSub))+"</p>"+(opts.reason ? '<div class="sxn-detail"><small>' + esc(t.reason) + '</small><b>' + esc(opts.reason) + '</b></div>' : '')+""+(since ? '<div class="sxn-detail"><small>' + esc(t.since) + '</small><b>' + esc(since) + '</b></div>' : '')+"<button type=\"button\" class=\"sxn-primary\" data-sxn-contact>"+(esc(t.contact))+"</button>"+(typeof opts.onSignOut === 'function' ? '<button type="button" class="sxn-quiet" data-sxn-signout>' + esc(t.signOut) + '</button>' : '')+"</div>");
     blocked.querySelector('[data-sxn-contact]').addEventListener('click', function () {
       if (typeof opts.onContact === 'function') opts.onContact();
     });

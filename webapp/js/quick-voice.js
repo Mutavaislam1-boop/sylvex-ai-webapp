@@ -1,3 +1,15 @@
+
+function __svLocaleFormat(value,method,args){var l=globalThis.SylvexLocale;return l&&l.formatValue?l.formatValue(value,method,args):value[method].apply(value,["en"].concat(args.slice(1)));}
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleJoinText(key,values,source){return __svLocaleText(key,values,source);}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
+
+function __svLocaleAttr(node,name,read){var l=globalThis.SylvexLocale;if(l&&l.attribute)return l.attribute(node,name,read);node.setAttribute(name,read());}
+
+function __svLocalePhrase(value){var l=globalThis.SylvexLocale;return l?l.staticCopy(value):value;}
 // Quick Access → Voice: dialogue builder.
 // Each block is one turn of the dialogue with its own voice; the colour of a
 // block belongs to its voice. The parent page (cabinet.js) owns the voice
@@ -13,7 +25,7 @@
     root: null,
     voices: [],
     voicesLoaded: false,
-    models: [{ id: 'elevenlabs_eleven_v3', label: 'ElevenLabs Eleven v3', icon: '', audioTags: [] }],
+    models: [{ id: 'elevenlabs_eleven_v3', get label(){return __svLocaleText("ui.57461705f0751e0f",null,"ElevenLabs Eleven v3");}, icon: '', audioTags: [] }],
     modelId: 'elevenlabs_eleven_v3',
     blocks: [],
     selectedKey: '',
@@ -104,66 +116,18 @@
   // ---------------------------------------------------------------- markup
 
   function shell() {
-    return '<div class="qv" id="qv">'
-      + '<section class="qv-main">'
-      + '<button type="button" class="qt-menu-btn" data-qv-history aria-label="История диалогов"><span></span><span></span><span></span></button>'
-      + '<button type="button" class="qv-voices-btn" data-qv-lib-open>Голоса</button>'
-      + '<div class="qv-notice" id="qvNotice" role="status" hidden></div>'
-      + '<div class="qv-board" id="qvBoard"></div>'
-      + '<div class="qv-zoom" id="qvZoom"><button type="button" data-qv-zoom="-1" aria-label="Уменьшить">−</button>'
-      + '<input id="qvZoomRange" type="range" min="' + ZOOM.min + '" max="' + ZOOM.max + '" step="' + ZOOM.step + '" value="100" aria-label="Масштаб рабочей области">'
-      + '<button type="button" data-qv-zoom="1" aria-label="Увеличить">+</button><output id="qvZoomValue">100%</output></div>'
-      + '<div class="qv-cube" id="qvCube" hidden><button type="button" class="qv-cube-face" data-qv-cube aria-label="Блок ввода (перетащите или нажмите, чтобы раскрыть)">' + ICONS.chat + '<i></i></button>'
-      + '<div class="qv-cube-actions"><button type="button" data-qv-expand-composer>' + ICONS.expand + '<span>Раскрыть</span></button>'
-      + '<button type="button" class="is-main" data-qv-generate>' + ICONS.send + '<span>Сгенерировать</span></button></div></div>'
-      + '<div class="qv-bottom">'
-      + '<section class="qv-pb" id="qvComposer"><div class="qv-pb-field">'
-      + '<canvas class="qv-pb-sparks" aria-hidden="true"></canvas>'
-      + '<div class="qv-pb-corner"><button type="button" class="qv-pb-ic qv-pb-add" data-qv-add aria-label="Добавить блок" title="Добавить блок">' + ICONS.plus + '</button>'
-      + '<button type="button" class="qv-pb-ic qv-pb-fold" data-qv-collapse aria-label="Свернуть" title="Свернуть">' + ICONS.collapse + '</button></div>'
-      + '<textarea id="qvAiBrief" rows="2" maxlength="2000" disabled aria-label="Описание диалога для AI" placeholder="Нажмите «Текст с ИИ», чтобы описать диалог"></textarea>'
-      + '<div class="qv-pb-bar"><div class="qv-model" id="qvModel"></div>'
-      + '<button type="button" class="qv-pb-pick qv-ai-btn" data-qv-ai aria-pressed="false">' + ICONS.spark + '<span>Текст с ИИ</span></button>'
-      + '<span class="qv-pb-gap"></span>'
-      + '<button type="button" class="qv-pb-ic" data-qv-mic aria-label="Надиктовать описание">' + ICONS.mic + '</button>'
-      + '<button type="button" class="qv-pb-send" data-qv-generate aria-label="Сгенерировать" disabled>' + ICONS.send + '</button>'
-      + '</div></div></section>'
-      + player()
-      + '</div>'
-      + '</section>'
-      + '<aside class="qv-lib" id="qvLib" aria-label="Библиотека голосов">'
-      + '<div class="qv-lib-head"><b>Голоса</b></div><button type="button" class="qv-lib-close" data-qv-lib-close aria-label="Закрыть голоса">×</button>'
-      + '<label class="qv-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qvSearch" type="search" placeholder="Поиск голосов" autocomplete="off"></label>'
-      + '<div class="qv-filters" role="tablist"><button type="button" data-qv-filter="all" class="is-active">Все</button><button type="button" data-qv-filter="female">Женские</button><button type="button" data-qv-filter="male">Мужские</button></div>'
-      + '<div class="qv-lib-hint" id="qvLibHint"></div>'
-      + '<div class="qv-voice-list" id="qvVoiceList"></div>'
-      + '</aside>'
-      + '<div class="qv-lib-backdrop" data-qv-lib-close hidden></div>'
-      + historyDrawer()
-      + '<div class="qv-emo-menu" id="qvEmoMenu" hidden></div>'
-      + '<div class="qv-full" id="qvFull" hidden></div>'
-      + '</div>';
+    return ("<div class=\"qv\" id=\"qv\"><section class=\"qv-main\"><button type=\"button\" class=\"qt-menu-btn\" data-qv-history aria-label=\"История диалогов\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;studio.dialog_history&quot;}\"><span></span><span></span><span></span></button><button type=\"button\" class=\"qv-voices-btn\" data-qv-lib-open data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;heading.voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Голоса</button><div class=\"qv-notice\" id=\"qvNotice\" role=\"status\" hidden></div><div class=\"qv-board\" id=\"qvBoard\"></div><div class=\"qv-zoom\" id=\"qvZoom\"><button type=\"button\" data-qv-zoom=\"-1\" aria-label=\"Уменьшить\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;edit.zoom_out&quot;}\">−</button><input id=\"qvZoomRange\" type=\"range\" min=\""+(ZOOM.min)+"\" max=\""+(ZOOM.max)+"\" step=\""+(ZOOM.step)+"\" value=\"100\" aria-label=\"Масштаб рабочей области\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.15b885f30a36b22d&quot;}\"><button type=\"button\" data-qv-zoom=\"1\" aria-label=\"Увеличить\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;edit.zoom_in&quot;}\">+</button><output id=\"qvZoomValue\">100%</output></div><div class=\"qv-cube\" id=\"qvCube\" hidden><button type=\"button\" class=\"qv-cube-face\" data-qv-cube aria-label=\"Блок ввода (перетащите или нажмите, чтобы раскрыть)\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.9b53d3c5377dd055&quot;}\">"+(ICONS.chat)+"<i></i></button><div class=\"qv-cube-actions\"><button type=\"button\" data-qv-expand-composer>"+(ICONS.expand)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.expand&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Раскрыть</span></button><button type=\"button\" class=\"is-main\" data-qv-generate>"+(ICONS.send)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ab5e1191a766954c&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сгенерировать</span></button></div></div><div class=\"qv-bottom\"><section class=\"qv-pb\" id=\"qvComposer\"><div class=\"qv-pb-field\"><canvas class=\"qv-pb-sparks\" aria-hidden=\"true\"></canvas><div class=\"qv-pb-corner\"><button type=\"button\" class=\"qv-pb-ic qv-pb-add\" data-qv-add aria-label=\"Добавить блок\" title=\"Добавить блок\" data-i18n-attrs=\"{&quot;title&quot;:&quot;tools.add_block&quot;,&quot;aria-label&quot;:&quot;tools.add_block&quot;}\">"+(ICONS.plus)+"</button><button type=\"button\" class=\"qv-pb-ic qv-pb-fold\" data-qv-collapse aria-label=\"Свернуть\" title=\"Свернуть\" data-i18n-attrs=\"{&quot;title&quot;:&quot;v.collapse&quot;,&quot;aria-label&quot;:&quot;v.collapse&quot;}\">"+(ICONS.collapse)+"</button></div><textarea id=\"qvAiBrief\" rows=\"2\" maxlength=\"2000\" disabled aria-label=\"Описание диалога для AI\" placeholder=\"Нажмите «Текст с ИИ», чтобы описать диалог\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.2f5ef0006467837f&quot;,&quot;aria-label&quot;:&quot;ui.7094d3be8358d276&quot;}\"></textarea><div class=\"qv-pb-bar\"><div class=\"qv-model\" id=\"qvModel\"></div><button type=\"button\" class=\"qv-pb-pick qv-ai-btn\" data-qv-ai aria-pressed=\"false\">"+(ICONS.spark)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.with_ai&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Текст с ИИ</span></button><span class=\"qv-pb-gap\"></span><button type=\"button\" class=\"qv-pb-ic\" data-qv-mic aria-label=\"Надиктовать описание\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;studio.dictate&quot;}\">"+(ICONS.mic)+"</button><button type=\"button\" class=\"qv-pb-send\" data-qv-generate aria-label=\"Сгенерировать\" disabled data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.ab5e1191a766954c&quot;}\">"+(ICONS.send)+"</button></div></div></section>"+(player())+"</div></section><aside class=\"qv-lib\" id=\"qvLib\" aria-label=\"Библиотека голосов\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.772bbdb264810314&quot;}\"><div class=\"qv-lib-head\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;heading.voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Голоса</b></div><button type=\"button\" class=\"qv-lib-close\" data-qv-lib-close aria-label=\"Закрыть голоса\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.close_voices&quot;}\">×</button><label class=\"qv-search\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input id=\"qvSearch\" type=\"search\" placeholder=\"Поиск голосов\" autocomplete=\"off\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.c538ccf9e67a22eb&quot;}\"></label><div class=\"qv-filters\" role=\"tablist\"><button type=\"button\" data-qv-filter=\"all\" class=\"is-active\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;see_all&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Все</button><button type=\"button\" data-qv-filter=\"female\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.female_voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Женские</button><button type=\"button\" data-qv-filter=\"male\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.male_voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Мужские</button></div><div class=\"qv-lib-hint\" id=\"qvLibHint\"></div><div class=\"qv-voice-list\" id=\"qvVoiceList\"></div></aside><div class=\"qv-lib-backdrop\" data-qv-lib-close hidden></div>"+(historyDrawer())+"<div class=\"qv-emo-menu\" id=\"qvEmoMenu\" hidden></div><div class=\"qv-full\" id=\"qvFull\" hidden></div></div>");
   }
 
   function player() {
-    return '<div class="qv-player" id="qvPlayer" data-empty="1" hidden>'
-      + '<button type="button" class="qv-play" data-qv-play aria-label="Воспроизвести">▶</button>'
-      + '<time id="qvCurrent">00:00</time>'
-      + '<input id="qvSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Позиция">'
-      + '<time id="qvDuration">00:00</time>'
-      + '<label class="qv-volume" aria-label="Громкость"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><input id="qvVolume" type="range" min="0" max="1" step="0.05" value="1"></label>'
-      + '<div class="qv-speed"><button type="button" class="qv-speed-btn" id="qvSpeed" data-qv-speed-open aria-haspopup="listbox" aria-label="Скорость воспроизведения">1x</button>'
-      + '<div class="qv-speed-menu" id="qvSpeedMenu" role="listbox" hidden>' + SPEEDS.slice().reverse().map((speed) => '<button type="button" role="option" data-qv-speed="' + speed + '"' + (speed === '1' ? ' class="is-selected"' : '') + '>' + speed + 'x</button>').join('') + '</div></div>'
-      + '<button type="button" class="qv-download" data-qv-download aria-label="Скачать"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button>'
-      + '<audio id="qvAudio" preload="metadata"></audio>'
-      + '</div>';
+    return ("<div class=\"qv-player\" id=\"qvPlayer\" data-empty=\"1\" hidden><button type=\"button\" class=\"qv-play\" data-qv-play aria-label=\"Воспроизвести\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;copy.play&quot;}\">▶</button><time id=\"qvCurrent\">00:00</time><input id=\"qvSeek\" type=\"range\" min=\"0\" max=\"1000\" value=\"0\" step=\"1\" aria-label=\"Позиция\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.position&quot;}\"><time id=\"qvDuration\">00:00</time><label class=\"qv-volume\" aria-label=\"Громкость\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;tools.volume&quot;}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9H4z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7\"/></svg><input id=\"qvVolume\" type=\"range\" min=\"0\" max=\"1\" step=\"0.05\" value=\"1\"></label><div class=\"qv-speed\"><button type=\"button\" class=\"qv-speed-btn\" id=\"qvSpeed\" data-qv-speed-open aria-haspopup=\"listbox\" aria-label=\"Скорость воспроизведения\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a048e640908046be&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.894c8369a892db90&quot;}\">1x</button><div class=\"qv-speed-menu\" id=\"qvSpeedMenu\" role=\"listbox\" hidden>"+(SPEEDS.slice().reverse().map((speed) => ("<button type=\"button\" role=\"option\" data-qv-speed=\""+(speed)+"\""+(speed === '1' ? ' class="is-selected"' : '')+" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a8fd7ec94f35fd13&quot;,&quot;source&quot;:&quot;{value2}x&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">"+(speed)+"x</button>")).join(''))+"</div></div><button type=\"button\" class=\"qv-download\" data-qv-download aria-label=\"Скачать\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.download&quot;}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14\"/></svg></button><audio id=\"qvAudio\" preload=\"metadata\"></audio></div>");
   }
 
   function historyDrawer() {
     return '<div class="qt-backdrop" data-qv-history-close hidden></div>'
-      + '<aside class="qt-drawer qv-drawer" id="qvDrawer" aria-hidden="true"><div class="qt-drawer-top"><b class="qm-drawer-title">Мои диалоги</b>'
-      + '<button class="qt-collapse" type="button" data-qv-history-close aria-label="Скрыть историю">‹</button></div>'
-      + '<button type="button" class="qv-new" data-qv-new>＋ Новый диалог</button>'
+      + "<aside class=\"qt-drawer qv-drawer\" id=\"qvDrawer\" aria-hidden=\"true\"><div class=\"qt-drawer-top\"><b class=\"qm-drawer-title\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.my_chats&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Мои диалоги</b>"
+      + "<button class=\"qt-collapse\" type=\"button\" data-qv-history-close aria-label=\"Скрыть историю\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.hide_history&quot;}\">‹</button></div>"
+      + "<button type=\"button\" class=\"qv-new\" data-qv-new data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.fbc05cd082163b35&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">＋ Новый диалог</button>"
       + '<div class="qt-list" id="qvHistory"></div><button class="qt-user" type="button" data-qv-account id="qvUser"></button></aside>';
   }
 
@@ -172,8 +136,7 @@
     if (!host) return;
     const current = model();
     const logo = (item) => (safeUrl(item.icon) ? '<img class="qm-model-logo" src="' + esc(safeUrl(item.icon)) + '" alt="" data-fallback-hide>' : '');
-    host.innerHTML = '<button type="button" class="qt-model-trigger qv-model-btn" data-qv-model-open aria-haspopup="listbox">' + logo(current) + '<b>' + esc(current.label) + '</b><i>⌄</i></button>'
-      + '<div class="qv-model-menu" id="qvModelMenu" hidden>' + state.models.map((item) => '<button type="button" data-qv-model="' + esc(item.id) + '"' + (item.id === current.id ? ' class="is-selected"' : '') + '>' + logo(item) + '<span>' + esc(item.label) + '</span><i>✓</i></button>').join('') + '</div>';
+    host.innerHTML = ("<button type=\"button\" class=\"qt-model-trigger qv-model-btn\" data-qv-model-open aria-haspopup=\"listbox\">"+(logo(current))+"<b>"+(esc(current.label))+"</b><i>⌄</i></button><div class=\"qv-model-menu\" id=\"qvModelMenu\" hidden>"+(state.models.map((item) => ("<button type=\"button\" data-qv-model=\""+(esc(item.id))+"\""+(item.id === current.id ? ' class="is-selected"' : '')+">"+(logo(item))+"<span>"+(esc(item.label))+"</span><i>✓</i></button>")).join(''))+"</div>");
   }
 
   function voiceMatches(voice, used) {
@@ -191,10 +154,7 @@
   }
 
   function voiceRow(voice, used) {
-    return '<div class="qv-voice' + (used ? ' is-used' : '') + '"' + (used ? ' style="--qv-c:' + colorFor(voice.id) + '"' : '') + (voice.missing ? '' : ' draggable="true"') + ' data-qv-voice="' + esc(voice.id) + '" role="button" tabindex="0">'
-      + '<i>' + avatarMarkup(voice) + '</i><span><b>' + esc(voice.name) + '</b>' + (voice.accent ? '<small>' + esc(voice.accent) + '</small>' : '') + '</span>'
-      + (voice.previewUrl ? '<button type="button" class="qv-voice-play" data-qv-preview="' + esc(voice.id) + '" aria-label="Прослушать ' + esc(voice.name) + '">▶</button>' : '')
-      + '</div>';
+    return ("<div class=\"qv-voice"+(used ? ' is-used' : '')+"\""+(used ? ' style="--qv-c:' + colorFor(voice.id) + '"' : '')+""+(voice.missing ? '' : ' draggable="true"')+" data-qv-voice=\""+(esc(voice.id))+"\" role=\"button\" tabindex=\"0\"><i>"+(avatarMarkup(voice))+"</i><span><b>"+(esc(voice.name))+"</b>"+(voice.accent ? '<small>' + esc(voice.accent) + '</small>' : '')+"</span>"+(voice.previewUrl ? '<button type="button" class="qv-voice-play" data-qv-preview="' + esc(voice.id) + '" aria-label="Прослушать ' + esc(voice.name) + '">▶</button>' : '')+"</div>");
   }
 
   function renderVoices() {
@@ -203,8 +163,8 @@
     const usedIds = usedVoiceIds();
     const used = usedIds.map(voiceById).filter((voice) => voice && voiceMatches(voice, true));
     const rest = state.voices.filter((voice) => !usedIds.includes(voice.id) && voiceMatches(voice));
-    if (!state.voicesLoaded) host.innerHTML = '<p class="qv-muted">Загрузка голосов…</p>';
-    else if (!used.length && !rest.length) host.innerHTML = '<p class="qv-muted">Голоса не найдены</p>';
+    if (!state.voicesLoaded) host.innerHTML = "<p class=\"qv-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.loading_voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загрузка голосов…</p>";
+    else if (!used.length && !rest.length) host.innerHTML = "<p class=\"qv-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;surface.no_voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Голоса не найдены</p>";
     else host.innerHTML = used.map((voice) => voiceRow(voice, true)).join('')
       + (used.length && rest.length ? '<hr class="qv-voice-sep">' : '')
       + rest.map((voice) => voiceRow(voice, false)).join('');
@@ -215,7 +175,7 @@
     const hint = $('#qvLibHint');
     if (!hint) return;
     const block = blockByKey(state.selectedKey);
-    hint.textContent = block ? 'Выберите голос для реплики ' + (state.blocks.indexOf(block) + 1) : 'Перетащите голос на блок или выберите блок и нажмите на голос';
+    __svLocaleAssign(hint,"textContent",()=>(block ? __svLocaleJoinText("ui.eb2b016305439fef",{value0:(''+(state.blocks.indexOf(block) + 1))},"Выберите голос для реплики {value0}") : __svLocaleText("ui.c391006dce0a2878",null,"Перетащите голос на блок или выберите блок и нажмите на голос")));
     hint.classList.toggle('is-active', !!block);
   }
 
@@ -225,33 +185,21 @@
     const color = filled ? colorFor(block.voiceId) : '';
     const name = filled ? ((voice && voice.name) || block.voiceName || 'Голос') : '';
     const tags = (model().audioTags || []).length;
-    return '<article class="qv-block' + (filled ? ' is-filled' : ' is-empty') + (block.key === state.selectedKey ? ' is-selected' : '') + (block.invalid ? ' is-invalid' : '') + (index % 2 ? ' is-right' : '') + '" data-qv-block="' + esc(block.key) + '"' + (color ? ' style="--qv-c:' + color + '"' : '') + '>'
-      + '<button type="button" class="qv-remove" data-qv-delete="' + esc(block.key) + '" aria-label="Удалить блок">' + ICONS.remove + '</button>'
-      + '<header>'
-      + voiceArea(block, voice, name)
-      + '<span class="qv-spacer"></span>'
-      + (tags ? '<button type="button" class="qv-ic" data-qv-emotions="' + esc(block.key) + '" aria-label="Эмоции">' + ICONS.emotion + '</button>' : '')
-      + '<button type="button" class="qv-ic" data-qv-expand="' + esc(block.key) + '" aria-label="Развернуть на весь экран">' + ICONS.expand + '</button>'
-      + '</header>'
-      + '<textarea data-qv-text="' + esc(block.key) + '" rows="3" placeholder="Текст реплики…" aria-label="Текст реплики ' + (index + 1) + '">' + esc(block.text) + '</textarea>'
-      + '</article>';
+    return ("<article class=\"qv-block"+(filled ? ' is-filled' : ' is-empty')+""+(block.key === state.selectedKey ? ' is-selected' : '')+""+(block.invalid ? ' is-invalid' : '')+""+(index % 2 ? ' is-right' : '')+"\" data-qv-block=\""+(esc(block.key))+"\""+(color ? ' style="--qv-c:' + color + '"' : '')+"><button type=\"button\" class=\"qv-remove\" data-qv-delete=\""+(esc(block.key))+"\" aria-label=\"Удалить блок\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.13a10b16f297d338&quot;}\">"+(ICONS.remove)+"</button><header>"+(voiceArea(block, voice, name))+"<span class=\"qv-spacer\"></span>"+(tags ? ("<button type=\"button\" class=\"qv-ic\" data-qv-emotions=\""+(esc(block.key))+"\" aria-label=\"Эмоции\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.2497aee30b56b56a&quot;}\">"+(ICONS.emotion)+"</button>") : '')+"<button type=\"button\" class=\"qv-ic\" data-qv-expand=\""+(esc(block.key))+"\" aria-label=\"Развернуть на весь экран\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.b33934c930b216f0&quot;}\">"+(ICONS.expand)+"</button></header><textarea data-qv-text=\""+(esc(block.key))+"\" rows=\"3\" placeholder=\"Текст реплики…\" aria-label=\"Текст реплики "+(index + 1)+"\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.ba2f3a516965ea23&quot;}\">"+(esc(block.text))+"</textarea></article>");
   }
 
   function voiceArea(block, voice, name) {
     if (!block.voiceId) {
-      return '<button type="button" class="qv-slot qv-pick" data-qv-pick="' + esc(block.key) + '"><i class="qv-plus">+</i><b>Выбрать голос</b></button>'
-        + (block.hint ? '<span class="qv-hint">' + esc(block.hint) + '</span>' : '');
+      return ("<button type=\"button\" class=\"qv-slot qv-pick\" data-qv-pick=\""+(esc(block.key))+"\"><i class=\"qv-plus\">+</i><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3e412447b2c37bd2&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выбрать голос</b></button>"+(block.hint ? '<span class="qv-hint">' + esc(block.hint) + '</span>' : '')+"");
     }
-    return '<span class="qv-slot"><i>' + avatarMarkup(voice, name) + '</i><b>' + esc(name) + '</b></span>'
-      + (voice && voice.previewUrl ? '<button type="button" class="qv-round" data-qv-preview="' + esc(block.voiceId) + '" aria-label="Прослушать голос">▶</button>' : '')
-      + '<button type="button" class="qv-ic qv-swap" data-qv-swap="' + esc(block.key) + '" aria-label="Сменить голос">' + ICONS.swap + '</button>';
+    return ("<span class=\"qv-slot\"><i>"+(avatarMarkup(voice, name))+"</i><b>"+(esc(name))+"</b></span>"+(voice && voice.previewUrl ? ("<button type=\"button\" class=\"qv-round\" data-qv-preview=\""+(esc(block.voiceId))+"\" aria-label=\"Прослушать голос\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.adc537d82ce2cb73&quot;}\">▶</button>") : '')+"<button type=\"button\" class=\"qv-ic qv-swap\" data-qv-swap=\""+(esc(block.key))+"\" aria-label=\"Сменить голос\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.bda0c005755ac375&quot;}\">"+(ICONS.swap)+"</button>");
   }
 
   function renderBoard() {
     const board = $('#qvBoard');
     if (!board) return;
     if (!state.blocks.length) {
-      board.innerHTML = '<div class="qv-empty"><b>Пустой диалог</b><span>Нажмите ＋, чтобы написать первую реплику, или создайте текст с ИИ.</span></div>';
+      board.innerHTML = "<div class=\"qv-empty\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.empty_chat&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Пустой диалог</b><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b217a331beb524b2&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Нажмите ＋, чтобы написать первую реплику, или создайте текст с ИИ.</span></div>";
     } else {
       board.innerHTML = state.blocks.map(blockMarkup).join('');
       board.querySelectorAll('textarea[data-qv-text]').forEach(autoGrow);
@@ -278,11 +226,11 @@
       node.disabled = !ready;
       node.classList.toggle('is-busy', !!(state.job || state.scriptJob));
       node.classList.toggle('is-armed', ready);
-      node.setAttribute('aria-label', label);
-      node.title = state.aiMode ? label : label + ' · ' + chars + ' / ' + MAX_CHARS + ' символов';
+      __svLocaleAttr(node,"aria-label",()=>(__svLocalePhrase(label)));
+      __svLocaleAssign(node,"title",()=>(state.aiMode ? __svLocalePhrase(label) : __svLocalePhrase(label) + ' · ' + chars + ' / ' + MAX_CHARS + __svLocaleText("v.characters",null," символов")));
     });
     const cubeLabel = $('.qv-cube-actions .is-main span');
-    if (cubeLabel) cubeLabel.textContent = label;
+    if (cubeLabel) __svLocaleAssign(cubeLabel,"textContent",()=>(__svLocalePhrase(label)));
     const cube = $('#qvCube');
     if (cube) cube.classList.toggle('is-busy', !!(state.job || state.scriptJob));
   }
@@ -294,7 +242,7 @@
     if (button) { button.classList.toggle('is-active', state.aiMode); button.setAttribute('aria-pressed', state.aiMode ? 'true' : 'false'); }
     if (field) {
       field.disabled = !state.aiMode;
-      field.placeholder = state.aiMode ? 'Опишите диалог для ИИ…' : 'Нажмите «Текст с ИИ», чтобы описать диалог';
+      __svLocaleAssign(field,"placeholder",()=>(state.aiMode ? __svLocaleText("actionmore.describe_dialog",null,"Опишите диалог для ИИ…") : __svLocaleText("ui.2f5ef0006467837f",null,"Нажмите «Текст с ИИ», чтобы описать диалог")));
       if (state.aiMode) field.focus();
     }
     const composer = $('#qvComposer');
@@ -387,9 +335,9 @@
   function toggleDictation() {
     const button = $('[data-qv-mic]');
     if (state.recognition) { state.recognition.stop(); return; }
-    if (!state.aiMode) { notice('Включите «Текст с ИИ», чтобы надиктовать описание диалога'); return; }
+    if (!state.aiMode) { notice(__svLocaleText("ui.a603847223cd9966",null,"Включите «Текст с ИИ», чтобы надиктовать описание диалога")); return; }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Recognition) { notice('Голосовой ввод не поддерживается в этом браузере'); return; }
+    if (!Recognition) { notice(__svLocaleText("ui.65b2ea84cb66ccb2",null,"Голосовой ввод не поддерживается в этом браузере")); return; }
     const recognition = new Recognition();
     state.recognition = recognition;
     recognition.lang = navigator.language || 'ru-RU';
@@ -399,9 +347,9 @@
       const text = Array.from(event.results).map((result) => (result[0] && result[0].transcript) || '').join(' ').trim();
       if (field && text) { field.value = (field.value ? field.value + ' ' : '') + text; field.dispatchEvent(new Event('input', { bubbles: true })); }
     };
-    recognition.onerror = (event) => { if (event.error === 'not-allowed' || event.error === 'service-not-allowed') notice('Разрешите доступ к микрофону'); };
+    recognition.onerror = (event) => { if (event.error === 'not-allowed' || event.error === 'service-not-allowed') notice(__svLocaleText("ui.02c44775e0d3c197",null,"Разрешите доступ к микрофону")); };
     recognition.onend = () => { state.recognition = null; if (button) button.classList.remove('is-live'); };
-    try { recognition.start(); if (button) button.classList.add('is-live'); } catch (_) { state.recognition = null; notice('Голосовой ввод сейчас недоступен'); }
+    try { recognition.start(); if (button) button.classList.add('is-live'); } catch (_) { state.recognition = null; notice(__svLocaleText("ui.ed94407c90c49ee8",null,"Голосовой ввод сейчас недоступен")); }
   }
 
   // ------------------------------- wide screens: the cube and the zoom
@@ -536,7 +484,7 @@
   function toggleAiMode() {
     if (state.scriptJob) return;
     if (!state.aiMode && state.blocks.length) {
-      notice('Сначала очистите рабочую область: AI Text работает только с пустым диалогом');
+      notice(__svLocaleText("ui.5d23c0577f575a1b",null,"Сначала очистите рабочую область: AI Text работает только с пустым диалогом"));
       return;
     }
     setAiMode(!state.aiMode);
@@ -545,15 +493,15 @@
   function renderHistory() {
     const host = $('#qvHistory');
     if (host) {
-      if (!state.historyLoaded) host.innerHTML = '<p class="qv-muted">Загрузка…</p>';
-      else if (!state.history.length) host.innerHTML = '<p class="qv-muted">Здесь появятся озвученные диалоги</p>';
-      else host.innerHTML = state.history.map((item, index) => '<button type="button" class="qv-history-item" data-qv-open="' + index + '"><b>' + esc(item.title || 'Диалог') + '</b><small>' + item.blocks.length + ' ' + plural(item.blocks.length) + (item.createdAt ? ' · ' + esc(formatDate(item.createdAt)) : '') + '</small></button>').join('');
+      if (!state.historyLoaded) host.innerHTML = "<p class=\"qv-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.loading&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загрузка…</p>";
+      else if (!state.history.length) host.innerHTML = "<p class=\"qv-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.74c95011a9e2130a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Здесь появятся озвученные диалоги</p>";
+      else host.innerHTML = state.history.map((item, index) => ("<button type=\"button\" class=\"qv-history-item\" data-qv-open=\""+(index)+"\"><b>"+(esc(item.title || 'Диалог'))+"</b><small>"+(item.blocks.length)+" "+(plural(item.blocks.length))+""+(item.createdAt ? __svLocaleJoinText("ui.89adaf2a3a630f48",{value0:(''+(esc(formatDate(item.createdAt))))}," · {value0}") : '')+"</small></button>")).join('');
     }
     const card = $('#qvUser');
     const user = state.user;
     if (card && user) {
       const avatar = safeUrl(user.avatar);
-      card.innerHTML = '<i>' + (avatar ? '<img src="' + esc(avatar) + '" alt="">' : esc(user.initials || 'S')) + '</i><span><b>' + esc(user.name) + '</b><small>' + esc(user.handle) + '</small></span>' + (user.balance !== null && user.balance !== undefined ? '<em>' + Number(user.balance).toLocaleString() + ' ⚡️</em>' : '');
+      card.innerHTML = ("<i>"+(avatar ? '<img src="' + esc(avatar) + '" alt="">' : esc(user.initials || 'S'))+"</i><span><b>"+(esc(user.name))+"</b><small>"+(esc(user.handle))+"</small></span>"+(user.balance !== null && user.balance !== undefined ? '<em>' + __svLocaleFormat(Number(user.balance),"toLocaleString",[]) + ' ⚡️</em>' : '')+"");
     }
   }
 
@@ -566,7 +514,7 @@
 
   function formatDate(value) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    return Number.isNaN(date.getTime()) ? '' : __svLocaleFormat(date,"toLocaleDateString",['ru-RU',{ day: 'numeric', month: 'short' }]);
   }
 
   function autoGrow(field) {
@@ -587,7 +535,7 @@
     if (!voice) return;
     const used = usedVoiceIds();
     if (!used.includes(voice.id) && used.length >= MAX_VOICES) {
-      notice('В одном диалоге можно использовать до ' + MAX_VOICES + ' голосов');
+      notice(__svLocaleJoinText("ui.26473c7b93c616fa",{value0:(''+(MAX_VOICES))},"В одном диалоге можно использовать до {value0} голосов"));
       return;
     }
     colorFor(voice.id);
@@ -616,7 +564,7 @@
     if (!block || !voice) return;
     const others = new Set(state.blocks.filter((item) => item !== block && item.voiceId).map((item) => item.voiceId));
     if (!others.has(voice.id) && others.size >= MAX_VOICES) {
-      notice('В одном диалоге можно использовать до ' + MAX_VOICES + ' голосов');
+      notice(__svLocaleJoinText("ui.26473c7b93c616fa",{value0:(''+(MAX_VOICES))},"В одном диалоге можно использовать до {value0} голосов"));
       return;
     }
     block.voiceId = voice.id;
@@ -669,7 +617,7 @@
     if (!menu || !tags.length) return;
     if (!menu.hidden && state.emotionKey === key) { closeEmotions(); return; }
     state.emotionKey = key;
-    menu.innerHTML = '<small>Вставить в позицию курсора</small>' + tags.map(([tag, label]) => '<button type="button" data-qv-tag="' + esc(tag) + '"><b>[' + esc(tag) + ']</b><span>' + esc(label || tag) + '</span></button>').join('');
+    menu.innerHTML = ("<small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor_notice.insert_cursor&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Вставить в позицию курсора</small>"+(tags.map(([tag, label]) => ("<button type=\"button\" data-qv-tag=\""+(esc(tag))+"\"><b>["+(esc(tag))+"]</b><span>"+(esc(label || tag))+"</span></button>")).join(''))+"");
     menu.hidden = false;
     const rect = anchor.getBoundingClientRect();
     const width = Math.min(260, window.innerWidth - 24);
@@ -704,15 +652,7 @@
     const index = state.blocks.indexOf(block) + 1;
     const keep = $('#qvFullText');
     const selection = keep ? [keep.selectionStart, keep.selectionEnd] : null;
-    host.innerHTML = '<div class="qv-full-card' + (block.voiceId ? ' is-filled' : ' is-empty') + '"' + (color ? ' style="--qv-c:' + color + '"' : '') + '>'
-      + '<header>'
-      + voiceArea(block, voice, name)
-      + '<small class="qv-full-index">Реплика ' + index + '</small><span class="qv-spacer"></span>'
-      + ((model().audioTags || []).length ? '<button type="button" class="qv-ic" data-qv-emotions="' + esc(block.key) + '" aria-label="Эмоции">' + ICONS.emotion + '</button>' : '')
-      + '<button type="button" class="qv-ic" data-qv-full-close aria-label="Свернуть">' + ICONS.collapse + '</button>'
-      + '</header>'
-      + '<textarea id="qvFullText" data-qv-full-text="' + esc(block.key) + '" placeholder="Текст реплики…" aria-label="Текст реплики ' + index + '">' + esc(block.text) + '</textarea>'
-      + '</div>';
+    host.innerHTML = ("<div class=\"qv-full-card"+(block.voiceId ? ' is-filled' : ' is-empty')+"\""+(color ? ' style="--qv-c:' + color + '"' : '')+"><header>"+(voiceArea(block, voice, name))+"<small class=\"qv-full-index\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.47f0ef639b0b1ad1&quot;,&quot;source&quot;:&quot;Реплика {value3}&quot;,&quot;variable&quot;:&quot;value3&quot;}}\">Реплика "+(index)+"</small><span class=\"qv-spacer\"></span>"+((model().audioTags || []).length ? ("<button type=\"button\" class=\"qv-ic\" data-qv-emotions=\""+(esc(block.key))+"\" aria-label=\"Эмоции\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.2497aee30b56b56a&quot;}\">"+(ICONS.emotion)+"</button>") : '')+"<button type=\"button\" class=\"qv-ic\" data-qv-full-close aria-label=\"Свернуть\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.collapse&quot;}\">"+(ICONS.collapse)+"</button></header><textarea id=\"qvFullText\" data-qv-full-text=\""+(esc(block.key))+"\" placeholder=\"Текст реплики…\" aria-label=\"Текст реплики "+(index)+"\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;ui.ba2f3a516965ea23&quot;}\">"+(esc(block.text))+"</textarea></div>");
     host.hidden = false;
     const field = $('#qvFullText');
     if (field && selection) field.setSelectionRange(selection[0], selection[1]);
@@ -776,7 +716,7 @@
 
   function generate() {
     if (state.job) return;
-    if (!state.blocks.length) { notice('Добавьте хотя бы один блок диалога'); return; }
+    if (!state.blocks.length) { notice(__svLocaleText("ui.fe1e64bc1948e337",null,"Добавьте хотя бы один блок диалога")); return; }
     let firstInvalid = null;
     state.blocks.forEach((block) => {
       block.invalid = !block.voiceId || !block.text.trim();
@@ -786,12 +726,12 @@
       renderBoard();
       const node = state.root.querySelector('[data-qv-block="' + CSS.escape(firstInvalid.key) + '"]');
       if (node) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      notice(!firstInvalid.voiceId ? 'Назначьте голос каждой реплике' : 'Заполните текст каждой реплики');
+      notice(!firstInvalid.voiceId ? __svLocaleText("ui.d6c4338445faff52",null,"Назначьте голос каждой реплике") : __svLocaleText("ui.f0398afe3a38339d",null,"Заполните текст каждой реплики"));
       return;
     }
     const chars = state.blocks.reduce((sum, block) => sum + block.text.trim().length, 0);
-    if (chars > MAX_CHARS) { notice('Диалог длиннее ' + MAX_CHARS + ' символов (' + chars + '). Сократите текст'); return; }
-    if (new Set(state.blocks.map((block) => block.voiceId)).size > MAX_VOICES) { notice('В одном диалоге можно использовать до ' + MAX_VOICES + ' голосов'); return; }
+    if (chars > MAX_CHARS) { notice(__svLocaleJoinText("ui.2c2400c1e1109e7f",{value0:(''+(MAX_CHARS)),value1:(''+(chars))},"Диалог длиннее {value0} символов ({value1}). Сократите текст")); return; }
+    if (new Set(state.blocks.map((block) => block.voiceId)).size > MAX_VOICES) { notice(__svLocaleJoinText("ui.26473c7b93c616fa",{value0:(''+(MAX_VOICES))},"В одном диалоге можно использовать до {value0} голосов")); return; }
     state.job = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     renderCounter();
     setPlayerLoading(true);
@@ -834,7 +774,7 @@
   function runScript() {
     const brief = ($('#qvAiBrief') || {}).value || '';
     if (!state.aiMode || !brief.trim() || state.scriptJob) return;
-    if (state.blocks.length) { notice('Сначала очистите рабочую область: AI Text работает только с пустым диалогом'); return; }
+    if (state.blocks.length) { notice(__svLocaleText("ui.5d23c0577f575a1b",null,"Сначала очистите рабочую область: AI Text работает только с пустым диалогом")); return; }
     state.scriptJob = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     setScriptBusy(true);
     post({ action: 'quick-voice-script', clientId: state.scriptJob, brief: brief.trim() });
@@ -849,13 +789,13 @@
   function finishScript(ok, blocks, message) {
     state.scriptJob = '';
     setScriptBusy(false);
-    if (!ok) { notice(message || 'Не удалось создать диалог'); return; }
+    if (!ok) { notice(message || __svLocaleText("ui.b5c82f91f1e02243",null,"Не удалось создать диалог")); return; }
     blocks.forEach((item) => addBlock({ text: String(item.text || ''), hint: String(item.speaker || '').slice(0, 40) }));
     state.selectedKey = (state.blocks.find((block) => !block.voiceId) || {}).key || '';
     const field = $('#qvAiBrief');
     if (field) field.value = '';
     renderBoard();
-    notice('Диалог готов. Назначьте голос каждой реплике');
+    notice(__svLocaleText("ui.5ad4215be5db5b62",null,"Диалог готов. Назначьте голос каждой реплике"));
   }
 
   // -------------------------------------------------------------- events
@@ -886,7 +826,7 @@
         if (event.detail >= 2) { createBlockWithVoice(voiceId); return; }
         state.voiceClickTimer = setTimeout(() => {
           const key = state.fullKey || state.selectedKey;
-          if (!key || !blockByKey(key)) { notice('Выберите блок, перетащите голос на рабочую область или нажмите на голос дважды'); return; }
+          if (!key || !blockByKey(key)) { notice(__svLocaleText("ui.f0b28f064c52620a",null,"Выберите блок, перетащите голос на рабочую область или нажмите на голос дважды")); return; }
           assignVoice(key, voiceId);
         }, 260);
         return;
@@ -927,7 +867,7 @@
         state.speed = speedChoice.dataset.qvSpeed;
         const audio = $('#qvAudio');
         if (audio) audio.playbackRate = Number(state.speed) || 1;
-        $('#qvSpeed').textContent = state.speed + 'x';
+        __svLocaleAssign($('#qvSpeed'),"textContent",()=>(state.speed + __svLocaleText("ui.2d711642b726b044",null,"x")));
         root.querySelectorAll('[data-qv-speed]').forEach((node) => node.classList.toggle('is-selected', node === speedChoice));
         speedMenu.hidden = true;
         return;
@@ -956,12 +896,12 @@
       if (open) { restore(state.history[Number(open.dataset.qvOpen)]); toggleHistory(false); return; }
       if (target.closest('[data-qv-play]')) {
         const audio = $('#qvAudio');
-        if (!audio || !audio.src) { notice('Сначала озвучьте диалог'); return; }
+        if (!audio || !audio.src) { notice(__svLocaleText("ui.6f5ad2579cc4f51b",null,"Сначала озвучьте диалог")); return; }
         if (audio.paused) { preview.pause(); audio.play().catch(() => {}); } else audio.pause();
         return;
       }
       if (target.closest('[data-qv-download]')) {
-        if (!state.audioUrl) { notice('Сначала озвучьте диалог'); return; }
+        if (!state.audioUrl) { notice(__svLocaleText("ui.6f5ad2579cc4f51b",null,"Сначала озвучьте диалог")); return; }
         post({ action: 'quick-voice-download', url: state.audioUrl, title: state.audioTitle || 'sylvex-dialogue' });
       }
     });
@@ -1069,8 +1009,8 @@
     };
     audio.addEventListener('timeupdate', updateTime);
     audio.addEventListener('loadedmetadata', updateTime);
-    audio.addEventListener('play', () => { playButton.textContent = '❚❚'; playButton.setAttribute('aria-label', 'Пауза'); });
-    audio.addEventListener('pause', () => { playButton.textContent = '▶'; playButton.setAttribute('aria-label', 'Воспроизвести'); });
+    audio.addEventListener('play', () => { playButton.textContent = '❚❚'; __svLocaleAttr(playButton,"aria-label",()=>(__svLocaleText("copy.pause",null,"Пауза"))); });
+    audio.addEventListener('pause', () => { playButton.textContent = '▶'; __svLocaleAttr(playButton,"aria-label",()=>(__svLocaleText("copy.play",null,"Воспроизвести"))); });
     audio.addEventListener('ended', () => { playButton.textContent = '▶'; });
     preview.addEventListener('ended', () => state.root.querySelectorAll('[data-qv-preview].is-playing').forEach((node) => { node.classList.remove('is-playing'); node.textContent = '▶'; }));
     preview.addEventListener('pause', () => state.root.querySelectorAll('[data-qv-preview].is-playing').forEach((node) => { node.classList.remove('is-playing'); node.textContent = '▶'; }));
@@ -1129,7 +1069,7 @@
       state.job = '';
       renderCounter();
       loadAudio(message.audioUrl, dialogueTitle(state.blocks), true);
-      notice('Диалог озвучен');
+      notice(__svLocaleText("ui.17ba93ac47ef3af1",null,"Диалог озвучен"));
       return;
     }
     if (message.action === 'quick-voice-error' && message.clientId === state.job) {
