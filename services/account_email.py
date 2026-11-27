@@ -22,6 +22,10 @@ link - see _html_wrapper below.
 from __future__ import annotations
 import os
 import requests
+import html
+from db_pool import db_connect
+from services.notification_locale import for_language
+from services.locale_preferences import normalize_language
 
 RESEND_API_URL = "https://api.resend.com/emails"
 _TIMEOUT_SECONDS = 10
@@ -51,8 +55,14 @@ def _resend_config():
 
 def _html_wrapper(
     preheader: str, heading: str, body_html: str,
-    cta_text: str | None = None, cta_url: str | None = None, footer_note: str | None = None,
+    cta_text: str | None = None, cta_url: str | None = None, footer_note: str | None = None, language: str = "en",
 ) -> str:
+    language = normalize_language(language)
+    direction = "rtl" if language == "ar" else "ltr"
+    preheader, heading = html.escape(preheader), html.escape(heading)
+    cta_text = html.escape(cta_text) if cta_text else None
+    footer_note = html.escape(footer_note) if footer_note else None
+    paste_link_label = html.escape(for_language(language)("email.paste_link"))
     logo_url = f"{_website_base_url()}/assets/logo.png"
     cta_html = ""
     if cta_text and cta_url:
@@ -63,13 +73,13 @@ def _html_wrapper(
           </td></tr>
         </table>
         <p style="margin:0 0 4px;font-size:12.5px;color:#8b8c96;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-          Or paste this link into your browser:<br>
+          {paste_link_label}<br>
           <a href="{cta_url}" target="_blank" style="color:#2f6bff;word-break:break-all">{cta_url}</a>
         </p>
         """
     note_html = f'<p style="margin:18px 0 0;font-size:13px;color:#8b8c96">{footer_note}</p>' if footer_note else ""
     return f"""<!doctype html>
-<html>
+<html lang="{language}" dir="{direction}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -139,118 +149,99 @@ def _send(to_addr: str, subject: str, text_body: str, html_body: str | None = No
     return True
 
 
+def _email_copy(to_addr):
+    language = "en"
+    connection = None
+    cursor = None
+    try:
+        url = os.getenv("DATABASE_URL") or os.getenv("DATABASE_PUBLIC_URL")
+        if url:
+            connection = db_connect(url)
+            cursor = connection.cursor()
+            cursor.execute(
+                "SELECT u.language_code FROM account_emails e "
+                "JOIN sylvex_accounts a ON a.account_id = e.account_id "
+                "JOIN users u ON u.telegram_id = a.active_telegram_id "
+                "WHERE e.email = %s",
+                (str(to_addr).strip().lower(),),
+            )
+            row = cursor.fetchone()
+            language = normalize_language(row[0] if row else None)
+    except Exception:
+        language = "en"
+    finally:
+        for resource in (cursor, connection):
+            if resource is not None:
+                try:
+                    resource.close()
+                except Exception:
+                    pass
+    return language, for_language(language)
+
+
+def _code_box(code):
+    return ("<div style=\"text-align:center;margin:0 0 6px\"><span dir=\"ltr\" style=\"display:inline-block;padding:14px 26px;"
+            "font-size:28px;font-weight:800;letter-spacing:.12em;color:#0b0b0d;background:#f4f4f6;"
+            "border-radius:10px;border:1px solid #e4e4e9\">" + html.escape(str(code)) + "</span></div>")
+
+
 def send_verification_email(to_addr: str, token: str) -> bool:
-    # Points at the website's own verify-email.html (not the backend API
-    # directly) - sylvex.ai is a separate static site from this API, so a
-    # direct /api/web/... link 404s there. That page calls this API
-    # cross-origin and renders the result.
+    language, text = _email_copy(to_addr)
     link = f"{_website_base_url()}/verify-email.html?token={token}"
+    body = text("email.confirm_body")
+    footer = text("email.ignore_create")
     html_body = _html_wrapper(
-        preheader="Confirm your email to finish setting up your SYLVEX account.",
-        heading="Confirm your email",
-        body_html=(
-            "<p style=\"margin:0 0 4px\">Thanks for creating a SYLVEX account. Confirm your email address "
-            "to finish setting things up.</p>"
-        ),
-        cta_text="Confirm Email",
-        cta_url=link,
-        footer_note="If you didn't create a SYLVEX account, you can ignore this email.",
+        preheader=body, heading=text("email.confirm_heading"),
+        body_html='<p style="margin:0 0 4px">'+html.escape(body)+'</p>',
+        cta_text=text("email.confirm_heading"), cta_url=link, footer_note=footer, language=language,
     )
-    return _send(
-        to_addr,
-        "Confirm your SYLVEX email",
-        f"Confirm your email address to finish setting up your SYLVEX account:\n\n{link}\n\n"
-        "If you didn't create a SYLVEX account, you can ignore this email.",
-        html_body,
-    )
+    return _send(to_addr,text("email.confirm_subject"),body+"\n\n"+link+"\n\n"+footer,html_body)
 
 
 def send_merge_code_email(to_addr: str, code: str) -> bool:
+    language, text = _email_copy(to_addr)
+    body = text("email.connect_body")
+    footer = text("email.connect_footer")
     html_body = _html_wrapper(
-        preheader=f"Your SYLVEX connection code is {code}.",
-        heading="Your connection code",
-        body_html=(
-            "<p style=\"margin:0 0 18px\">Enter this code in Telegram to connect this email's SYLVEX account:</p>"
-            f"<div style=\"text-align:center;margin:0 0 6px\"><span style=\"display:inline-block;padding:14px 26px;"
-            f"font-size:28px;font-weight:800;letter-spacing:.12em;color:#0b0b0d;background:#f4f4f6;"
-            f"border-radius:10px;border:1px solid #e4e4e9\">{code}</span></div>"
-        ),
-        footer_note="This code expires in 10 minutes and can only be used once. If you didn't request this, "
-                    "you can safely ignore this email.",
+        preheader=text("email.code_preview",code=code), heading=text("email.connect_heading"),
+        body_html='<p style="margin:0 0 18px">'+html.escape(body)+'</p>'+_code_box(code),
+        footer_note=footer, language=language,
     )
-    return _send(
-        to_addr,
-        "Your SYLVEX account connection code",
-        f"Use this code in Telegram to connect this email's SYLVEX account:\n\n{code}\n\n"
-        "This code expires in 10 minutes and can only be used once. "
-        "If you didn't request this, you can safely ignore this email.",
-        html_body,
-    )
+    return _send(to_addr,text("email.connect_subject"),body+"\n\n"+str(code)+"\n\n"+footer,html_body)
 
 
 def send_registration_code_email(to_addr: str, code: str) -> bool:
+    language, text = _email_copy(to_addr)
+    body = text("email.registration_body")
+    footer = text("email.registration_footer")
     html_body = _html_wrapper(
-        preheader=f"Your SYLVEX verification code is {code}.",
-        heading="Confirm your email",
-        body_html=(
-            "<p style=\"margin:0 0 18px\">Enter this code in SYLVEX to finish creating your account:</p>"
-            f"<div style=\"text-align:center;margin:0 0 6px\"><span style=\"display:inline-block;padding:14px 26px;"
-            f"font-size:28px;font-weight:800;letter-spacing:.12em;color:#0b0b0d;background:#f4f4f6;"
-            f"border-radius:10px;border:1px solid #e4e4e9\">{code}</span></div>"
-        ),
-        footer_note="This code expires in 10 minutes. If you didn't try to create a SYLVEX account, "
-                    "you can safely ignore this email.",
+        preheader=text("email.code_preview",code=code), heading=text("email.confirm_heading"),
+        body_html='<p style="margin:0 0 18px">'+html.escape(body)+'</p>'+_code_box(code),
+        footer_note=footer, language=language,
     )
-    return _send(
-        to_addr,
-        f"{code} is your SYLVEX verification code",
-        f"Enter this code in SYLVEX to finish creating your account:\n\n{code}\n\n"
-        "This code expires in 10 minutes. If you didn't try to create a SYLVEX account, "
-        "you can safely ignore this email.",
-        html_body,
-    )
+    return _send(to_addr,text("email.registration_subject",code=code),body+"\n\n"+str(code)+"\n\n"+footer,html_body)
 
 
 def send_account_deletion_code_email(to_addr: str, code: str) -> bool:
+    language, text = _email_copy(to_addr)
+    body = text("email.deletion_body")
+    footer = text("email.deletion_footer")
     html_body = _html_wrapper(
-        preheader=f"Your SYLVEX account deletion code is {code}.",
-        heading="Confirm account deletion",
-        body_html=(
-            "<p style=\"margin:0 0 18px\">Enter this code in SYLVEX to confirm deleting your account:</p>"
-            f"<div style=\"text-align:center;margin:0 0 6px\"><span style=\"display:inline-block;padding:14px 26px;"
-            f"font-size:28px;font-weight:800;letter-spacing:.12em;color:#0b0b0d;background:#f4f4f6;"
-            f"border-radius:10px;border:1px solid #e4e4e9\">{code}</span></div>"
-        ),
-        footer_note="This code expires in 10 minutes. If you didn't ask to delete your SYLVEX account, "
-                    "ignore this email and consider changing your password.",
+        preheader=text("email.code_preview",code=code), heading=text("email.deletion_heading"),
+        body_html='<p style="margin:0 0 18px">'+html.escape(body)+'</p>'+_code_box(code),
+        footer_note=footer, language=language,
     )
-    return _send(
-        to_addr,
-        f"{code} is your SYLVEX account deletion code",
-        f"Enter this code in SYLVEX to confirm deleting your account:\n\n{code}\n\n"
-        "This code expires in 10 minutes. If you didn't ask to delete your SYLVEX account, "
-        "ignore this email and consider changing your password.",
-        html_body,
-    )
+    return _send(to_addr,text("email.deletion_subject",code=code),body+"\n\n"+str(code)+"\n\n"+footer,html_body)
 
 
 def send_password_reset_email(to_addr: str, token: str) -> bool:
+    language, text = _email_copy(to_addr)
     link = f"{_website_base_url()}/reset-password.html?token={token}"
+    body = text("email.reset_body")
+    footer = text("email.reset_footer")
     html_body = _html_wrapper(
-        preheader="Reset your SYLVEX password. This link expires in 1 hour.",
-        heading="Reset your password",
-        body_html=(
-            "<p style=\"margin:0 0 4px\">We received a request to reset your SYLVEX account password. "
-            "This link expires in 1 hour.</p>"
-        ),
-        cta_text="Reset Password",
-        cta_url=link,
-        footer_note="If you didn't request this, you can safely ignore this email - your password will not change.",
+        preheader=body, heading=text("email.reset_heading"),
+        body_html='<p style="margin:0 0 4px">'+html.escape(body)+'</p>',
+        cta_text=text("email.reset_heading"), cta_url=link, footer_note=footer, language=language,
     )
-    return _send(
-        to_addr,
-        "Reset your SYLVEX password",
-        f"Reset your SYLVEX password using the link below. This link expires in 1 hour:\n\n{link}\n\n"
-        "If you didn't request this, you can safely ignore this email - your password will not change.",
-        html_body,
-    )
+    return _send(to_addr,text("email.reset_subject"),body+"\n\n"+link+"\n\n"+footer,html_body)

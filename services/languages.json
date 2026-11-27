@@ -1,0 +1,20 @@
+{
+  "default": "en",
+  "languages": [
+    {"code":"en","name":"English","direction":"ltr","locale":"en"},
+    {"code":"ru","name":"Русский","direction":"ltr","locale":"ru"},
+    {"code":"kk","name":"Қазақша","direction":"ltr","locale":"kk"},
+    {"code":"uz","name":"O‘zbekcha","direction":"ltr","locale":"uz"},
+    {"code":"uk","name":"Українська","direction":"ltr","locale":"uk"},
+    {"code":"tr","name":"Türkçe","direction":"ltr","locale":"tr"},
+    {"code":"de","name":"Deutsch","direction":"ltr","locale":"de"},
+    {"code":"fr","name":"Français","direction":"ltr","locale":"fr"},
+    {"code":"es","name":"Español","direction":"ltr","locale":"es"},
+    {"code":"it","name":"Italiano","direction":"ltr","locale":"it"},
+    {"code":"pl","name":"Polski","direction":"ltr","locale":"pl"},
+    {"code":"pt","name":"Português","direction":"ltr","locale":"pt"},
+    {"code":"ar","name":"العربية","direction":"rtl","locale":"ar"},
+    {"code":"zh-CN","name":"简体中文","direction":"ltr","locale":"zh-CN"}
+  ],
+  "aliases": {"arb":"ar","tur":"tr","zh":"zh-CN","zh-hans":"zh-CN","zh-cn":"zh-CN","ua":"uk","kz":"kk"}
+}
