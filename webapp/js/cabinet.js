@@ -236,8 +236,7 @@ function __svLocalePhrase(value){var l=globalThis.SylvexLocale;return l?l.static
   let conversationHistoryFilter = 'all';
   const activeGenerationWatchers = new Set();
   const activeGenerationWatchControllers = new Map();
-  let generationSubmitting = false;
-  let textRequestInFlight = false;
+
   let textSpeechMessageIndex = -1;
   let textSpeechUtterance = null;
   const activeGeneration = {
@@ -5072,7 +5071,7 @@ function localizedGreeting() {
     loadStoredChatSpace(normalized);
     currentConvId = chatSpaces[normalized].activeChatId || chatSpaces[normalized].conversationId || null;
     chatMessages = (chatSpaces[normalized].messages || []).slice();
-    if (activeGenerationLocked() && normalized === activeGeneration.mode && activeGeneration.model === pickStudioModel()) ensureActiveGenerationPlaceholder(false);
+    for (const record of generationScopes.values()) ensureActiveGenerationPlaceholder(false, record);
     renderChat();
     renderConvList();
     updateSendButton();
@@ -5085,7 +5084,6 @@ function localizedGreeting() {
   }
 
   function savedInitialStudioMode() {
-    if (activeGenerationLocked() && activeGeneration.mode) return activeGeneration.mode;
     try {
       const saved = localStorage.getItem(lastModeStorageKey());
       return CHAT_SPACE_TYPES.includes(saved) ? saved : '';
@@ -5137,11 +5135,41 @@ function localizedGreeting() {
   }
 
   const generationScopes = new Map();
+  const textRequestsInFlight = new Set();
+  const generationRequestsInFlight = new Set();
+function generationRequestInputKey(payload) {
+  const input = JSON.parse(JSON.stringify(payload));
+  const fields = ['mode','model','provider','prompt','image_options','video_options','music_options','voice_options','text_options','attachment','conversation_id','history','language','output_token_cap'];
+  const stable = value => Array.isArray(value) ? value.map(stable) : value && typeof value === 'object'
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
+  return 'input:' + JSON.stringify(Object.fromEntries(fields.map(key => [key, stable(input[key] ?? null)])));
+}
+function generationMessageJobId(message) {
+  return String(message?.generationJobId || message?.metadata?.job_id || message?.metadata?.generation_id || '');
+}
+function generationMessageIndex(messages, placeholder, jobId) {
+  return messages.findIndex(message => message === placeholder || (jobId && message.generationJobId === jobId));
+}
+function generationRecord(id) {
+  if (!id) return undefined;
+  return Array.from(generationScopes.values()).find(record => record.jobId === id || record.requestId === id);
+}
+function generationRecordVisible(record) {
+  return record && chatTypeForMode(record.mode) === currentChatType()
+    && (!record.model || record.model === pickStudioModel())
+    && (!record.conversation_id || !currentConvId || record.conversation_id === currentConvId);
+}
+function applyPartialGenerationText(jobId, text) {
+  const record = generationRecord(jobId);
+  let message = chatMessages.find(row => row.generationJobId === jobId);
+  if (!message) message = record?.placeholderMessage;
+  if (!message || !message.textLoading || typeof text !== 'string' || !text || text === message.partialText) return;
+  message.partialText = text;
+  if (chatMessages.includes(message)) { renderChat(); rememberCurrentChatSpace(); }
+}
   function generationScope(mode, model, tool) { return [chatTypeForMode(mode), String(model || ''), String(tool || '')].join(':'); }
   function currentGenerationScope() { return generationScope(currentChatType(), pickStudioModel()); }
-  function activeGenerationLocked() {
-    return generationScopes.has(currentGenerationScope());
-  }
+  
 
   function isTextGenerationMode(mode) {
     return chatTypeForMode(mode || studioMode) === 'text';
@@ -5153,22 +5181,22 @@ function localizedGreeting() {
   }
 
   function persistActiveGeneration() {
-    try {
-      if (!activeGeneration.locked) localStorage.removeItem(activeGenerationStorageKey());
-      else localStorage.setItem(activeGenerationStorageKey(), JSON.stringify({
-        status: activeGeneration.status,
-        mode: activeGeneration.mode,
-        jobId: activeGeneration.jobId,
-        model: activeGeneration.model,
-        startedAt: activeGeneration.startedAt,
-      }));
-    } catch {}
-  }
+  try {
+    const records = Array.from(generationScopes.values()).filter(record => record.jobId).map(record => ({
+      jobId:record.jobId, requestId:record.requestId, mode:record.mode, model:record.model,
+      status:record.status, startedAt:record.startedAt, conversation_id:record.conversation_id,
+      thought:record.placeholderMessage?.thought,
+    }));
+    if (records.length) localStorage.setItem(activeGenerationStorageKey(), JSON.stringify(records));
+    else localStorage.removeItem(activeGenerationStorageKey());
+  } catch (_) {}
+}
 
-  function activeGenerationPlaceholderIndex() {
-    if (!activeGeneration.loadingToken) return -1;
-    return chatMessages.findIndex((message) => message && message.activeGenerationToken === activeGeneration.loadingToken);
-  }
+  function activeGenerationPlaceholderIndex(record = activeGeneration) {
+  return chatMessages.findIndex(message => message && (
+    (record.jobId && message.generationJobId === record.jobId)
+    || (record.loadingToken && message.activeGenerationToken === record.loadingToken)));
+}
 
   function disposeGenerationPlaceholder(message) {
     const key = message && message.thoughtKey;
@@ -5179,65 +5207,59 @@ function localizedGreeting() {
     generationThoughtJobs.forEach(bound => bound.delete(key));
   }
 
-  function adoptActiveGenerationPlaceholder(index) {
-    const message = chatMessages[index];
-    if (!message || !message.generationLoading) return -1;
-    if (activeGeneration.jobId && message.generationJobId !== activeGeneration.jobId && message.activeGenerationToken !== activeGeneration.loadingToken) {
-      disposeGenerationPlaceholder(message);
-      Object.assign(message, generationLoadingThought(activeGeneration.mode));
-    }
-    if (activeGeneration.jobId) message.generationJobId = activeGeneration.jobId;
-    if (!activeGeneration.loadingToken) activeGeneration.loadingToken = 'active_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-    message.activeGenerationToken = activeGeneration.loadingToken;
-    message.generationStatus = activeGeneration.status;
-    if (!message.thoughtKey) Object.assign(message, generationLoadingThought(activeGeneration.mode));
-    activeGeneration.placeholderMessage = message;
-    return index;
-  }
+  function adoptActiveGenerationPlaceholder(index, record = activeGeneration) {
+  const message = chatMessages[index];
+  if (!message || !isLoadingChatMessage(message)) return -1;
+  if (record.jobId) message.generationJobId = record.jobId;
+  record.loadingToken = record.loadingToken || record.requestId || ('job_' + record.jobId);
+  message.activeGenerationToken = record.loadingToken;
+  message.generationStatus = record.status;
+  if (!message.thoughtKey) Object.assign(message, generationLoadingThought(record.mode));
+  record.placeholderMessage = message;
+  if (record.jobId) bindGenerationThought(record.jobId, message.thoughtKey, message.thought);
+  if (activeGeneration.requestId === record.requestId || activeGeneration.jobId === record.jobId) activeGeneration.placeholderMessage = message;
+  return index;
+}
 
-  function ensureActiveGenerationPlaceholder(renderNow) {
-    if (!activeGeneration.locked) return -1;
-    let index = activeGenerationPlaceholderIndex();
-    if (index < 0 && activeGeneration.jobId) {
-      // A restored document has a new local token. Adopt the server job's
-      // existing pending row instead of appending another animation.
-      for (let i = chatMessages.length - 1; i >= 0; i--) {
-        const message = chatMessages[i];
-        if (message?.generationLoading && (!message.generationJobId || message.generationJobId === activeGeneration.jobId)) {
-          index = adoptActiveGenerationPlaceholder(i); break;
-        }
+  function ensureActiveGenerationPlaceholder(renderNow, record = activeGeneration) {
+  if (!record.locked || !generationRecordVisible(record)) return -1;
+  let index = activeGenerationPlaceholderIndex(record);
+  if (index < 0) {
+    const fields = generationLoadingThought(record.mode);
+    if (record.jobId) fields.thoughtKey = 'thought_job_' + generationThoughtKey(record.jobId);
+    const message = record.placeholderMessage || Object.assign({role:'ai'}, fields, record.thought ? {thought:record.thought} : {});
+    message[isTextGenerationMode(record.mode) ? 'textLoading' : 'generationLoading'] = true;
+    if (record.restored) {
+      message.thought.restored = true;
+      if (record.startedAt) message.thought.startedAt = record.startedAt;
+    }
+    index = chatMessages.push(message) - 1;
+  }
+  adoptActiveGenerationPlaceholder(index, record);
+  const canonical = chatMessages[index];
+  if (record.restored && canonical.thought) {
+    canonical.thought.restored = true;
+    if (record.thought) {
+      canonical.thought.stages = Object.assign({}, record.thought.stages, canonical.thought.stages);
+      canonical.thought.shown = Math.max(record.thought.shown || 0, canonical.thought.shown || 0);
+      canonical.thought.startedAt = Math.min(record.thought.startedAt || Infinity, canonical.thought.startedAt || Infinity);
+    }
+  }
+  // Only the same server job can be a duplicate; an unassigned row may
+  // belong to another request whose POST has not returned yet.
+  if (record.jobId) {
+    for (let i = chatMessages.length - 1; i >= 0; i--) {
+      const message = chatMessages[i];
+      if (message !== canonical && isLoadingChatMessage(message) && message.generationJobId === record.jobId) {
+        disposeGenerationPlaceholder(message); chatMessages.splice(i, 1);
       }
     }
-    if (index < 0) {
-      if (!activeGeneration.loadingToken) activeGeneration.loadingToken = 'active_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-      const message = activeGeneration.placeholderMessage || {
-        role: 'ai',
-        generationLoading: true,
-        activeGenerationToken: activeGeneration.loadingToken,
-        generationStatus: activeGeneration.status,
-        ...generationLoadingThought(generationKindForCurrentMode()),
-      };
-      message.activeGenerationToken = activeGeneration.loadingToken;
-      message.generationLoading = true;
-      message.generationStatus = activeGeneration.status;
-      if (!message.thoughtKey) Object.assign(message, generationLoadingThought(activeGeneration.mode));
-      activeGeneration.placeholderMessage = message;
-      index = chatMessages.push(message) - 1;
-    }
-    if (activeGeneration.jobId && index >= 0) {
-      const canonical = chatMessages[index];
-      canonical.generationJobId = activeGeneration.jobId;
-      chatMessages = chatMessages.filter(message => {
-        const duplicate = message !== canonical && message?.generationLoading && (!message.generationJobId || message.generationJobId === activeGeneration.jobId);
-        if (duplicate) disposeGenerationPlaceholder(message);
-        return !duplicate;
-      });
-      index = chatMessages.indexOf(canonical);
-      activeGeneration.placeholderMessage = canonical;
-    }
-    if (renderNow) renderChat();
-    return index;
   }
+  if (record.progress) applyGenerationThoughtProgress(canonical.thought, record.progress);
+  record.startedAt = canonical.thought.startedAt;
+  if (renderNow) renderChat();
+  return chatMessages.indexOf(canonical);
+}
 
   function appendPendingGenerationPlaceholder() {
     return chatMessages.push({
@@ -5249,142 +5271,120 @@ function localizedGreeting() {
   }
 
   function transitionActiveGeneration(action, data) {
-    const payload = data || {};
-    if (action === 'begin') {
-      if (generationScopes.has(payload.generation_scope || generationScope(payload.mode || currentChatType(), payload.model || pickStudioModel(), payload.tool))) return false;
-      activeGeneration.locked = true;
-      activeGeneration.status = 'submitting';
-      activeGeneration.mode = chatTypeForMode(payload.mode || currentChatType());
-      activeGeneration.jobId = '';
-      activeGeneration.model = payload.model || pickStudioModel();
-      activeGeneration.scope = payload.generation_scope || generationScope(activeGeneration.mode, activeGeneration.model, payload.tool);
-      activeGeneration.startedAt = Number(payload.startedAt || Date.now());
-      activeGeneration.requestId = payload.requestId || ('local_' + Date.now().toString(36));
-      activeGeneration.loadingToken = '';
-      activeGeneration.placeholderMessage = null;
-      activeGeneration.historyPreview = false;
-    } else if (action === 'restore' || action === 'job' || action === 'status') {
-      const incomingJobId = String(payload.id || payload.job_id || payload.jobId || '');
-      if (activeGeneration.jobId && incomingJobId && activeGeneration.jobId !== incomingJobId) {
-        const existing = Array.from(generationScopes.entries()).find(([, job]) => job.jobId === incomingJobId);
-        const scope = payload.generation_scope || (existing && existing[0]) || generationScope(payload.mode || currentChatType(), payload.model || pickStudioModel(), payload.tool);
-        if (action === 'status' && !isActiveGenerationStatus(payload.status)) {
-          for (const [key, job] of generationScopes) if (job.jobId === incomingJobId) generationScopes.delete(key);
-        } else if (isActiveGenerationStatus(payload.status)) generationScopes.set(scope, {mode:payload.mode,model:payload.model,jobId:incomingJobId,status:payload.status});
-        updateSendButton();
-        return false;
-      }
-      if (action === 'job') {
-        generationScopes.delete(activeGeneration.scope || generationScope(activeGeneration.mode, activeGeneration.model));
-        activeGeneration.mode = chatTypeForMode(payload.mode || activeGeneration.mode);
-        activeGeneration.model = payload.model || activeGeneration.model;
-      }
-      if (action === 'job' || action === 'restore') activeGeneration.scope = payload.generation_scope || generationScope(payload.mode || activeGeneration.mode, payload.model || activeGeneration.model, payload.tool);
-      activeGeneration.locked = !payload.status || isActiveGenerationStatus(payload.status);
-      if (payload.status) activeGeneration.status = String(payload.status);
-      if (incomingJobId) activeGeneration.jobId = incomingJobId;
-      if (!activeGeneration.mode && payload.mode) activeGeneration.mode = chatTypeForMode(payload.mode);
-      if (!activeGeneration.model && payload.model) activeGeneration.model = payload.model;
-      if (!activeGeneration.startedAt) activeGeneration.startedAt = Number(payload.startedAt || Date.now());
-      if (!activeGeneration.requestId) activeGeneration.requestId = incomingJobId || ('restore_' + Date.now().toString(36));
-    } else if (action === 'reset') {
-      Object.assign(activeGeneration, {
-        locked:false, status:'', mode:'', jobId:'', model:'', scope:'', startedAt:0,
-        requestId:'', loadingToken:'', placeholderMessage:null,
-        restoringMode:false, historyPreview:false,
-      });
-    }
-
-    document.body.classList.remove('prostudio-job-locked');
-    if (activeGeneration.locked) generationScopes.set((activeGeneration.scope || generationScope(activeGeneration.mode, activeGeneration.model)), {...activeGeneration});
-    else generationScopes.delete((activeGeneration.scope || generationScope(activeGeneration.mode, activeGeneration.model)));
-    persistActiveGeneration();
-    if (activeGeneration.placeholderMessage) {
-      activeGeneration.placeholderMessage.generationStatus = activeGeneration.status;
-      if (activeGeneration.jobId) activeGeneration.placeholderMessage.generationJobId = activeGeneration.jobId;
-    }
-    updateSendButton();
-    return true;
+  const payload = data || {};
+  if (action === 'reset') {
+    Object.assign(activeGeneration, {locked:false,status:'',mode:'',jobId:'',model:'',scope:'',startedAt:0,
+      requestId:'',loadingToken:'',placeholderMessage:null,restoringMode:false,historyPreview:false});
+    updateSendButton(); return true;
   }
+  const id = String(payload.id || payload.job_id || payload.jobId || '');
+  const requestId = String(payload.requestId || payload.client_request_id || '');
+  let record = generationRecord(id) || generationRecord(requestId);
+  if (!record) record = {requestId:requestId || id || newTextRequestId(), jobId:'', placeholderMessage:null,
+    loadingToken:'', startedAt:0, restored:action === 'restore'};
+  const previousKey = record.jobId || record.requestId;
+  Object.assign(record, {
+    locked:action === 'begin' || !payload.status || isActiveGenerationStatus(payload.status),
+    status:payload.status || (action === 'begin' ? 'submitting' : record.status || 'queued'),
+    mode:chatTypeForMode(payload.mode || record.mode || currentChatType()),
+    model:payload.model || record.model || '',
+    jobId:id || record.jobId,
+    startedAt:record.startedAt || Number(payload.startedAt || Date.parse(payload.created_at || '') || Date.now()),
+    conversation_id:payload.conversation_id || record.conversation_id || '',
+    progress:payload.progress || record.progress,
+    prompt:payload.prompt || record.prompt || '',
+  });
+  generationScopes.delete(previousKey);
+  if (record.locked) generationScopes.set(record.jobId || record.requestId, record);
+  if (action === 'begin' || !activeGeneration.jobId || activeGeneration.requestId === record.requestId || activeGeneration.jobId === record.jobId) Object.assign(activeGeneration, record);
+  if (record.placeholderMessage) {
+    record.placeholderMessage.generationStatus = record.status;
+    if (record.jobId) record.placeholderMessage.generationJobId = record.jobId;
+  }
+  document.body.classList.remove('prostudio-job-locked');
+  persistActiveGeneration(); updateSendButton(); return record;
+}
 
   function applyActiveProStudioJob(job) {
-    return transitionActiveGeneration(activeGeneration.locked ? 'status' : 'restore', job || {});
-  }
+  const record = transitionActiveGeneration(generationRecord(String(job.id || job.job_id || '')) ? 'status' : 'restore', job || {});
+  ensureActiveGenerationPlaceholder(false, record);
+  return record;
+}
 
   function clearActiveProStudioJob(jobId) {
-    for (const [key, job] of generationScopes) {
-      if (jobId ? job.jobId === jobId : key === currentGenerationScope()) generationScopes.delete(key);
-    }
-    if ((jobId && activeGeneration.jobId && activeGeneration.jobId !== jobId)
-        || (!jobId && activeGeneration.locked && (activeGeneration.scope || generationScope(activeGeneration.mode, activeGeneration.model)) !== currentGenerationScope())) {
-      updateSendButton(); return;
-    }
-    transitionActiveGeneration('reset');
+  if (!jobId) {
+    // A caller cleaning up its current submission must not reset another
+    // independently running server job.
+    if (activeGeneration.jobId) return;
+    jobId = activeGeneration.requestId;
   }
+  for (const [key, record] of generationScopes) if (record.jobId === jobId || record.requestId === jobId) generationScopes.delete(key);
+  if (activeGeneration.jobId === jobId || activeGeneration.requestId === jobId) transitionActiveGeneration('reset');
+  persistActiveGeneration(); updateSendButton();
+}
 
   function restoreLocalActiveGeneration() {
-    // A local draft is never proof that a server job is still alive. The
-    // active-job endpoint is authoritative and will restore a real queued or
-    // processing job shortly after startup.
-    try { localStorage.removeItem(activeGenerationStorageKey()); } catch {}
-    transitionActiveGeneration('reset');
-  }
+  // Local state restores identity/display only. The server decides whether
+  // the job is running; restoring never submits a generation.
+  try {
+    const saved = JSON.parse(localStorage.getItem(activeGenerationStorageKey()) || '[]');
+    (Array.isArray(saved) ? saved : [saved]).filter(record => record && record.jobId).forEach(record => {
+      generationScopes.set(record.jobId, Object.assign({}, record, {locked:true,restored:true}));
+    });
+  } catch (_) {}
+  transitionActiveGeneration('reset');
+}
 
-  function discardStaleGenerationPlaceholders() {
-    let changed = false;
-    for (let index = chatMessages.length - 1; index >= 0; index -= 1) {
-      if (chatMessages[index] && chatMessages[index].generationLoading) {
-        chatMessages.splice(index, 1);
-        changed = true;
-      }
-    }
-    clearActiveProStudioJob();
-    document.body.classList.remove('ai-generating');
-    if (changed) {
-      renderChat();
-      rememberCurrentChatSpace();
+  function discardStaleGenerationPlaceholders(validJobs) {
+  if (!(validJobs instanceof Set)) return;
+  let changed = false;
+  for (let index = chatMessages.length - 1; index >= 0; index--) {
+    const message = chatMessages[index];
+    if (isLoadingChatMessage(message) && message.generationJobId && !validJobs.has(message.generationJobId)
+        && !submittedGenerationJobs.has(message.generationJobId)) {
+      disposeGenerationPlaceholder(message); chatMessages.splice(index, 1); changed = true;
     }
   }
+  if (changed) { renderChat(); rememberCurrentChatSpace(); }
+}
 
   async function restoreActiveProStudioJob() {
-    const telegramId = getTelegramId();
-    if (!telegramId) {
-      discardStaleGenerationPlaceholders();
-      return;
-    }
-    try {
-      const response = await fetch('/api/public/prostudio/active-job?telegram_id=' + encodeURIComponent(telegramId), { cache: 'no-store' });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data.ok && data.active && data.job && isRestorableServerJobStatus(data.job.status)) {
-        applyActiveProStudioJob(data.job);
-        if (activeGeneration.mode && currentChatType() !== activeGeneration.mode) {
-          activeGeneration.restoringMode = true;
-          updateComposerMode(activeGeneration.mode);
-          activeGeneration.restoringMode = false;
-        }
-        ensureActiveGenerationPlaceholder(true);
-        rememberCurrentChatSpace();
-        watchGenerationJob(data.active_job_id || data.job.id, data.job);
-      } else {
-        discardStaleGenerationPlaceholders();
-      }
-    } catch (error) {
-      console.warn('[SYLVEX] active generation restore failed', error);
-      discardStaleGenerationPlaceholders();
-    }
-  }
+  const owner = getTelegramId();
+  if (!owner) return;
+  try {
+    const response = await fetch('/api/public/prostudio/generation-jobs?telegram_id=' + encodeURIComponent(owner) + '&limit=100', {cache:'no-store'});
+    const data = await response.json();
+    if (Number(getTelegramId()) !== Number(owner) || !response.ok || !data.ok) return;
+    restoreActiveGenerationJobs(data.jobs || []);
+    // A limited history list cannot prove that an older job disappeared.
+    // Keep its identity and let its own status request resolve it.
+    const listed = new Set((data.jobs || []).map(job => job.id));
+    for (const record of generationScopes.values()) if (record.restored && record.jobId && !listed.has(record.jobId)) watchGenerationJob(record.jobId, record);
+    renderChat();
+  } catch (error) { console.warn('[SYLVEX] active generation restore failed', error); }
+}
 
   // =====================================================
   // ОЖИДАНИЕ JOB: restoreActiveGenerationJobs
   // Опрашивает backend до финального статуса и обновляет карточку генерации в чате.
   // =====================================================
   function restoreActiveGenerationJobs(jobs) {
-    (jobs || []).filter(job => job && job.id && (isRestorableServerJobStatus(job.status)
-      || (job.status === 'completed' && ['pending','processing'].includes(job.result && job.result.storage_status)))).forEach(job => {
-      const current = {...job, status:job.status === 'completed' ? 'provider_processing' : job.status};
-      applyActiveProStudioJob(current); watchGenerationJob(current.id, current);
-    });
+  for (const job of jobs || []) {
+    if (!job || !job.id) continue;
+    const textReady = isTextGenerationMode(job.mode) && job.result?.ok && !!job.result?.text;
+    const storing = job.status === 'completed' && !textReady && ['pending','processing'].includes(job.result?.storage_status);
+    if (isRestorableServerJobStatus(job.status) || storing) {
+      const record = applyActiveProStudioJob(Object.assign({}, job, {status:storing ? 'provider_processing' : job.status}));
+      watchGenerationJob(job.id, record);
+    } else if (job.status === 'completed') {
+      const pending = chatMessages.find(message => isLoadingChatMessage(message) && message.generationJobId === job.id);
+      if (pending || generationRecord(job.id)) {
+        if (pending?.thought) { pending.thought.restored = true; finishGenerationThought(pending.thought); }
+        renderRestoredActiveGenerationResult(Object.assign({}, job.result, {job_id:job.id,conversation_id:job.conversation_id}), job);
+      }
+    }
   }
+}
 
   // =====================================================
   // ОЖИДАНИЕ JOB: watchGenerationJob
@@ -5441,6 +5441,10 @@ function localizedGreeting() {
   });
 
   function renderRestoredActiveGenerationResult(result, jobInfo) {
+    const existingJobId = result.job_id || jobInfo.id;
+    if (chatMessages.some(message => !isLoadingChatMessage(message) && (message.generationJobId || message.metadata?.job_id) === existingJobId)) {
+      clearActiveProStudioJob(existingJobId); return;
+    }
     const resultMode = chatTypeForMode(jobInfo.mode || result.type || 'image');
     if (resultMode !== currentChatType() || (jobInfo.model && jobInfo.model !== pickStudioModel())
         || (jobInfo.conversation_id && jobInfo.conversation_id !== currentConvId)) {
@@ -5453,8 +5457,11 @@ function localizedGreeting() {
     if (currentChatType() !== mode) updateComposerMode(mode);
     activeGeneration.restoringMode = false;
     restoreChatSpace(mode);
-    let index = activeGenerationPlaceholderIndex();
-    if (index < 0) index = ensureActiveGenerationPlaceholder(false);
+    const jobId = data.job_id || jobInfo.id;
+    let index = chatMessages.findIndex(message => message.generationJobId === jobId);
+    if (index < 0) index = chatMessages.push({role:'ai',generationJobId:jobId})-1;
+    const restoredThought = chatMessages[index].thought;
+    if (restoredThought) {restoredThought.restored=true;finishGenerationThought(restoredThought);}
     const prompt = jobInfo.prompt || data.prompt || '';
     const backendType = String(data.type || '').toLowerCase();
     const type = backendType === 'video' || data.video_url || (Array.isArray(data.videos) && data.videos.length)
@@ -5490,9 +5497,10 @@ function localizedGreeting() {
               : 'Готово ✅\nГенерация завершена.',
           };
     }
+    chatMessages[index].generationJobId = jobId;
     renderChat();
     rememberCurrentChatSpace();
-    clearActiveProStudioJob(activeGeneration.jobId);
+    clearActiveProStudioJob(data.job_id || jobInfo.id);
     toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
   }
 
@@ -5565,7 +5573,6 @@ function localizedGreeting() {
     return drafts;
   }
   function applyCurrentDraft() {
-    if(activeGenerationLocked())return;
     const owner=Number(getTelegramId()),mode=currentChatType(),key=owner+':'+mode,ta=document.getElementById('chatInput');
     if(!owner || !ta)return;
     const draft=serverDrafts?.[mode];
@@ -5643,7 +5650,7 @@ function localizedGreeting() {
   }
   function saveComposerDraftIfChanged() {
     const owner=Number(getTelegramId()),mode=currentChatType(),ta=document.getElementById('chatInput'),key=owner+':'+mode;
-    if(restoringDraft || composerDraftOwner!==owner || composerDraftInputMode!==mode || !composerDraftRestored.has(key) || !ta || activeGenerationLocked())return;
+    if(restoringDraft || composerDraftOwner!==owner || composerDraftInputMode!==mode || !composerDraftRestored.has(key) || !ta)return;
     if(composerDraftFingerprints.get(key)!==composerDraftFingerprint(mode,ta.value))saveCurrentDraftSoon();
   }
 
@@ -7614,6 +7621,12 @@ function applyGenerationThoughtProgress(thought,progress) {
     else if(GENERATION_THOUGHT_ORDER.includes(stage))thought.stages[stage]=at*1000+offset;
   });
   if(Number.isFinite(thought.stages.ready)&&thought.outcome!=='failed'){thought.outcome='ready';thought.finishedAt=thought.stages.ready;}
+  if (Number.isFinite(thought.stages.received)) thought.startedAt=thought.stages.received;
+  if (thought.restored) {
+    thought.shown=Math.max(Number(thought.shown)||0,generationThoughtTarget(thought));
+    if (thought.outcome!=='working') thought.closed=true;
+  }
+  if (thought.kind==='text' && thought.outcome!=='working') {thought.shown=generationThoughtTarget(thought);thought.closed=true;}
   return thought;
 }
 // A delivered result is the confirmation that it is ready; an error ends the
@@ -7623,6 +7636,7 @@ function finishGenerationThought(thought,failed) {
   thought.outcome=failed?'failed':'ready';
   if(!failed&&!Number.isFinite(thought.stages.ready))thought.stages.ready=Date.now();
   thought.finishedAt=failed?Date.now():thought.stages.ready;
+  if (thought.kind==='text' || thought.restored) {thought.shown=generationThoughtTarget(thought);thought.closed=true;}
   return thought;
 }
 // Ticks appear one after another, at least GENERATION_THOUGHT_STEP_MS apart:
@@ -10260,14 +10274,15 @@ async function generateTryOnTool(e) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({
+  let loadingIndex = generationMessages.push({
     role: 'ai',
     generationLoading: true,
     ...generationLoadingThought('image'),
   }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(displayPrompt, null, [], null, {
+    const start = await callGenerate(displayPrompt, null, [], null, Object.assign({}, {
       loadingIndex,
       isolateRequest: true,
       model: 'fashn_try_on',
@@ -10277,12 +10292,13 @@ async function generateTryOnTool(e) {
         tryOnModelImageUrl: modelImageUrl,
         tryOnGarmentUrls: garmentUrls,
       },
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
     if (images.length) addGeneratedImages(images, thumbs);
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role: 'ai',
       imageResultMini: true,
       metadata: imageGenerationMetadata(displayPrompt, [modelImageUrl].concat(garmentUrls), result, { tool: 'try_on' }),
@@ -10292,8 +10308,9 @@ async function generateTryOnTool(e) {
     toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
-    generationMessages[loadingIndex] = resolveFailureMessage(error, {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {
       fallback: 'Не удалось обработать фото. Попробуйте ещё раз.',
       mode: 'image',
       prompt: displayPrompt,
@@ -10602,13 +10619,15 @@ async function generateTattooReference(e) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')})-1;
+  let loadingIndex = generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')})-1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(prompt,null,refs,null,{
+    const start = await callGenerate(prompt,null,refs,null,Object.assign({}, {
       isolateRequest:true, model:HAIR_BEARD_IMAGE_MODEL, provider:'openai', loadingIndex,
       imageOptions:{modelId:HAIR_BEARD_IMAGE_MODEL,size:'1024x1024',quality:'high',count:1,referenceImageUrls:refs.slice(),referenceImages:refs.slice(),tool:'tattoo_reference',photo_tool:'tattoo_reference',catalog_prompt_hidden:true,catalog_display_prompt:'',catalog_reference_hidden:false},
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result,'image');
     const thumbs = generatedThumbsFromResponse(result);
@@ -10617,12 +10636,13 @@ async function generateTattooReference(e) {
     const reference = {id:'tattoo_custom_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name:promptText.length>28?promptText.slice(0,25).trim()+'…':promptText,referenceAsset:images[0],custom:true};
     tattooState.customReferences.push(reference);
     tattooState.selectedReferenceId = reference.id;
-    generationMessages[loadingIndex] = {role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,refs,result,{modelId:HAIR_BEARD_IMAGE_MODEL,model:HAIR_BEARD_IMAGE_MODEL,provider:'openai',quality:'high',referenceImageUrls:refs.slice(),photo_tool:'tattoo_reference',catalog_prompt_hidden:true,catalog_display_prompt:'',catalog_reference_hidden:false})};
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,refs,result,{modelId:HAIR_BEARD_IMAGE_MODEL,model:HAIR_BEARD_IMAGE_MODEL,provider:'openai',quality:'high',referenceImageUrls:refs.slice(),photo_tool:'tattoo_reference',catalog_prompt_hidden:true,catalog_display_prompt:'',catalog_reference_hidden:false})};
     renderPhotoToolModal();
     toast(__svLocaleText("ui.408a248e95e725f0",null,"Референс тату добавлен в каталог и галерею Pro Studio"));
     loadConversations();
   } catch (error) {
-    generationMessages[loadingIndex] = resolveFailureMessage(error,{fallback:'Не удалось создать референс тату. Попробуйте ещё раз.',mode:'image',prompt});
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error,{fallback:'Не удалось создать референс тату. Попробуйте ещё раз.',mode:'image',prompt});
     toast(translateGenerationError(error,'Не удалось создать референс тату'));
   } finally {
     tattooState.generatingReference = false;
@@ -10651,16 +10671,18 @@ async function generateHairBeardReference(e) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({ role:'ai', generationLoading:true, ...generationLoadingThought('image') }) - 1;
+  let loadingIndex = generationMessages.push({ role:'ai', generationLoading:true, ...generationLoadingThought('image') }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(prompt, null, refs, null, {
+    const start = await callGenerate(prompt, null, refs, null, Object.assign({}, {
       isolateRequest:true,
       model:HAIR_BEARD_IMAGE_MODEL,
       provider:'openai',
       loadingIndex,
       imageOptions:{ modelId:HAIR_BEARD_IMAGE_MODEL, size:'1024x1024', quality:'high', count:1, referenceImageUrls:refs.slice(), referenceImages:refs.slice(), tool:'hair_beard_reference', catalog_prompt_hidden:true, catalog_display_prompt:'', catalog_reference_hidden:false },
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
@@ -10676,7 +10698,7 @@ async function generateHairBeardReference(e) {
     };
     hairBeardState.customPresets.push(preset);
     hairBeardState.selectedPresetId = preset.id;
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role:'ai', imageResultMini:true,
       metadata:imageGenerationMetadata(prompt, refs, result, { modelId:HAIR_BEARD_IMAGE_MODEL, model:HAIR_BEARD_IMAGE_MODEL, provider:'openai', quality:'high', referenceImageUrls:refs.slice(), photo_tool:'hair_beard_reference', catalog_prompt_hidden:true, catalog_display_prompt:'', catalog_reference_hidden:false }),
     };
@@ -10684,7 +10706,8 @@ async function generateHairBeardReference(e) {
     toast(__svLocaleText("ui.e03bc7fe406b9f2a",null,"Референс добавлен в список и галерею Pro Studio"));
     loadConversations();
   } catch (error) {
-    generationMessages[loadingIndex] = resolveFailureMessage(error, { fallback:'Не удалось создать референс. Попробуйте ещё раз.', mode:'image', prompt });
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, { fallback:'Не удалось создать референс. Попробуйте ещё раз.', mode:'image', prompt });
     toast(translateGenerationError(error, 'Не удалось создать референс'));
   } finally {
     hairBeardState.generatingReference = false;
@@ -10741,11 +10764,12 @@ async function generatePhotoTool(e) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({
+  let loadingIndex = generationMessages.push({
     role: 'ai',
     generationLoading: true,
     ...generationLoadingThought('image'),
   }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
     // Face Retouch is an identity-preserving portrait edit, same as
@@ -10761,9 +10785,10 @@ async function generatePhotoTool(e) {
       provider:'openai',
       imageOptions:{ modelId:HAIR_BEARD_IMAGE_MODEL, size:outputSize, quality:'high', count:1, referenceImageUrls:refs.slice(), referenceImages:refs.slice(), tool:kind, photo_tool:kind, catalog_prompt_hidden:true, catalog_display_prompt:'', catalog_reference_hidden:false },
     } : {};
-    const start = await callGenerate(prompt, null, refs, null, Object.assign({}, modelOptions, {
+    const start = await callGenerate(prompt, null, refs, null, Object.assign({}, Object.assign({}, modelOptions, {
       loadingIndex,
-    }));
+    }), {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
@@ -10771,7 +10796,7 @@ async function generatePhotoTool(e) {
     const options = isIsolatedGptEditKind
       ? { modelId:HAIR_BEARD_IMAGE_MODEL, model:HAIR_BEARD_IMAGE_MODEL, provider:'openai', quality:'high', size:outputSize, referenceImageUrls:refs.slice(), photo_tool:kind, catalog_prompt_hidden:true, catalog_display_prompt:'', catalog_reference_hidden:false }
       : Object.assign({}, imageOptionsPayload(refs), { photo_tool: kind });
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role: 'ai',
       imageResultMini: true,
       metadata: imageGenerationMetadata(prompt, refs, result, options),
@@ -10788,13 +10813,14 @@ async function generatePhotoTool(e) {
     }
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
     if (error && (error.paywall || error.subscriptionRequired)) {
       // Refused before it started: the paywall window explains it, no row
       // stays behind and the tool keeps its files.
-      generationMessages.splice(loadingIndex, 1);
+      if (loadingIndex >= 0) generationMessages.splice(loadingIndex, 1);
     } else {
-      generationMessages[loadingIndex] = resolveFailureMessage(error, {
+      if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {
         fallback: 'Не удалось обработать фото. Попробуйте ещё раз.',
         mode: 'image',
         prompt,
@@ -10824,7 +10850,8 @@ async function generateLogoTool(e, toolState, userBrief) {
   logoState.prompt=brief;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex=generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')})-1;
+  let loadingIndex=generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')})-1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try{
     const imageOptions={
@@ -10834,10 +10861,11 @@ async function generateLogoTool(e, toolState, userBrief) {
       catalog_reference_url:selected?selected.asset:'',catalog_reference_hidden:false,
       catalog_prompt_hidden:true,catalog_display_prompt:brief,
     };
-    const start=await callGenerate(prompt,null,refs,null,{
+    const start=await callGenerate(prompt,null,refs,null,Object.assign({}, {
       isolateRequest:true,model:'recraft_v4_1_pro_vector',provider:'recraft',imageOptions,
       loadingIndex,
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result=start.result||start;
     const images=generatedUrlsFromResponse(result,'image');
     const thumbs=generatedThumbsFromResponse(result);
@@ -10845,14 +10873,15 @@ async function generateLogoTool(e, toolState, userBrief) {
     if(!images.length||!svgUrl)throw new Error('Модель не вернула SVG и PNG-preview');
     addGeneratedImages(images,thumbs);
     logoState.result={pngUrl:images[0],svgUrl,jobId:result.job_id||result.generation_id||result.charge_id||'',referenceId:selected?selected.id:null};
-    generationMessages[loadingIndex]={role:'ai',imageResultMini:true,metadata:Object.assign(imageGenerationMetadata(prompt,refs,result,imageOptions),{
+    if (loadingIndex >= 0) generationMessages[loadingIndex]={role:'ai',imageResultMini:true,metadata:Object.assign(imageGenerationMetadata(prompt,refs,result,imageOptions),{
       photo_tool:'logo',logo_reference_id:selected?selected.id:'',logo_reference_name:selected?selected.name:'',
       catalog_reference_url:selected?selected.asset:'',svg_url:svgUrl,svg_download_url:svgUrl,
     })};
     toast(__svLocaleText("ui.347e5d90b957e7ef",null,"Логотип создан: PNG-preview и SVG сохранены"));
     loadConversations();
   }catch(error){
-    generationMessages[loadingIndex]=resolveFailureMessage(error,{fallback:'Не удалось создать логотип. Попробуйте ещё раз.',mode:'image',prompt:userBrief});
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
+    if (loadingIndex >= 0) generationMessages[loadingIndex]=resolveFailureMessage(error,{fallback:'Не удалось создать логотип. Попробуйте ещё раз.',mode:'image',prompt:userBrief});
     toast(translateGenerationError(error,'Не удалось создать логотип'));
   }finally{
     toolState.generating=false;
@@ -10886,22 +10915,25 @@ async function generateReplaceObjectTool(state, instruction) {
   const references=[source,replacement],model='gpt_image_2_5_sunburst';
   const options={modelId:model,model,provider:'openai',quality:'high',size:'auto',count:1,tool:'replace_object',photo_tool:'replace_object',referenceImageUrls:references.slice(),referenceImages:references.slice()};
   state.generating=true;renderPhotoToolModal();document.body.classList.add('ai-generating');
-  const loadingIndex=generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')})-1;renderChat();
+  let loadingIndex=generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')})-1;
+  const generationPlaceholder = generationMessages[loadingIndex];renderChat();
   try{
-    const start=await callGenerate(displayPrompt,null,references,null,{
+    const start=await callGenerate(displayPrompt,null,references,null,Object.assign({}, {
       isolateRequest:true,model,provider:'openai',imageOptions:Object.assign({},options,{
         replaceObjectSourceUrl:source,replaceObjectReferenceUrl:replacement,replaceObjectMaskStrokes:state.markedPhotoStrokes,replaceObjectEditorSize:state.markedPhotoSize,replaceObjectInstruction:instruction,
       }),
       loadingIndex,
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result=start.result||start,images=generatedUrlsFromResponse(result,'image'),thumbs=generatedThumbsFromResponse(result);
     if(!images.length)throw new Error('Модель не вернула изображение');
     addGeneratedImages(images,thumbs);
-    generationMessages[loadingIndex]={role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,references,result,Object.assign({},options,{mask_applied:true}))};
+    if (loadingIndex >= 0) generationMessages[loadingIndex]={role:'ai',imageResultMini:true,metadata:imageGenerationMetadata(prompt,references,result,Object.assign({},options,{mask_applied:true}))};
     toast(__svLocaleText("editor.object_replaced",null,"Предмет заменён"));
     loadConversations();
   }catch(error){
-    generationMessages[loadingIndex]=resolveFailureMessage(error,{fallback:'Не удалось заменить предмет. Попробуйте ещё раз.',mode:'image',prompt:displayPrompt});
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
+    if (loadingIndex >= 0) generationMessages[loadingIndex]=resolveFailureMessage(error,{fallback:'Не удалось заменить предмет. Попробуйте ещё раз.',mode:'image',prompt:displayPrompt});
     toast(translateGenerationError(error,'Не удалось заменить предмет'));
   }finally{
     state.generating=false;document.body.classList.remove('ai-generating');renderPhotoToolModal();renderChat();rememberCurrentChatSpace();
@@ -10930,14 +10962,15 @@ async function generateRemoveObjectTool(state) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({
+  let loadingIndex = generationMessages.push({
     role: 'ai',
     generationLoading: true,
     ...generationLoadingThought('image'),
   }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(displayPrompt, null, [], null, {
+    const start = await callGenerate(displayPrompt, null, [], null, Object.assign({}, {
       loadingIndex,
       isolateRequest: true,
       model: 'gpt_image_1',
@@ -10949,12 +10982,13 @@ async function generateRemoveObjectTool(state) {
         removeObjectEditorSize: hasMask ? state.markedPhotoSize : null,
         removeObjectInstruction: instruction,
       },
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
     if (images.length) addGeneratedImages(images, thumbs);
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role: 'ai',
       imageResultMini: true,
       metadata: imageGenerationMetadata(displayPrompt, [sourceUrl], result, { tool: 'remove_object' }),
@@ -10967,8 +11001,9 @@ async function generateRemoveObjectTool(state) {
     toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
-    generationMessages[loadingIndex] = resolveFailureMessage(error, {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {
       fallback: 'Не удалось обработать фото. Попробуйте ещё раз.',
       mode: 'image',
       prompt: displayPrompt,
@@ -10991,10 +11026,11 @@ async function generateWatermarkRemovalTool(state) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')}) - 1;
+  let loadingIndex = generationMessages.push({role:'ai',generationLoading:true,...generationLoadingThought('image')}) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(displayPrompt, null, [], null, {
+    const start = await callGenerate(displayPrompt, null, [], null, Object.assign({}, {
       loadingIndex,
       isolateRequest: true,
       model: 'gpt_image_2_5_sunburst',
@@ -11003,13 +11039,14 @@ async function generateWatermarkRemovalTool(state) {
         tool: 'watermark_removal',
         watermarkSourceUrl: sourceUrl,
       },
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
     if (!images.length) throw new Error('Модель не вернула изображение');
     addGeneratedImages(images, thumbs);
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role:'ai', imageResultMini:true,
       metadata:imageGenerationMetadata(displayPrompt, [sourceUrl], result, {tool:'watermark_removal',model:'gpt_image_2_5_sunburst',provider:'openai',quality:'high'}),
     };
@@ -11019,8 +11056,9 @@ async function generateWatermarkRemovalTool(state) {
     toast(__svLocaleText("studio.watermark_removed",null,"Водяной знак удалён"));
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
-    generationMessages[loadingIndex] = resolveFailureMessage(error, {fallback:'Не удалось удалить водяной знак. Попробуйте ещё раз.',mode:'image',prompt:displayPrompt});
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {fallback:'Не удалось удалить водяной знак. Попробуйте ещё раз.',mode:'image',prompt:displayPrompt});
     renderPhotoToolModal();
     toast(translateGenerationError(error, 'Не удалось удалить водяной знак'));
   } finally {
@@ -11054,14 +11092,15 @@ async function generateRemoveBgTool(state) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({
+  let loadingIndex = generationMessages.push({
     role: 'ai',
     generationLoading: true,
     ...generationLoadingThought('image'),
   }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(displayPrompt, null, [], null, {
+    const start = await callGenerate(displayPrompt, null, [], null, Object.assign({}, {
       loadingIndex,
       isolateRequest: true,
       model: 'ideogram_remove_bg',
@@ -11070,12 +11109,13 @@ async function generateRemoveBgTool(state) {
         tool: 'remove_background',
         removeBgSourceUrl: sourceUrl,
       },
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
     if (images.length) addGeneratedImages(images, thumbs);
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role: 'ai',
       imageResultMini: true,
       metadata: imageGenerationMetadata(displayPrompt, [sourceUrl], result, { tool: 'remove_background' }),
@@ -11086,8 +11126,9 @@ async function generateRemoveBgTool(state) {
     toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
-    generationMessages[loadingIndex] = resolveFailureMessage(error, {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {
       fallback: 'Не удалось обработать фото. Попробуйте ещё раз.',
       mode: 'image',
       prompt: displayPrompt,
@@ -11132,14 +11173,15 @@ async function generateEnhancePhotoTool(state) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({
+  let loadingIndex = generationMessages.push({
     role: 'ai',
     generationLoading: true,
     ...generationLoadingThought('image'),
   }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(displayPrompt, null, [], null, {
+    const start = await callGenerate(displayPrompt, null, [], null, Object.assign({}, {
       loadingIndex,
       isolateRequest: true,
       model: 'topaz_enhance_photo',
@@ -11148,12 +11190,13 @@ async function generateEnhancePhotoTool(state) {
         tool: ENHANCE_PHOTO_TOOL_KEY,
         enhancePhotoSourceUrl: sourceUrl,
       },
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
     if (images.length) addGeneratedImages(images, thumbs);
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role: 'ai',
       imageResultMini: true,
       metadata: imageGenerationMetadata(displayPrompt, [sourceUrl], result, { tool: ENHANCE_PHOTO_TOOL_KEY }),
@@ -11164,8 +11207,9 @@ async function generateEnhancePhotoTool(state) {
     toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
-    generationMessages[loadingIndex] = resolveFailureMessage(error, {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {
       fallback: 'Не удалось обработать фото. Попробуйте ещё раз.',
       mode: 'image',
       prompt: displayPrompt,
@@ -11220,11 +11264,12 @@ async function generateAnimatePhotoTool(state) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({
+  let loadingIndex = generationMessages.push({
     role: 'ai',
     generationLoading: true,
     ...generationLoadingThought('video'),
   }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   // Animate Photo produces a video, but the Photo Tool modal it lives in
   // forces studioMode into 'image' when opened (see openPhotoToolModal) -
@@ -11239,14 +11284,15 @@ async function generateAnimatePhotoTool(state) {
       tool: ANIMATE_PHOTO_TOOL_KEY,
       animatePhotoSourceUrl: sourceUrl,
       animatePhotoPrompt: userPrompt,
-    }, {
+    }, Object.assign({}, {
       loadingIndex,
       isolateRequest: true,
       model: 'runway_gen4_5_animate_photo',
       provider: 'runway',
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role: 'ai',
       imageResultMini: true,
       metadata: generationResultMetadata('video', displayPrompt, result, [sourceUrl], { tool: ANIMATE_PHOTO_TOOL_KEY }),
@@ -11257,8 +11303,9 @@ async function generateAnimatePhotoTool(state) {
     toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
-    generationMessages[loadingIndex] = resolveFailureMessage(error, {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {
       fallback: 'Не удалось создать видео. Попробуйте ещё раз.',
       mode: 'video',
       prompt: displayPrompt,
@@ -11378,14 +11425,15 @@ async function generateCharacterReplaceTool(e) {
   state.generating = true;
   renderPhotoToolModal();
   document.body.classList.add('ai-generating');
-  const loadingIndex = generationMessages.push({
+  let loadingIndex = generationMessages.push({
     role: 'ai',
     generationLoading: true,
     ...generationLoadingThought('image'),
   }) - 1;
+  const generationPlaceholder = generationMessages[loadingIndex];
   renderChat();
   try {
-    const start = await callGenerate(displayPrompt, null, [], null, {
+    const start = await callGenerate(displayPrompt, null, [], null, Object.assign({}, {
       loadingIndex,
       isolateRequest: true,
       model: 'flux_2_max_character_replace',
@@ -11398,12 +11446,13 @@ async function generateCharacterReplaceTool(e) {
         characterReplaceCharacterId: state.characterId || '',
         characterReplaceIdentityReferenceUrls: state.identitySource === 'character' ? state.characterReferenceUrls.slice(0, 3) : [],
       },
-    });
+    }, {preserveOrigin:true}));
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, (start.result || start).job_id);
     const result = start.result || start;
     const images = generatedUrlsFromResponse(result, 'image');
     const thumbs = generatedThumbsFromResponse(result);
     if (images.length) addGeneratedImages(images, thumbs);
-    generationMessages[loadingIndex] = {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = {
       role: 'ai',
       imageResultMini: true,
       metadata: imageGenerationMetadata(displayPrompt, [sourceUrl, identityUrl], result, { tool: CHARACTER_REPLACE_TOOL_KEY }),
@@ -11414,8 +11463,9 @@ async function generateCharacterReplaceTool(e) {
     toast(__svLocaleText("ui.765d67a7f87d0aa7",null,"Обработка завершена"));
     loadConversations();
   } catch (error) {
+    loadingIndex = generationMessageIndex(generationMessages, generationPlaceholder, error?.jobId);
     state.generating = false;
-    generationMessages[loadingIndex] = resolveFailureMessage(error, {
+    if (loadingIndex >= 0) generationMessages[loadingIndex] = resolveFailureMessage(error, {
       fallback: 'Не удалось обработать фото. Попробуйте ещё раз.',
       mode: 'image',
       prompt: displayPrompt,
@@ -17197,7 +17247,8 @@ function imageModelButton(model) {
   }
   function adoptReplacedGenerationThoughts() {
     chatThoughtTracks.forEach((track, key) => {
-      const current = chatMessages[track.index];
+      const jobId = generationMessageJobId(track.message);
+      const current = jobId ? chatMessages.find(message => generationMessageJobId(message) === jobId) : chatMessages[track.index];
       if (track.list === chatMessages && current === track.message) return;
       chatThoughtTracks.delete(key);
       if (track.list !== chatMessages || !current || current.role !== 'ai' || current.thoughtKey || chatThoughtSeen.has(current) || isLoadingChatMessage(current)) return;
@@ -17272,6 +17323,7 @@ function imageModelButton(model) {
     }
     const messageHtml = (m, i) => {
       if (m.textLoading) {
+        if (m.partialText) return '<div class="msg ai text-loading-msg" data-i="'+i+'"><div class="ai-avatar">S</div><div class="bubble">'+S.escapeHtml(m.partialText).replace(/\n/g,'<br>')+'</div></div>';
         return ("<div class=\"msg ai text-loading-msg\" data-i=\""+(i)+"\"><div class=\"ai-avatar\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8de0b3c47f112c59&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">S</div>"+(generationThoughtSlot(m.thoughtKey, 'generation-thought'))+"</div>");
       }
       if (m.imageLoading || m.generationLoading) {
@@ -21693,10 +21745,23 @@ function maybeShowVideoTemplateIntro(force) {
 
   let mediaGenerationRequest = null;
   async function runMediaGeneration(request) {
-    if (mediaGenerationRequest || activeGenerationLocked()) return false;
-    mediaGenerationRequest = request || {};
-    try { return await runMediaGenerationCore(mediaGenerationRequest); }
-    finally { mediaGenerationRequest = null; }
+    while (mediaGenerationRequest) await mediaGenerationRequest.prepared;
+    const r = Object.assign({}, request || {});
+    r.clientRequestId = r.clientRequestId || newTextRequestId();
+    let resolvePrepared;
+    r.prepared = new Promise(resolve => { resolvePrepared = resolve; });
+    mediaGenerationRequest = r;
+    const release = event => {
+      if (event && event.detail?.clientRequestId !== r.clientRequestId) return;
+      window.removeEventListener('sylvex:generation-job', release);
+      window.removeEventListener('sylvex:generation-error', release);
+      if (mediaGenerationRequest === r) mediaGenerationRequest = null;
+      resolvePrepared();
+    };
+    window.addEventListener('sylvex:generation-job', release);
+    window.addEventListener('sylvex:generation-error', release);
+    try { return await runMediaGenerationCore(r); }
+    finally { release(); }
   }
 
   async function runMediaGenerationCore(request) {
@@ -21847,7 +21912,7 @@ function maybeShowVideoTemplateIntro(force) {
   }
   async function startVideoTemplateGeneration() {
     if (guestNeedsAccount('create')) return false;
-    if(catalogVideoSubmitting||activeGenerationLocked())return false;
+    if(catalogVideoSubmitting)return false;
     catalogVideoSubmitting=true;
     try {
       const template=activeVideoTemplate;
@@ -21855,12 +21920,14 @@ function maybeShowVideoTemplateIntro(force) {
         const error=await validateCatalogSourceVideo(template);
         if(error){toast(error,'error');return false;}
       }
-      return await startVideoTemplateGenerationCore();
+      const accepted = () => { catalogVideoSubmitting=false; };
+      window.addEventListener('sylvex:generation-job', accepted, {once:true});
+      try { return await startVideoTemplateGenerationCore(); }
+      finally { window.removeEventListener('sylvex:generation-job', accepted); }
     } finally {catalogVideoSubmitting=false;}
   }
 
   async function startVideoTemplateGenerationCore() {
-    if (activeGenerationLocked()) return false;
     if (guestNeedsAccount('create')) return;
     const template = activeVideoTemplate;
     if (!template) return;
@@ -21964,8 +22031,6 @@ function maybeShowVideoTemplateIntro(force) {
     rememberCurrentChatSpace();
     document.body.classList.add('ai-generating');
 
-    transitionActiveGeneration('begin', {mode:'video', model:modelId});
-    adoptActiveGenerationPlaceholder(loadingIndex);
     const videoOptions = videoOptionsPayload([]);
     try {
       const start = await callGenerate(promptText, null, [], videoOptions, {
@@ -22297,16 +22362,30 @@ function maybeShowVideoTemplateIntro(force) {
 // and active-generation errors already carry their own distinct handling
 // and are left untouched.
 async function callGenerate(prompt, attachment, referenceImagesOverride, videoOptionsOverride, generationOptions) {
-  const origin = {mode:currentChatType(), model:pickStudioModel(), conversation:currentConvId,
+  const origin = {owner:localAccountStorageOwner(), mode:currentChatType(), model:pickStudioModel(), conversation:currentConvId,
     messages:chatMessages, placeholder:chatMessages[generationOptions && generationOptions.loadingIndex],
     options:generationOptions && generationOptions.imageOptions || videoOptionsOverride || null};
-  const pendingIndex = generationOptions && generationOptions.loadingIndex;
-  if (Number.isInteger(pendingIndex) && (chatMessages[pendingIndex]?.generationLoading || chatMessages[pendingIndex]?.textLoading)) {
-    if (!activeGenerationLocked()) transitionActiveGeneration('begin', {mode:currentChatType(), model:generationOptions?.model || pickStudioModel(), tool:generationOptions?.imageOptions?.tool});
-    adoptActiveGenerationPlaceholder(pendingIndex);
+  generationOptions = Object.assign({}, generationOptions || {});
+  generationOptions.owner = origin.owner;
+  generationOptions.clientRequestId = generationOptions.clientRequestId || mediaGenerationRequest?.clientRequestId || newTextRequestId();
+  const requestId = generationOptions.clientRequestId;
+  if (generationRequestsInFlight.has(requestId)) {
+    const duplicate = new Error(__svLocaleText("ui.08866dbeacb0077f",null,"Генерация…"));
+    duplicate.activeGeneration = true; throw duplicate;
   }
+  generationRequestsInFlight.add(requestId);
+  const record = transitionActiveGeneration('begin', {mode:origin.mode, model:generationOptions.model || origin.model, requestId});
+  generationOptions.generationRecord = record;
+  generationOptions.requestMessages = origin.messages;
+  generationOptions.requestPlaceholder = origin.placeholder;
+  if (origin.placeholder) adoptActiveGenerationPlaceholder(generationOptions.loadingIndex, record);
   try {
     const start = await callGenerateCore(prompt, attachment, referenceImagesOverride, videoOptionsOverride, generationOptions);
+    if (origin.owner !== localAccountStorageOwner()) {
+      const stopped = new DOMException('Generation view changed', 'AbortError');
+      stopped.activeGeneration = true; throw stopped;
+    }
+    Object.assign(activeGeneration, record);
     if (origin.mode !== currentChatType() || origin.model !== pickStudioModel()
         || (origin.conversation && origin.conversation !== currentConvId)) {
       const result = start.result || start;
@@ -22328,12 +22407,18 @@ async function callGenerate(prompt, attachment, referenceImagesOverride, videoOp
       clearActiveProStudioJob(result.job_id || start.job_id);
       loadConversations(); toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
       const detached = new Error('Генерация сохранена в исходном чате');
-      if (generationOptions?.isolateRequest) return start;
+      if (generationOptions?.isolateRequest || generationOptions?.preserveOrigin) return start;
       detached.activeGeneration = true; detached.generationEventSent = true; throw detached;
     }
     if (!(start && start.job_id)) { try { emitGenerationResultOnce((start && start.result) || start || {}); } catch (_) {} }
     return start;
   } catch (err) {
+    if (err?.duplicateGeneration && origin.placeholder) {
+      const at = origin.messages.indexOf(origin.placeholder);
+      if (at >= 0) { disposeGenerationPlaceholder(origin.placeholder); origin.messages.splice(at, 1); }
+      err.generationEventSent = true;
+    }
+    if (origin.owner !== localAccountStorageOwner()) { err.activeGeneration=true; throw err; }
     if (origin.placeholder && !activeGeneration.jobId && activeGeneration.placeholderMessage === origin.placeholder) clearActiveProStudioJob();
     if (err && err.terminalStatus && (origin.mode !== currentChatType() || origin.model !== pickStudioModel()
         || (origin.conversation && origin.conversation !== currentConvId))) {
@@ -22349,7 +22434,7 @@ async function callGenerate(prompt, attachment, referenceImagesOverride, videoOp
       }
       clearActiveProStudioJob(err.jobId); err.activeGeneration = true;
     }
-    if (!(err && err.generationEventSent)) { try { window.dispatchEvent(new CustomEvent('sylvex:generation-error', { detail: { message: String((err && err.message) || ''), jobId:err && err.jobId || '', terminalStatus:err && err.terminalStatus || '' } })); } catch (_) {} }
+    if (!(err && err.generationEventSent)) { try { window.dispatchEvent(new CustomEvent('sylvex:generation-error', { detail: { message: String((err && err.message) || ''), jobId:err && err.jobId || '', terminalStatus:err && err.terminalStatus || '', clientRequestId:requestId } })); } catch (_) {} }
     if (err && typeof err === 'object' && !err.paywall && !err.activeGeneration && !err.subscriptionRequired) {
       if (!err.mode) err.mode = studioMode;
       if (!err.model) err.model = pickStudioModel();
@@ -22357,6 +22442,10 @@ async function callGenerate(prompt, attachment, referenceImagesOverride, videoOp
       if (!err.prompt) err.prompt = String(prompt || '').trim();
     }
     throw err;
+  } finally {
+    generationRequestsInFlight.delete(requestId);
+    if (generationOptions.inputKey) generationRequestsInFlight.delete(generationOptions.inputKey);
+    if (!record.jobId) clearActiveProStudioJob(record.requestId);
   }
 }
 
@@ -22636,12 +22725,21 @@ async function callGenerateCore(prompt, attachment, referenceImagesOverride, vid
     conversationId: requestConversation,
     attachment: attachment || null,
     clientRequestId: (generationOptions && generationOptions.clientRequestId)
-      || (mediaGenerationRequest && mediaGenerationRequest.clientRequestId)
       || 'req_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10),
     generationOptions,
   });
   const payload = builtRequest.payload;
+  if (generationOptions?.owner !== undefined && generationOptions.owner !== localAccountStorageOwner()) {
+    throw new DOMException('Generation view changed', 'AbortError');
+  }
 
+  const inputKey = generationRequestInputKey(payload);
+  if (generationRequestsInFlight.has(inputKey)) {
+    const duplicate = new Error(__svLocaleText("ui.08866dbeacb0077f",null,"Генерация…"));
+    duplicate.activeGeneration = true; duplicate.duplicateGeneration = true; throw duplicate;
+  }
+  generationRequestsInFlight.add(inputKey);
+  generationOptions.inputKey = inputKey;
   const res = await fetch('/api/public/prostudio/generate', {
     method:'POST', headers:{'Content-Type':'application/json','Cache-Control':'no-cache'},
     cache:'no-store', body:builtRequest.serialized,
@@ -22649,8 +22747,9 @@ async function callGenerateCore(prompt, attachment, referenceImagesOverride, vid
 
   const j = await res.json().catch(() => ({}));
   if (res.status === 409 && j && j.active_job_id) {
-    clearActiveProStudioJob();
-    throw new Error('Сейчас уже есть активная задача. Обновите экран и попробуйте ещё раз позже.');
+    watchGenerationJob(j.active_job_id, {mode:requestMode,model:payload.model,status:j.status === 'completed' ? 'provider_processing' : (j.status || 'queued')});
+    const duplicate = new Error(__svLocaleText("ui.08866dbeacb0077f",null,"Генерация…"));
+    duplicate.activeGeneration = true; duplicate.duplicateGeneration = true; duplicate.jobId = j.active_job_id; throw duplicate;
   }
   if (res.status === 402 && j && j.paywall) {
     const err = new Error(j.error || 'Недостаточно токенов');
@@ -22685,39 +22784,20 @@ async function callGenerateCore(prompt, attachment, referenceImagesOverride, vid
     throw new Error('Сервис принял запрос без номера задачи. Попробуйте повторить генерацию.');
   }
   if (returnedJobId) {
-    transitionActiveGeneration('job', {
-      id: returnedJobId,
-      status: j.status || 'queued',
-      mode: requestMode,
-      model: payload.model,
-      generation_scope: generationScope(requestMode, payload.model, imageOptions?.tool || videoOptions?.tool),
-      requestId: payload.client_request_id,
-      startedAt: Date.now(),
+    const record = transitionActiveGeneration('job', {
+      id:returnedJobId, status:j.status || 'queued', mode:requestMode, model:payload.model,
+      requestId:payload.client_request_id, conversation_id:j.conversation_id || requestConversation,
     });
-    if (activeGenerationPlaceholderIndex() < 0) {
-      const requestedLoadingIndex = Number(generationOptions && generationOptions.loadingIndex);
-      if (Number.isInteger(requestedLoadingIndex) && requestedLoadingIndex >= 0 && chatMessages[requestedLoadingIndex]?.generationLoading) {
-        adoptActiveGenerationPlaceholder(requestedLoadingIndex);
-      } else {
-        for (let index = chatMessages.length - 1; index >= 0; index -= 1) {
-          if (chatMessages[index] && chatMessages[index].generationLoading) {
-            adoptActiveGenerationPlaceholder(index);
-            break;
-          }
-        }
-      }
-      ensureActiveGenerationPlaceholder(false);
+    const placeholder = generationOptions?.requestPlaceholder;
+    if (placeholder) {
+      placeholder.generationJobId = returnedJobId;
+      record.placeholderMessage = placeholder;
+      if (placeholder.thoughtKey) bindGenerationThought(returnedJobId, placeholder.thoughtKey, placeholder.thought);
     }
+    ensureActiveGenerationPlaceholder(false, record);
     rememberCurrentChatSpace();
     if(typeof generationOptions?.onJobCreated==='function')generationOptions.onJobCreated(returnedJobId);
-    window.dispatchEvent(new CustomEvent('sylvex:generation-job', {detail:{jobId:returnedJobId, status:j.status || 'queued', mode:currentChatType(), startedAt:activeGeneration.startedAt}}));
-    const submittedPlaceholder = requestMessages[Number(generationOptions && generationOptions.loadingIndex)];
-    if (submittedPlaceholder) {
-      submittedPlaceholder.generationJobId = returnedJobId;
-      if (submittedPlaceholder.thoughtKey) bindGenerationThought(returnedJobId, submittedPlaceholder.thoughtKey, submittedPlaceholder.thought);
-    }
-    generationSubmitting = false;
-    if (isDirectTextRequest) textRequestInFlight = false;
+    window.dispatchEvent(new CustomEvent('sylvex:generation-job', {detail:{jobId:returnedJobId, status:j.status || 'queued', mode:chatTypeForMode(requestMode), startedAt:record.startedAt, clientRequestId:payload.client_request_id}}));
     submittedGenerationJobs.add(returnedJobId);
     try { j.result = await waitGeneration(returnedJobId, generationOptions || {}); }
     finally { submittedGenerationJobs.delete(returnedJobId); }
@@ -22947,6 +23027,7 @@ async function waitGeneration(jobId, options) {
 }
 
 async function waitGenerationJob(jobId, options) {
+  const requestOwner = localAccountStorageOwner();
   const signal = options && options.signal ? options.signal : null;
   const wait = (milliseconds) => new Promise((resolve, reject) => {
     if (!signal) {
@@ -22970,6 +23051,7 @@ async function waitGenerationJob(jobId, options) {
   });
   let transientErrors = 0;
   while (true) {
+    if (requestOwner !== localAccountStorageOwner()) throw new DOMException('Generation view changed', 'AbortError');
     let res;
     try {
       res = await fetch(
@@ -22988,6 +23070,7 @@ async function waitGenerationJob(jobId, options) {
     // Опрашивает backend до финального статуса и обновляет карточку генерации в чате.
     // =====================================================
     const job = await res.json().catch(() => ({}));
+    if (requestOwner !== localAccountStorageOwner()) throw new DOMException('Generation view changed', 'AbortError');
     if (!res.ok || !job.ok) {
       if ([400,401,403,404].includes(res.status)) {
         const error = new Error(translateGenerationError(job, 'Задача недоступна'));
@@ -22998,9 +23081,11 @@ async function waitGenerationJob(jobId, options) {
       continue;
     }
     transientErrors = 0;
-    const placeholder = activeGeneration.jobId === jobId ? activeGeneration.placeholderMessage : null;
+    const record = generationRecord(jobId);
+    const placeholder = record?.placeholderMessage;
     if (placeholder && placeholder.thoughtKey) bindGenerationThought(jobId, placeholder.thoughtKey, placeholder.thought);
     noteGenerationJob(jobId, job);
+    applyPartialGenerationText(jobId, job.result?.partial_text);
     window.dispatchEvent(new CustomEvent('sylvex:generation-progress', {detail:{jobId, status:job.status, progress:job.progress || {}, mode:job.mode || ''}}));
 
     const status = String(job.status || '').toLowerCase();
@@ -23011,6 +23096,7 @@ async function waitGenerationJob(jobId, options) {
         status: job.status,
         mode: job.mode || '',
         conversation_id: job.conversation_id || '',
+        progress:job.progress,
       });
     }
 
@@ -23141,10 +23227,11 @@ async function waitGenerationJob(jobId, options) {
   }
 
   async function runTextGeneration(request, placeholderIndex) {
-    if (textRequestInFlight) return;
     const prompt = String(request && request.prompt || '').trim();
     const attachment = request && request.attachment ? Object.assign({}, request.attachment) : null;
     const requestId = String(request && request.requestId || newTextRequestId());
+    if (textRequestsInFlight.has(requestId)) return;
+    const requestMessages = chatMessages;
     const index = Number.isInteger(placeholderIndex) && placeholderIndex >= 0
       ? placeholderIndex
       : chatMessages.push(Object.assign({ role: 'ai', textLoading: true, textRequestId: requestId }, generationLoadingThought('text'))) - 1;
@@ -23154,7 +23241,8 @@ async function waitGenerationJob(jobId, options) {
       ? { thoughtKey: pending.thoughtKey, thought: pending.thought }
       : generationLoadingThought('text');
     chatMessages[index] = Object.assign({ role: 'ai', textLoading: true, textRequestId: requestId }, thoughtFields);
-    textRequestInFlight = true;
+    textRequestsInFlight.add(requestId);
+    const placeholder = chatMessages[index];
     renderChat();
     rememberCurrentChatSpace();
     try {
@@ -23163,7 +23251,10 @@ async function waitGenerationJob(jobId, options) {
         loadingIndex: index,
       });
       if (!result || !result.text) throw new Error('Не удалось получить текстовый ответ.');
-      chatMessages[index] = {
+      const resultIndex = chatMessages.findIndex(row => row === placeholder || row.generationJobId === result.job_id);
+      if (resultIndex < 0) return;
+      chatMessages[resultIndex] = {
+        generationJobId:result.job_id,
         role: 'ai',
         text: result.text,
         files: Array.isArray(result.files) ? result.files : (result.file_url ? [result.file_url] : []),
@@ -23176,7 +23267,9 @@ async function waitGenerationJob(jobId, options) {
     } catch (err) {
       if (err && err.activeGeneration) return;
       if (!(err && err.subscriptionRequired)) toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
-      chatMessages[index] = (err && err.subscriptionRequired)
+      const failureIndex = requestMessages.indexOf(placeholder);
+      if (failureIndex < 0) return;
+      requestMessages[failureIndex] = (err && err.subscriptionRequired)
         ? buildSubscriptionRequiredMessage()
         : Object.assign(
           buildGenerationErrorMessage(err, { fallback: 'Не удалось получить ответ. Попробуйте ещё раз.', mode: 'text', prompt }),
@@ -23189,7 +23282,7 @@ async function waitGenerationJob(jobId, options) {
           }
         );
     } finally {
-      textRequestInFlight = false;
+      textRequestsInFlight.delete(requestId);
       renderChat();
       rememberCurrentChatSpace();
       updateSendButton();
@@ -23198,7 +23291,6 @@ async function waitGenerationJob(jobId, options) {
 
   async function sendTextChat() {
     if (guestNeedsAccount('create')) return;
-    if (textRequestInFlight) return;
     const ta = document.getElementById('chatInput');
     if (!ta) return;
     if (textState.attachment && textState.attachment.uploading) {
@@ -23227,7 +23319,6 @@ async function waitGenerationJob(jobId, options) {
   }
 
   function retryTextGeneration(index) {
-    if (textRequestInFlight) return;
     const message = chatMessages[index];
     const previous = chatMessages[index - 1];
     const saved = message && message.textGenerationRequest;
@@ -23249,13 +23340,9 @@ async function waitGenerationJob(jobId, options) {
   async function sendChat() {
     if (guestNeedsAccount('create')) return;
     if (studioMode === 'text') return sendTextChat();
-    if (activeGenerationLocked() || generationSubmitting) {
-      toast(activeGenerationButtonLabel(activeGeneration.status));
-      return;
-    }
+    const mediaRequest = mediaGenerationRequest;
     if(isVideoMode() && videoState.videoTemplate && videoState.videoTemplate.catalog_type !== 'kling_effect') {
-      generationSubmitting=true;
-      let error;try{error=await validateCatalogSourceVideo(videoState.videoTemplate);}finally{generationSubmitting=false;}
+      const error=await validateCatalogSourceVideo(videoState.videoTemplate);
       if(error){toast(error,'error');return;}
     }
     const ta = document.getElementById('chatInput');
@@ -23328,7 +23415,7 @@ async function waitGenerationJob(jobId, options) {
       // Not enough credits, known before any request: nothing starts. The
       // paywall window offers a top-up and everything stays where it was.
       window.SylvexPaywall?.show('balance', { required: balanceCheck.required, balance: balanceCheck.balance });
-      if (mediaGenerationRequest && mediaGenerationRequest.stayHome) clearCatalogComposerVehicle();
+      if (mediaRequest && mediaRequest.stayHome) clearCatalogComposerVehicle();
       try { window.dispatchEvent(new CustomEvent('sylvex:generation-error', {detail:{message:'insufficient_balance', jobId:'', terminalStatus:''}})); } catch (_) {}
       clearActiveProStudioJob();
       return;
@@ -23336,7 +23423,6 @@ async function waitGenerationJob(jobId, options) {
 
     // Where this request's own workspace rows begin (a refusal removes them).
     const requestRowsStart = chatMessages.length;
-    generationSubmitting = true;
     dismissGenerationInputUi();
 
     const photoMode = isImageMode();
@@ -23425,6 +23511,8 @@ async function waitGenerationJob(jobId, options) {
     renderChat();
     document.body.classList.add('ai-generating');
     S.haptic.impact('light');
+    const requestRows = chatMessages.slice(requestRowsStart);
+    const requestPlaceholder = chatMessages[loadingIndex];
     let unlockAfterRender = false;
     try {
       const start = await callGenerate(
@@ -23434,6 +23522,7 @@ async function waitGenerationJob(jobId, options) {
         videoOptionsSnapshot,
         {
           loadingIndex,
+          clientRequestId:mediaRequest?.clientRequestId,
           audioUploads,
           voiceOptions: voiceOptionsSnapshot,
           imageOptions: imageOptionsSnapshot,
@@ -23447,7 +23536,7 @@ async function waitGenerationJob(jobId, options) {
         activeGeneration.historyPreview = false;
         restoreChatSpace(activeGeneration.mode || currentChatType());
       }
-      const stableLoadingIndex = activeGenerationPlaceholderIndex();
+      const stableLoadingIndex = chatMessages.findIndex(row => row === requestPlaceholder || row.generationJobId === (j.job_id || start.job_id));
       if (stableLoadingIndex >= 0) loadingIndex = stableLoadingIndex;
 
       if (photoMode) {
@@ -23532,7 +23621,7 @@ async function waitGenerationJob(jobId, options) {
           activeGeneration.historyPreview = false;
           restoreChatSpace(activeGeneration.mode || currentChatType());
         }
-        chatMessages.splice(requestRowsStart);
+        requestRows.forEach(row => { const at=chatMessages.indexOf(row); if(at>=0)chatMessages.splice(at,1); });
         if (mediaGenerationRequest && mediaGenerationRequest.stayHome) clearCatalogComposerVehicle();
         else restoreGenerationInputs(retryRequest);
         renderChat();
@@ -23544,7 +23633,7 @@ async function waitGenerationJob(jobId, options) {
         activeGeneration.historyPreview = false;
         restoreChatSpace(activeGeneration.mode || currentChatType());
       }
-      loadingIndex = activeGenerationPlaceholderIndex() >= 0 ? activeGenerationPlaceholderIndex() : loadingIndex;
+      loadingIndex = chatMessages.findIndex(row => row === requestPlaceholder || row.generationJobId === err.jobId);
       if (loadingIndex >= 0) chatMessages.splice(loadingIndex, 1);
       chatMessages.push(resolveFailureMessage(err, { prompt: v }));
       toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
@@ -23557,7 +23646,6 @@ async function waitGenerationJob(jobId, options) {
       }
     } finally {
       document.body.classList.remove('ai-generating');
-      generationSubmitting = false;
     }
     renderChat();
     rememberCurrentChatSpace();
@@ -23886,10 +23974,6 @@ async function waitGenerationJob(jobId, options) {
     const failed = chatMessages[i];
     const prompt = chatMessages[i - 1];
     if (!failed || !failed.isError || !prompt || prompt.role !== 'user') return;
-    if (activeGenerationLocked() || generationSubmitting) {
-      toast(activeGenerationButtonLabel(activeGeneration.status));
-      return;
-    }
     restoreGenerationInputs(prompt.retryRequest || { prompt: prompt.text || '', referenceImages: prompt.referenceImages || [] });
     chatMessages.splice(i - 1, 2);
     renderChat();
@@ -24367,7 +24451,7 @@ async function waitGenerationJob(jobId, options) {
       renderConvList();
       const type = currentChatType();
       const space = chatSpaces[type] || {};
-      if (!activeGenerationLocked() && !(space.activeChatId || space.conversationId) && !(space.messages || []).length && !chatMessages.length) {
+      if (!(space.activeChatId || space.conversationId) && !(space.messages || []).length && !chatMessages.length) {
         const latest = latestConversationForType(type);
         if (latest && latest.id) openConv(latest.id, type, { silent: true });
       }
@@ -26223,25 +26307,6 @@ async function waitGenerationJob(jobId, options) {
     const send = document.getElementById('sendBtn');
     if (!ta || !send) return;
     const label = send.querySelector('.studio-generate-label');
-    if (studioMode === 'text' && textRequestInFlight) {
-      send.disabled = true;
-      send.hidden = false;
-      send.classList.remove('has-active-job');
-      if (label) __svLocaleAssign(label,"textContent",()=>(__svLocaleText("auth.sending",null,"Отправка…")));
-      __svLocaleAttr(send,"aria-label",()=>(__svLocaleText("wf.sending_message",null,"Отправка сообщения")));
-      __svLocaleAssign(send,"title",()=>(__svLocaleText("wf.sending_message",null,"Отправка сообщения")));
-      return;
-    }
-    if (activeGenerationLocked()) {
-      send.disabled = true;
-      send.hidden = false;
-      send.classList.add('has-active-job');
-      const activeLabel = activeGenerationButtonLabel(generationScopes.get(currentGenerationScope())?.status || activeGeneration.status);
-      if (label) label.textContent = activeLabel;
-      send.setAttribute('aria-label', activeLabel);
-      send.title = activeLabel;
-      return;
-    }
     send.classList.remove('has-active-job');
     if (label) __svLocaleAssign(label,"textContent",()=>(studioMode === 'text' ? __svLocaleText("send",null,"Отправить") : __svLocaleText("ui.ab5e1191a766954c",null,"Сгенерировать")));
     const activeReferences = isVideoMode()
@@ -26447,7 +26512,7 @@ async function waitGenerationJob(jobId, options) {
   const homeIdeaRefItems = { video: null, photo: null };
   let homeIdeaMode = 'video', homeIdeaRef = null, homeIdeaRefPhoto = null;
   document.addEventListener('click',async event=>{
-    const button=event.target.closest('[data-home-catalog-subject]');if(!button||activeGenerationLocked())return;
+    const button=event.target.closest('[data-home-catalog-subject]');if(!button)return;
     const kind=button.dataset.homeCatalogSubject;window.SylvexRefPanel?.close();
     const item=await openCatalogReferencePicker(kind);if(!item)return;
     homeIdeaRefPhoto={url:item.url,preview:item.url,subjectKind:kind};renderHomeIdeaRefs();
@@ -26507,7 +26572,7 @@ async function waitGenerationJob(jobId, options) {
   }
 
   function pickHomeIdeaRef(item) {
-    if(activeGenerationLocked()||document.getElementById('homeIdeaForm')?.classList.contains('loading'))return;
+    if(document.getElementById('homeIdeaForm')?.classList.contains('loading'))return;
     homeIdeaRef = Object.assign({ kind: homeIdeaMode }, item);
     // A reference takes the place of a plain attached photo.
     homeIdeaAttachment = null;
@@ -26593,7 +26658,7 @@ async function waitGenerationJob(jobId, options) {
     const form = document.getElementById('homeIdeaForm');
     if (!homeIdeaRefPhoto) { document.getElementById('homeIdeaFileInput')?.click(); toast(__svLocaleText("shell.upload_any",null,"Загрузите изображение")); return; }
     if (homeIdeaRefPhoto.uploading) { toast(__svLocaleText("wf.photo_uploading",null,"Фото ещё загружается")); return; }
-    if (form?.classList.contains('loading') || activeGenerationLocked()) return;
+    if (form?.classList.contains('loading')) return;
     const ref = homeIdeaRef, photo = homeIdeaRefPhoto;
     if (ref.block) return generateHomeIdeaBlock(ref, photo, form);
     const kind = ref.kind === 'video' ? 'video' : 'image';
