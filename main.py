@@ -45,6 +45,7 @@ from services import edit_sessions as edit_sessions_service
 from services import grid_projects as grid_projects_service
 from services import grid_montage as grid_montage_service
 from services import generation_stages
+from services import generation_text_stream
 from services import generation_admin
 from services import usage_analytics
 from services import model_control
@@ -2568,7 +2569,8 @@ def complete_prostudio_job_from_checkpoint(job_id: str, telegram_id: int, checkp
     payload["price_snapshot"] = dict(checkpoint.get("price_snapshot") or {})
     result = dict(result)
     result["storage_status"] = "pending"
-    # History and Telegram follow once the R2 outbox has stored the media.
+    result = normalize_completed_text_storage(result, payload.get("mode") or "")
+    # Media delivery follows the R2 outbox; text is already stored in PostgreSQL.
     result["delivery_pending"] = True
     try:
         ensure_user_exists(telegram_id)
@@ -2787,27 +2789,36 @@ def complete_background_provider_job(job_id: str, telegram_id: int, mode: str, p
 
 
 def claim_pending_prostudio_delivery(job_id: str) -> Optional[dict]:
-    """Lease delivery without acknowledging it before the side effects succeed."""
+    """Lease delivery once, repairing legacy text-only storage state in place."""
     if not DATABASE_URL or not job_id:
         return None
     try:
         with db_connection(DATABASE_URL) as conn:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    UPDATE prostudio_generation_jobs
-                    SET result_json = result_json || jsonb_build_object('delivery_claimed_until', EXTRACT(EPOCH FROM NOW()) + 300)
+                    SELECT telegram_id, mode, request_json, result_json
+                    FROM prostudio_generation_jobs
                     WHERE id = %s AND status = 'completed'
-                      AND (result_json->>'delivery_pending') = 'true'
-                      AND COALESCE(result_json->>'storage_status', '') NOT IN ('pending', 'processing', 'failed')
+                      AND result_json->>'delivery_pending' = 'true'
                       AND COALESCE((result_json->>'delivery_claimed_until')::double precision, 0) < EXTRACT(EPOCH FROM NOW())
-                    RETURNING telegram_id, mode, request_json, result_json
+                    FOR UPDATE
                 """, (job_id,))
                 row = cursor.fetchone()
+                if not row:
+                    return None
+                result = normalize_completed_text_storage(_json_obj(row[3]), str(row[1] or '').lower())
+                if result.get('storage_status') in {'pending', 'processing', 'failed'}:
+                    return None
+                cursor.execute("""
+                    UPDATE prostudio_generation_jobs
+                    SET result_json = %s::jsonb || jsonb_build_object('delivery_claimed_until', EXTRACT(EPOCH FROM NOW()) + 300)
+                    WHERE id = %s
+                    RETURNING result_json
+                """, (_safe_json_dumps(result), job_id))
+                claimed = cursor.fetchone()
             conn.commit()
-        if not row:
-            return None
         return {"telegram_id": int(row[0] or 0), "mode": str(row[1] or "").lower(),
-                "payload": _json_obj(row[2]), "result": _json_obj(row[3])}
+                "payload": _json_obj(row[2]), "result": _json_obj(claimed[0])}
     except Exception as exc:
         prostudio_error("PENDING_DELIVERY_CLAIM_FAILED", exc, job_id=job_id)
         return None
@@ -5209,7 +5220,7 @@ def get_active_prostudio_job(telegram_id: int) -> dict:
             SELECT id, CASE WHEN status='completed' THEN 'provider_processing' ELSE status END, mode, model, provider, conversation_id, created_at, updated_at
             FROM prostudio_generation_jobs
             WHERE telegram_id = %s
-              AND (status IN ('queued', 'processing', 'provider_processing') OR (status = 'completed' AND result_json->>'storage_status' IN ('pending', 'processing')))
+              AND (status IN ('queued', 'processing', 'provider_processing') OR (status = 'completed' AND mode NOT IN ('text','chat','pro','lite') AND result_json->>'storage_status' IN ('pending', 'processing')))
             ORDER BY created_at ASC
             LIMIT 1
         """, (int(telegram_id),))
@@ -5251,6 +5262,14 @@ def generation_request_scope(payload: dict) -> str:
     return ":".join((mode, str(payload.get("model") or ""), tool))
 
 
+def generation_request_identity(payload: dict) -> dict:
+    """Actual inputs, excluding transport ids and the server's billing snapshot."""
+    fields = ("mode", "model", "provider", "prompt", "image_options", "video_options",
+              "music_options", "voice_options", "text_options", "attachment",
+              "conversation_id", "history", "language", "output_token_cap")
+    return {key: payload.get(key) for key in fields}
+
+
 def create_prostudio_generation_job(payload: dict) -> str:
     job_id = str(uuid4())
     telegram_id = int(payload.get("telegram_id") or 0)
@@ -5275,8 +5294,8 @@ def create_prostudio_generation_job(payload: dict) -> str:
     cursor = conn.cursor()
     try:
         # Serialize job creation per Telegram user across every web process.
-        # The check and INSERT share one transaction, so simultaneous clicks
-        # cannot create two active jobs.
+        # Idempotency, entitlement and reservation share one transaction;
+        # independent requests may coexist without overspending the balance.
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", (telegram_id,))
         # Take the INSERT's table lock before any SELECT or balance reservation.
         # Otherwise a concurrent ALTER can queue behind our AccessShareLock,
@@ -5302,19 +5321,24 @@ def create_prostudio_generation_job(payload: dict) -> str:
                 conn.rollback()
                 prostudio_debug("JOB_CREATE_IDEMPOTENT_REPLAY", job_id=existing[0], client_request_id=client_request_id)
                 return existing[0]
-        cursor.execute("""
-            SELECT id, status
-            FROM prostudio_generation_jobs
+        # The same actual input is a duplicate; the model alone is not.
+        # Keep this check under the existing user transaction lock, before
+        # reserving money. Different prompts/settings share the normal queue.
+        identity = generation_request_identity(payload)
+        identity_fields = ", ".join("'" + key + "', request_json->'" + key + "'" for key in identity)
+        cursor.execute(f"""
+            SELECT id, status FROM prostudio_generation_jobs
             WHERE telegram_id = %s
-              AND (status IN ('queued', 'processing', 'provider_processing') OR (status = 'completed' AND result_json->>'storage_status' IN ('pending', 'processing')))
-              AND COALESCE(request_json->>'generation_scope', mode || ':' || model || ':') = %s
-            ORDER BY created_at ASC
-            LIMIT 1
-        """, (telegram_id, payload["generation_scope"]))
-        active = cursor.fetchone()
-        if active:
+              AND (status IN ('queued','processing','provider_processing')
+                   OR (status='completed' AND mode NOT IN ('text','chat','pro','lite')
+                       AND result_json->>'storage_status' IN ('pending','processing')))
+              AND jsonb_build_object({identity_fields}) = %s::jsonb
+            ORDER BY created_at ASC LIMIT 1
+        """, (telegram_id, _safe_json_dumps(identity)))
+        duplicate = cursor.fetchone()
+        if duplicate:
             conn.rollback()
-            raise ActiveProstudioJobError(active[0], active[1])
+            raise ActiveProstudioJobError(duplicate[0], duplicate[1])
         price = payload.get("price_snapshot") if isinstance(payload.get("price_snapshot"), dict) else calculate_generation_price(payload).get("price_snapshot", {})
         payload["price_snapshot"] = price
         require_generation_subscription(cursor, telegram_id)
@@ -5853,7 +5877,9 @@ def update_prostudio_generation_job(job_id: str, status: str, result: Optional[d
             result = merge_generation_result_fields(previous_result, result or {}, preserve_existing_media=True)
         first_completion = current[0] != "completed" and status == "completed"
         job_mode = str(current[2] or (result or {}).get("type") or "").strip().lower()
-        if first_completion and isinstance(result, dict) and job_mode not in {"text", "chat", "pro", "lite"}:
+        if status == "completed" and isinstance(result, dict):
+            result = normalize_completed_text_storage(result, job_mode)
+        if first_completion and isinstance(result, dict):
             # Every media-producing completion enters the same durable R2
             # outbox, including special jobs (Grid montage, Character and
             # Object creation) whose callers do not know about storage.
@@ -6308,6 +6334,18 @@ def generation_has_completed_result(result: Optional[dict], mode: str = "") -> b
     if mode in {"text", "chat", "pro", "lite"}:
         return bool(result.get("text"))
     return bool(generation_result_urls(result, mode))
+
+def completed_text_result(result: Optional[dict], mode: str = "") -> bool:
+    """A terminal text answer is durable in PostgreSQL and has no R2 prerequisite."""
+    kind = str(mode or (result or {}).get("type") or "").strip().lower()
+    return kind in {"text", "chat", "pro", "lite"} and generation_has_completed_result(result, kind)
+
+
+def normalize_completed_text_storage(result: dict, mode: str = "") -> dict:
+    if completed_text_result(result, mode) and not generation_storage.media_plan(str(result.get("job_id") or ""), result, mode):
+        return dict(result, storage_status="completed")
+    return result
+
 
 def normalize_generation_status(result: Optional[dict], mode: str = "") -> str:
     if not isinstance(result, dict):
@@ -7536,7 +7574,7 @@ def build_completed_job_result(result: dict, mode: str) -> dict:
         "cover_url": final_result.get("cover_url") or final_result.get("artwork_url") or "",
         "sent_to_telegram": False,
     }
-    return final_result
+    return normalize_completed_text_storage(final_result, mode)
 
 
 def image_file_tuple_from_url(url: str, fallback_name: str = "reference.png") -> tuple | None:
@@ -7837,7 +7875,7 @@ def save_prostudio_message(payload: dict, result: dict) -> str:
             if generation_id:
                 metadata['job_id'] = generation_id
                 cursor.execute('SELECT pg_advisory_xact_lock(hashtext(%s))', ('prostudio-history:' + generation_id,))
-                cursor.execute("SELECT id, conversation_id FROM prostudio_messages WHERE telegram_id=%s AND metadata_json->>'job_id'=%s LIMIT 1", (telegram_id, generation_id))
+                cursor.execute("SELECT id, conversation_id FROM prostudio_messages WHERE telegram_id=%s AND CASE WHEN metadata_json::text IS JSON OBJECT THEN metadata_json::jsonb->>'job_id' END=%s LIMIT 1", (telegram_id, generation_id))
                 existing = cursor.fetchone()
                 if existing:
                     result['message_id'] = int(existing[0]); cursor.close()
@@ -11409,7 +11447,7 @@ async def public_prostudio_job(job_id: str):
                 status_code=404,
             )
         result_json = grid_projects_service.refresh_media(_json_obj(row[1]))
-        if row[0] == "completed" and not result_json.get("storage_status"):
+        if row[0] == "completed" and not completed_text_result(result_json, row[4] or "") and not result_json.get("storage_status"):
             # Opportunistic, one-job recovery for old provider-only history.
             # It never regenerates media and never touches billing.
             queued = await asyncio.to_thread(
@@ -11425,17 +11463,19 @@ async def public_prostudio_job(job_id: str):
             error_json["message"] = normalized_error
         effective_status = row[0]
         job_mode = (row[4] or "").lower()
+        if effective_status == "completed":
+            result_json = normalize_completed_text_storage(result_json, job_mode)
         if effective_status == "completed" and not generation_has_completed_result(result_json, job_mode):
             effective_status = "provider_processing"
             prostudio_debug("JOB_GET_COMPLETED_WITHOUT_RESULT_HELD", job_id=job_id, mode=job_mode)
         storage_status = str(result_json.get("storage_status") or "").lower()
-        if effective_status == "completed" and storage_status in {"pending", "processing"}:
+        if effective_status == "completed" and not completed_text_result(result_json, job_mode) and storage_status in {"pending", "processing"}:
             # The provider finished, but the durable result is not ready yet.
             # All clients keep polling and therefore never adopt an expiring
             # provider URL as the final Pro Studio/Grid/Edit result.
             effective_status = "provider_processing"
             prostudio_debug("JOB_GET_WAITING_FOR_R2", job_id=job_id, mode=job_mode)
-        elif effective_status == "completed" and storage_status == "failed":
+        elif effective_status == "completed" and not completed_text_result(result_json, job_mode) and storage_status == "failed":
             effective_status = "failed"
             error_json = {"error": "media_storage_failed", "message": "media_storage_failed", "retryable": True}
         image_url = result_json.get("image_url") if isinstance(result_json, dict) else ""
@@ -23661,12 +23701,25 @@ def openai_compatible_text_request(provider: str, endpoint_base: str, api_key: s
     if not api_key:
         return False, f"{provider.upper()} API key is not configured", {}
     endpoint = endpoint_base.rstrip("/") + "/chat/completions"
-    response = requests.post(
-        endpoint,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        data=json.dumps({"model": provider_model, "messages": messages, **(extra_body or {})}),
-        timeout=max(10, min(90, int(request_timeout or 45))),
-    )
+    streaming = generation_text_stream.enabled()
+    try:
+        response = requests.post(
+            endpoint,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            data=json.dumps({"model": provider_model, "messages": messages, **(extra_body or {}), **({"stream": True, "stream_options": {"include_usage": True}} if streaming else {})}),
+            stream=streaming,
+            timeout=max(10, min(90, int(request_timeout or 45))),
+        )
+    except requests.RequestException:
+        if not streaming:
+            raise
+        # The request may have reached the provider before its headers were
+        # lost. The queued text hold must not be released or re-submitted.
+        return False, "", {"reconciliation_required": True, "partial_text": "", "transport_outcome_unconfirmed": True}
+    if streaming and response.status_code < 400:
+        generation_stages.report("accepted")
+        generation_stages.report("processing")
+        return generation_text_stream.consume(response, "chat")
     try:
         data = response.json() if response.content else {}
     except Exception:
@@ -23732,17 +23785,32 @@ def openai_responses_text_request(
         # caller poll. This avoids holding one provider connection open while
         # a reasoning model builds a large Grid graph.
         request_payload.update({"background": True, "store": False})
+    streaming = generation_text_stream.enabled() and not background
+    if streaming:
+        request_payload["stream"] = True
     headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
     create_headers = dict(headers)
     if idempotency_key:
         create_headers["Idempotency-Key"] = re.sub(r"[^a-zA-Z0-9_.:-]", "-", str(idempotency_key))[:256]
     endpoint = OPENAI_API_BASE.rstrip("/") + "/responses"
-    response = requests.post(
-        endpoint,
-        headers=create_headers,
-        data=json.dumps(request_payload),
-        timeout=max(10, min(90, int(request_timeout or (20 if background else 90)))),
-    )
+    try:
+        response = requests.post(
+            endpoint,
+            headers=create_headers,
+            data=json.dumps(request_payload),
+            stream=streaming,
+            timeout=max(10, min(90, int(request_timeout or (20 if background else 90)))),
+        )
+    except requests.RequestException:
+        if not streaming:
+            raise
+        # The request may have reached the provider before its headers were
+        # lost. The queued text hold must not be released or re-submitted.
+        return False, "", {"reconciliation_required": True, "partial_text": "", "transport_outcome_unconfirmed": True}
+    if streaming and response.status_code < 400:
+        generation_stages.report("accepted")
+        generation_stages.report("processing")
+        return generation_text_stream.consume(response, "responses")
     try:
         data = response.json() if response.content else {}
     except Exception:
@@ -23844,17 +23912,32 @@ def gemini_text_request(provider_model: str, messages: list, max_output_tokens: 
         })
     endpoint_base = env_value("GEMINI_TEXT_ENDPOINT", "GEMINI-GENERATE-CONTENT-ENDPOINT", default="https://generativelanguage.googleapis.com/v1beta/models").rstrip("/")
     endpoint = f"{endpoint_base}/{provider_model}:generateContent"
+    streaming = generation_text_stream.enabled()
+    if streaming:
+        endpoint = f"{endpoint_base}/{provider_model}:streamGenerateContent?alt=sse"
     request_payload = {"contents": contents}
     if max_output_tokens:
         request_payload["generationConfig"] = {"maxOutputTokens": int(max_output_tokens)}
     if system_text:
         request_payload["systemInstruction"] = {"parts": [{"text": system_text}]}
-    response = requests.post(
-        endpoint,
-        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-        data=json.dumps(request_payload),
-        timeout=max(10, min(90, int(request_timeout or 45))),
-    )
+    try:
+        response = requests.post(
+            endpoint,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            data=json.dumps(request_payload),
+            stream=streaming,
+            timeout=max(10, min(90, int(request_timeout or 45))),
+        )
+    except requests.RequestException:
+        if not streaming:
+            raise
+        # The request may have reached the provider before its headers were
+        # lost. The queued text hold must not be released or re-submitted.
+        return False, "", {"reconciliation_required": True, "partial_text": "", "transport_outcome_unconfirmed": True}
+    if streaming and response.status_code < 400:
+        generation_stages.report("accepted")
+        generation_stages.report("processing")
+        return generation_text_stream.consume(response, "gemini")
     try:
         data = response.json() if response.content else {}
     except Exception:
@@ -23924,6 +24007,10 @@ def call_text_provider(
             ok, text, data = openai_compatible_text_request("openai", OPENAI_API_BASE, OPENAI_API_KEY, provider_model, request_messages,
                                                             {"max_completion_tokens": int(max_output_tokens)} if max_output_tokens else None, request_timeout)
         provider = "openai"
+    if data.get("reconciliation_required"):
+        return {"ok": True, "status": "provider_processing", "reconciliation_required": True,
+                "partial_text": data.get("partial_text") or "", "text_stream": {"state": "pending_reconciliation", "response_id": data.get("id") or ""},
+                "provider": provider, "model": model, "provider_model": provider_model, "metadata": data}
     if not ok:
         return {"ok": False, "error": text, "provider": provider, "model": model, "provider_model": provider_model, "metadata": data}
     return {"ok": True, "text": text, "provider": provider, "model": model, "provider_model": provider_model, "metadata": data}
@@ -24042,6 +24129,8 @@ def text_generation(payload: dict) -> dict:
         )
     else:
         generated = call_text_provider(model, messages, attachment, payload.get("output_token_cap") or text_output_cap(payload))
+    if generated.get("reconciliation_required"):
+        return dict(generated, type="text")
     if not generated.get("ok"):
         return generated
     text = generated.get("text") or ""
@@ -29043,6 +29132,26 @@ async def run_prostudio_provider_request(
         return {"ok": False, "type": mode, "error": "Генерация недоступна: стоимость не подтверждена.", "raw_error": exc.code}, "failed"
 
 
+def publish_prostudio_text_progress(job_id: str, text: str, stream: dict) -> None:
+    """Persist public deltas in the existing job; never settle or enqueue R2."""
+    if not DATABASE_URL or not job_id:
+        return
+    try:
+        with db_connection(DATABASE_URL) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE prostudio_generation_jobs
+                    SET result_json = COALESCE(result_json, '{}'::jsonb) || %s::jsonb,
+                        updated_at = NOW()
+                    WHERE id = %s AND mode IN ('text','chat','pro','lite')
+                      AND status IN ('processing','provider_processing')
+                """, (_safe_json_dumps({'partial_text': text, 'text_stream': stream}), job_id))
+            conn.commit()
+    except Exception as exc:
+        # A temporary progress-write failure must not discard the answer.
+        prostudio_error("TEXT_PROGRESS_WRITE_FAILED", type(exc).__name__, job_id=job_id)
+
+
 async def _run_prostudio_provider_request_billed(
     job_id: str,
     payload: dict,
@@ -29066,6 +29175,11 @@ async def _run_prostudio_provider_request_billed(
             DATABASE_URL, provider, job_id, prostudio_debug, wait_for_slot=False,
         ):
             generation_stages.report("sent")
+            if mode in text_modes:
+                with generation_text_stream.reporting(lambda text, stream: publish_prostudio_text_progress(job_id, text, stream)):
+                    return await dispatch_prostudio_provider_request(
+                        job_id, payload, mode, selected_model, selected_provider, text_modes
+                    )
             return await dispatch_prostudio_provider_request(
                 job_id, payload, mode, selected_model, selected_provider, text_modes
             )
@@ -29078,6 +29192,14 @@ async def _run_prostudio_provider_request_billed(
     if not isinstance(result, dict) or not result.get("ok"):
         return result, "failed"
 
+    if result.get("reconciliation_required"):
+        # Accepted stream, missing terminal response: keep the existing hold.
+        # No retry, refund or fabricated completion. Existing stuck-job alerts
+        # expose the request for provider reconciliation by response id.
+        result.update(job_id=job_id, generation_id=job_id, status="provider_processing")
+        update_prostudio_generation_job(job_id, "provider_processing", result=result)
+        prostudio_debug("TEXT_PROVIDER_RECONCILIATION_REQUIRED", job_id=job_id, provider=provider)
+        return result, "provider_processing"
     final_status = normalize_generation_status(result, mode)
     result["job_id"] = job_id
     result["generation_id"] = job_id
@@ -29371,6 +29493,11 @@ async def process_prostudio_generation(job_id: str, payload: dict):
                 prostudio_debug("JOB_PROCESS_FAILED_PROVIDER_RESULT", job_id=job_id, error=(result or {}).get("error") or "")
             return
 
+        if final_status == "provider_processing":
+            # A real accepted provider outcome is still pending. Client or
+            # worker deadlines are not a provider failure verdict.
+            update_prostudio_generation_job(job_id, "provider_processing", result=result)
+            return
         if final_status != "completed":
             error_result = {
                 "ok": False,
@@ -29621,8 +29748,7 @@ async def deliver_completed_prostudio_job(job_id: str, telegram_id: int, mode: s
 
     # Telegram is another post-completion side effect and cannot alter the
     # terminal PostgreSQL status.
-    from services.account_erasure import WEB_STORAGE_FLOOR
-    telegram_required = 0 < telegram_id < WEB_STORAGE_FLOOR and not video_editor_request(payload)
+    telegram_required = 0 < telegram_id < STORAGE_ID_FLOOR and not video_editor_request(payload)
     telegram_sent = await sync_completed_generation_to_telegram(telegram_id, mode, payload, result) if telegram_required else True
     telegram_done_at = time.monotonic()
     prostudio_debug(
