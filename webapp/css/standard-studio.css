@@ -254,3 +254,8 @@ body.sxs-sheet-open #imageStylePanel { visibility: hidden !important; pointer-ev
 .sxs-sheet #uploadChoosePhotosBtn[hidden] { display: none !important; }
 /* Website: Standard has its own mode switch, so the studio toolbar's mode tabs stay hidden on phones. */
 body.sxs-std #sxWebsiteStudioToolbar { display: none !important; }
+
+.sxs-att[aria-busy="true"]::after{content:"";position:absolute;inset:2px;border:2px solid transparent;border-top-color:currentColor;border-radius:10px;animation:sxs-attachment-upload 1s linear infinite;pointer-events:none}
+.sxs-att[aria-busy="true"] .sxs-att-x{z-index:2}
+@keyframes sxs-attachment-upload{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sxs-att[aria-busy="true"]::after{animation:none;border-style:dashed}}

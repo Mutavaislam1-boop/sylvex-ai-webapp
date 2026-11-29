@@ -257,6 +257,230 @@ function __svLocalePhrase(value){var l=globalThis.SylvexLocale;return l?l.static
   // Pending attachment for next send.
   let pendingAttachment = null; // { kind, mime, name, dataBase64 }
   let pendingAttachAccept = '';
+
+function composerAttachmentKind(attachment) {
+  const kind = String(attachment?.kind || attachment?.type || '').toLowerCase();
+  const mime = String(attachment?.mime || '').toLowerCase();
+  if (kind === 'image' || mime.startsWith('image/')) return 'image';
+  if (kind === 'video' || mime.startsWith('video/')) return 'video';
+  if (kind === 'audio' || mime.startsWith('audio/')) return 'audio';
+  return 'file';
+}
+
+function composerAttachmentName(attachment) {
+  if (attachment?.name || attachment?.fileName) return attachment.name || attachment.fileName;
+  try { return decodeURIComponent(new URL(attachmentUrl(attachment), location.href).pathname.split('/').filter(Boolean).pop() || '') || __svLocaleText('copy.file', null, 'File'); }
+  catch (_) { return __svLocaleText('copy.file', null, 'File'); }
+}
+
+function composerMusicReference(attachment) {
+  return attachment?.kind === 'audio' && attachment.url
+    ? {url: attachment.url, name: attachment.name || 'reference', duration_ms: attachment.duration_ms || 0}
+    : null;
+}
+
+function composerMediaAttachments(mode) {
+  const result = [];
+  const add = (id, attachment, uploading) => {
+    if (!attachment) return;
+    result.push({id, url: attachment.previewUrl || attachmentUrl(attachment),
+      name: composerAttachmentName(attachment),
+      label: composerAttachmentName(attachment),
+      type: composerAttachmentKind(attachment), group: 'ref', uploading: !!uploading});
+  };
+  if (mode === 'text') add('file', textState.attachment, textState.attachment?.uploading);
+  else if (mode === 'voice' || mode === 'music') {
+    const state = mode === 'voice' ? voiceState : musicState;
+    (state.uploads || []).forEach((attachment, index) => add(mode + '-file:' + index, attachment, false));
+    if (state.uploading) add(mode + '-uploading', state.uploading, true);
+    if (!result.length) add('file', state.attachment, state.attachment?.uploading);
+  } else add('file', currentModeAttachment(), false);
+  return result;
+}
+
+function composerPendingAttachments(mode) {
+  const out = [];
+  if (mode === 'image' || mode === 'video') (imageState.uploading || []).forEach((file, index) => {
+    const belongs = mode === 'image' ? file.target === UPLOAD_TARGETS.IMAGE_UPLOAD : file.target !== UPLOAD_TARGETS.IMAGE_UPLOAD;
+    if (belongs) out.push({id:'image-uploading:'+index, url:file.previewUrl || '', name:file.name, label:file.name, type:'image', group:'ref', uploading:true});
+  });
+  if (mode === 'video') [['edit',videoState.editUploading],['ref',videoState.referenceUploading]].forEach(([key,file]) => {
+    if(file)out.push({id:'video-'+key+'-uploading', url:file.previewUrl || '', name:file.name, label:file.name, type:'video', group:'ref', uploading:true});
+  });
+  return out;
+}
+
+function removeComposerMediaAttachment(id) {
+  let pending;
+  if (/^image-uploading:\d+$/.test(id)) {
+    pending = (imageState.uploading || []).splice(Number(id.split(':')[1]),1)[0];
+    renderUploadedPhotoGrid();
+  } else if (id === 'video-edit-uploading' || id === 'video-ref-uploading') {
+    const key = id === 'video-edit-uploading' ? 'editUploading' : 'referenceUploading';
+    pending = videoState[key]; videoState[key] = null;
+    renderVideoEditPreview(); renderVideoReferencesPreview();
+  }
+  if (pending) {
+    if(pending.previewUrl?.startsWith('blob:')) {try {URL.revokeObjectURL(pending.previewUrl);}catch (_) {}}
+    updateSendButton(); return true;
+  }
+  const match = /^(voice|music)-(file:\d+|uploading)$/.exec(String(id || ''));
+  if (!match) return false;
+  const state = match[1] === 'voice' ? voiceState : musicState;
+  let removed;
+  if (match[2] === 'uploading') {
+    removed = state.uploading;
+    state.uploading = null;
+  } else {
+    removed = (state.uploads || []).splice(Number(match[2].split(':')[1]), 1)[0];
+    if (removed && state.attachment?.url === removed.url) state.attachment = state.uploads[state.uploads.length - 1] || null;
+  }
+  if (removed?.previewUrl?.startsWith('blob:')) {
+    try { URL.revokeObjectURL(removed.previewUrl); } catch (_) {}
+  }
+  if (match[1] === 'voice') renderVoiceToolPanel();
+  else renderMusicControls();
+  updateSendButton();
+  return true;
+}
+
+function bindAttachmentControl(button, hasSelection, clear, replace) {
+  if (!button || button.dataset.attachmentControlBound) return;
+  button.dataset.attachmentControlBound = 'true';
+  let timer;
+  const remove = (event) => {
+    event.preventDefault(); event.stopImmediatePropagation();
+    clearTimeout(timer); clear();
+  };
+  button.addEventListener('click', (event) => {
+    if (event.target.closest('.text-upload-actions')) return;
+    if (event.target.closest('[data-clear-composer-attachment]')) { remove(event); return; }
+    if (!hasSelection()) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    clearTimeout(timer);
+    if (event.detail > 1) { clear(); return; }
+    timer = setTimeout(replace, 260);
+  }, true);
+  button.addEventListener('dblclick', (event) => { if (!event.target.closest('.text-upload-actions') && hasSelection()) remove(event); }, true);
+  button.addEventListener('keydown', (event) => {
+    if (event.target.closest('[data-clear-composer-attachment]') && ['Enter', ' '].includes(event.key)) remove(event);
+  }, true);
+}
+
+function renderTextUploadSelection() {
+  ensureComposerAttachmentStyle();
+  const label = document.getElementById('textUploadVal');
+  const button = label?.closest('.studio-image-tool');
+  if (!label || !button) return;
+  const attachment = textState.attachment;
+  // A filename is user content, not a translation key.
+  label.removeAttribute('data-i18n-text');
+  label.removeAttribute('data-i18n-lookup');
+  button.querySelectorAll('.text-upload-video-preview,.text-upload-kind,[data-clear-composer-attachment]').forEach(node => node.remove());
+  button.classList.remove('text-upload-has-preview', 'text-upload-has-video-preview', 'text-upload-file-selected');
+  button.style.backgroundImage = '';
+  button.dataset.textUploadKind = '';
+  button.setAttribute('aria-busy', attachment?.uploading ? 'true' : 'false');
+  if (!attachment) { label.textContent = __svLocaleText('copy.file', null, 'File'); return; }
+  const kind = composerAttachmentKind(attachment), url = attachment.previewUrl || attachmentUrl(attachment);
+  label.textContent = composerAttachmentName(attachment) + (attachment.uploading ? ' …' : '');
+  button.title = label.textContent;
+  button.dataset.textUploadKind = kind;
+  button.classList.add('text-upload-file-selected');
+  if (kind === 'image' && url) {
+    button.classList.add('text-upload-has-preview');
+    button.style.backgroundImage = 'linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.62)),url("' + String(url).replace(/["\r\n]/g, '') + '")';
+  } else if (kind === 'video' && url) {
+    const video = document.createElement('video');
+    video.className = 'text-upload-video-preview'; video.src = url;
+    video.muted = true; video.playsInline = true; video.preload = 'metadata';
+    button.insertBefore(video, button.firstChild); button.classList.add('text-upload-has-video-preview');
+  } else {
+    const badge = document.createElement('span'); badge.className = 'text-upload-kind';
+    badge.textContent = kind === 'audio' ? '♫' : '▤'; badge.setAttribute('aria-hidden', 'true');
+    button.insertBefore(badge, button.firstChild);
+  }
+  const remove = document.createElement('span'); remove.className = 'composer-attachment-clear';
+  remove.dataset.clearComposerAttachment = 'true'; remove.setAttribute('role', 'button');
+  remove.tabIndex = 0; remove.setAttribute('aria-label', __svLocaleText('flow.remove', null, 'Remove')); remove.textContent = '×';
+  button.appendChild(remove);
+  bindAttachmentControl(button, () => !!textState.attachment, () => { textState.attachment = null; pendingAttachment = null; renderTextControls(); updateSendButton(); }, () => openNativeFilePicker('text_media'));
+}
+
+function openMusicUpload(event) {
+  if (event) { event.preventDefault(); event.stopPropagation(); }
+  if (!currentMusicModel()?.referenceAudio) {
+    toast(__svLocaleText('ui.4ef1c09f799fb1d0', null, 'This model does not accept audio')); return;
+  }
+  openNativeFilePicker('music_audio');
+}
+
+function ensureComposerAttachmentStyle() {
+  if (document.getElementById('composerAttachmentStyle')) return;
+  const style = document.createElement('style'); style.id = 'composerAttachmentStyle';
+  style.textContent = '#musicUploadButton[hidden]{display:none!important}.text-upload-file-selected,.music-upload-selected{position:relative}.composer-attachment-clear{position:absolute;inset-block-start:2px;inset-inline-end:2px;z-index:4;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#171717;color:#fff;cursor:pointer;font:16px/1 sans-serif}.text-upload-kind{font-size:21px;line-height:1}.text-upload-file-selected #textUploadVal{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.music-upload-selected{max-width:200px}.music-upload-selected>span:not(.composer-attachment-clear){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+  document.head.appendChild(style);
+}
+
+function renderMusicUploadSelection() {
+  const button = document.getElementById('musicUploadButton');
+  if (!button) return;
+  ensureComposerAttachmentStyle();
+  const attachment = musicState.uploading || musicState.attachment;
+  button.hidden = !currentMusicModel()?.referenceAudio && !attachment;
+  button.classList.toggle('music-upload-selected', !!attachment);
+  button.setAttribute('aria-busy', musicState.uploading ? 'true' : 'false');
+  button.textContent = '';
+  const label = document.createElement('span'); label.textContent = attachment ? (attachment.name || '♫') + (musicState.uploading ? ' …' : '') : __svLocaleText('common.upload', null, 'Upload');
+  button.appendChild(label);
+  if (attachment) {
+    const remove = document.createElement('span'); remove.className = 'composer-attachment-clear';
+    remove.dataset.clearComposerAttachment = 'true'; remove.setAttribute('role', 'button'); remove.tabIndex = 0;
+    remove.setAttribute('aria-label', __svLocaleText('flow.remove', null, 'Remove')); remove.textContent = '×'; button.appendChild(remove);
+  }
+  bindAttachmentControl(button, () => !!(musicState.uploading || musicState.attachment), () => {musicState.uploading = null; musicState.uploads = []; musicState.attachment = null; renderMusicControls(); updateSendButton();}, () => openMusicUpload());
+}
+
+function composerAudioReferenceDuration(file) {
+  return new Promise((resolve, reject) => {
+    const audio = document.createElement('audio'), url = URL.createObjectURL(file);
+    const done = (error) => {
+      clearTimeout(timer); audio.onloadedmetadata = null; audio.onerror = null;
+      URL.revokeObjectURL(url);
+      if (error || !Number.isFinite(audio.duration) || audio.duration <= 0) reject(new Error(__svLocaleText('feedback.upload_audio', null, 'Could not upload audio')));
+      else resolve(Math.min(30000, Math.round(audio.duration * 1000)));
+    };
+    const timer = setTimeout(() => done(true), 10000);
+    audio.onloadedmetadata = () => done(false); audio.onerror = () => done(true);
+    audio.preload = 'metadata'; audio.src = url;
+  });
+}
+
+async function uploadMusicComposerReference(file) {
+  if (!currentMusicModel()?.referenceAudio) {
+    toast(__svLocaleText('ui.4ef1c09f799fb1d0', null, 'This model does not accept audio')); return false;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    toast(__svLocaleText('feedback.upload_audio', null, 'Could not upload audio') + ' (8 MB)'); return false;
+  }
+  const selection = {kind: 'audio', name: file.name, mime: file.type, uploading: true};
+  musicState.uploading = selection;
+  renderMusicControls(); updateSendButton();
+  try {
+    const duration = await composerAudioReferenceDuration(file);
+    if (musicState.uploading !== selection) return false;
+    const reference = await quickMusicUploadReference(file, duration);
+    if (musicState.uploading !== selection) return false;
+    const uploaded = Object.assign({kind: 'audio', mime: file.type}, reference);
+    musicState.uploading = null; musicState.uploads = [uploaded]; musicState.attachment = uploaded;
+    renderMusicControls(); updateSendButton(); return true;
+  } catch (error) {
+    if (musicState.uploading !== selection) return false;
+    musicState.uploading = null; renderMusicControls(); updateSendButton();
+    toast(__svLocaleError(error?.message) || __svLocaleText('feedback.upload_audio', null, 'Could not upload audio')); return false;
+  }
+}
+
   // Voice recording state.
   let mediaRecorder = null;
   let mediaChunks = [];
@@ -2998,51 +3222,7 @@ function renderTextControls() {
     recordingBar.hidden = !isRecording;
     recordingBar.style.display = isRecording ? '' : 'none';
   }
-  const uploadVal = document.getElementById('textUploadVal');
-  if (uploadVal) {
-    const att = textState.attachment || pendingAttachment || null;
-    const btn = uploadVal.closest ? uploadVal.closest('.studio-image-tool') : null;
-    if (btn) {
-      btn.querySelectorAll('.text-upload-video-preview').forEach((node) => node.remove());
-      btn.classList.remove('text-upload-has-preview', 'text-upload-has-video-preview', 'text-upload-file-selected');
-      btn.style.backgroundImage = '';
-      btn.dataset.textUploadKind = '';
-    }
-    if (att && att.uploading) {
-      __svLocaleAssign(uploadVal,"textContent",()=>(__svLocaleText("ui.111213e773d555d8",null,"Загрузка")));
-      if (btn) btn.classList.add('text-upload-file-selected');
-    } else if (att) {
-      const kind = String(att.kind || '').toLowerCase();
-      const label = kind === 'image' ? 'Фото выбрано' : (kind === 'video' ? 'Видео выбрано' : (kind === 'audio' ? 'Аудио выбрано' : 'Файл выбран'));
-      __svLocaleAssign(uploadVal,"textContent",()=>(__svLocalePhrase(label)));
-      if (btn) {
-        btn.dataset.textUploadKind = kind || 'file';
-        btn.classList.add('text-upload-file-selected');
-        const url = attachmentUrl(att);
-        if (kind === 'image' && url) {
-          btn.classList.add('text-upload-has-preview');
-          btn.style.backgroundImage = 'linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.62)),url("' + String(url).replace(/"/g, '%22') + '")';
-        } else if (kind === 'video' && url) {
-          const video = document.createElement('video');
-          video.className = 'text-upload-video-preview';
-          video.src = url;
-          video.muted = true;
-          video.playsInline = true;
-          video.preload = 'metadata';
-          video.setAttribute('aria-hidden', 'true');
-          video.addEventListener('loadedmetadata', () => {
-            try {
-              if (Number.isFinite(video.duration) && video.duration > 0) video.currentTime = Math.min(0.2, video.duration / 3);
-            } catch (_) {}
-          }, { once:true });
-          btn.insertBefore(video, btn.firstChild);
-          btn.classList.add('text-upload-has-video-preview');
-        }
-      }
-    } else {
-      __svLocaleAssign(uploadVal,"textContent",()=>(__svLocaleText("copy.file",null,"Файл")));
-    }
-  }
+  renderTextUploadSelection();
   try { saveComposerDraftIfChanged(); } catch {}
 }
 
@@ -3099,7 +3279,7 @@ function musicOptionsPayload() {
   ensureMusicSettings();
   const model = currentMusicModel();
   const fixedDuration = Number(model && model.fixedDurationSeconds) || 0;
-  return {
+  const options = {
     model: musicState.modelId,
     genre: musicState.genre || 'auto',
     duration: fixedDuration || (musicState.duration === 'auto' ? 'auto' : Number(musicState.duration)),
@@ -3110,6 +3290,9 @@ function musicOptionsPayload() {
     theme: musicState.settings.theme || 'auto',
     vocal: musicState.settings.vocal || 'auto',
   };
+  const reference = musicState.attachment;
+  if (reference?.url) options.reference_audio = {url: reference.url, name: reference.name || "reference", duration_ms: reference.duration_ms || 0};
+  return options;
 }
 
 // =====================================================
@@ -4260,7 +4443,7 @@ function renderVoiceToolPanel() {
     __svLocaleAssign(uploadLabelEl,"textContent",()=>(uploading ? (__svLocaleJoinText("ui.fefbc6b14689df03",{value0:(''+(fileName))},"Загрузка · {value0}")) : (fileName ? [purpose.label, modelLabel, fileName].filter(Boolean).join(' · ') : __svLocaleText("common.upload",null,"Загрузить"))));
   }
   const uploadClear = document.getElementById('voiceUploadClear');
-  if (uploadClear) uploadClear.hidden = !uploads.length || !!voiceState.uploading;
+  if (uploadClear) uploadClear.hidden = !uploads.length && !voiceState.uploading;
   renderVoiceUploadButtonPreview();
   const active = activeVoicePanelSection || '';
   let body = '';
@@ -4284,6 +4467,7 @@ function renderVoiceToolPanel() {
 function renderVoiceUploadButtonPreview() {
   const row = document.querySelector('.vgen-upload-row');
   if (!row) return;
+  bindAttachmentControl(row, () => !!(voiceState.uploading || voiceState.uploads?.length), () => clearVoiceUploads(), () => openVoiceUpload());
   const uploading = voiceState.uploading || null;
   const upload = uploading || (Array.isArray(voiceState.uploads) ? voiceState.uploads[0] : null);
   const kind = String((upload && upload.kind) || '').toLowerCase();
@@ -4630,6 +4814,7 @@ function renderMusicControls() {
     __svLocaleAssign(settingsVal,"textContent",()=>(selected ? __svLocaleJoinText("ui.b0834f2be3f88613",{value0:(''+(selected))},"Настройки {value0}") : __svLocaleText("nav_settings",null,"Настройки")));
   }
   try { saveComposerDraftIfChanged(); } catch {}
+  renderMusicUploadSelection();
 }
 
 function ensureMusicSettingsModal() {
@@ -18729,10 +18914,12 @@ function imageModelButton(model) {
     // routing above - same textState.attachment shape and the same
     // capability-gated model/tool auto-switch processAttachFile already
     // applies for an uploaded file, so a pasted URL behaves identically.
-    if (studioMode === 'text' && (kind === 'image' || kind === 'video')) {
-      textState.attachment = { kind, url, name: '', mime: kind === 'video' ? 'video/mp4' : 'image/png', size: 0 };
+    if (studioMode === 'text' && (kind === 'image' || kind === 'video' || kind === 'audio')) {
+      textState.attachment = { kind, url, name: '', mime: kind === 'video' ? 'video/mp4' : kind === 'audio' ? 'audio/mpeg' : 'image/png', size: 0 };
       pendingAttachment = textState.attachment;
-      if (kind === 'video') {
+      if (kind === 'audio') {
+        selectGeminiForTextMedia(); textState.tool = 'audio_to_text';
+      } else if (kind === 'video') {
         selectGeminiForTextMedia();
         if (!textState.tool || textState.tool === 'text') textState.tool = 'video_prompt';
       } else {
@@ -20610,7 +20797,7 @@ function closeUploadPanel(e) {
       return;
     }
     if (isMusicMode()) {
-      openNativeFilePicker('music_audio');
+      openMusicUpload(e);
       return;
     }
     if (kind === 'video') {
@@ -20659,12 +20846,15 @@ function closeUploadPanel(e) {
     // The upload window closes the moment the files are picked; each upload
     // goes on in its tile (a local preview with the uploading ring).
     if (target !== UPLOAD_TARGETS.PHOTO_TOOL && document.getElementById('uploadPanel')?.classList.contains('show')) closeUploadPanel();
-    for (const file of files.slice(0, remaining)) await processAttachFile(file, pending, target, readRevision);
+    let attached = 0;
+    for (const file of files.slice(0, remaining)) if (await processAttachFile(file, pending, target, readRevision)) attached += 1;
+    return attached;
   }
 
   async function processAttachFile(f, requestedKind, selectedTarget, readRevision) {
     if (!f) return;
     let pendingKind = requestedKind || pendingAttachAccept || 'file';
+    if (isMusicMode() && ['audio', 'music_audio'].includes(pendingKind)) return uploadMusicComposerReference(f);
     // Handle 'media' kind: treat as image or video depending on file type
     if (pendingKind === 'media') {
       if (isVideoFileLike(f)) {
@@ -20681,7 +20871,7 @@ function closeUploadPanel(e) {
       const match = voiceFilePurposes().find((item) => item.kind === fileKind);
       if (!match) {
         toast(fileKind === 'file' ? __svLocaleText("ui.181f35cada9bcab6",null,"Эта модель не озвучивает документы") : (fileKind === 'video' ? __svLocaleText("ui.60c03f7466fec8b8",null,"Эта модель не озвучивает видео") : __svLocaleText("ui.4ef1c09f799fb1d0",null,"Эта модель не принимает аудио")));
-        return;
+        return false;
       }
       applyVoiceUploadPurpose(match.purpose);
       renderVoiceControls();
@@ -20696,15 +20886,15 @@ function closeUploadPanel(e) {
     }
     if (pendingKind === 'image' && !isImageFileLike(f)) {
       toast(__svLocaleText("ui.00e0da048db00c59",null,"Выберите файл изображения"));
-      return;
+      return false;
     }
     if (pendingKind === 'text_audio' && !/\.(wav|mp3|aiff?|aac|ogg|oga|flac)$/i.test(String(f.name || ''))) {
       toast(__svLocaleText("ui.3315115482088194",null,"Для анализа поддерживаются WAV, MP3, AIFF, AAC, OGG и FLAC"));
-      return;
+      return false;
     }
     if (pendingKind === 'text_video' && !/\.(mp4|mpeg|mpg|mov|avi|flv|webm|wmv|3gp)$/i.test(String(f.name || ''))) {
       toast(__svLocaleText("ui.5c3d1fe72a874b67",null,"Для анализа поддерживаются MP4, MPEG, MOV, AVI, FLV, WebM, WMV и 3GP"));
-      return;
+      return false;
     }
     const isKlingOmniEdit = isKlingOmniEditUploadContext();
     const referenceVideoLimits = pendingKind === 'video' ? currentReferenceVideoLimits() : null;
@@ -20713,20 +20903,20 @@ function closeUploadPanel(e) {
       const videoError = klingOmniVideoFileError(f, referenceVideoLimits) || await klingOmniVideoMetadataError(f, referenceVideoLimits);
       if (videoError) {
         toast(videoError);
-        return;
+        return false;
       }
     }
     if (isKlingOmniImage) {
       const imageError = klingOmniImageFileError(f) || await klingOmniImageMetadataError(f);
       if (imageError) {
         toast(imageError);
-        return;
+        return false;
       }
     }
     const maxSize = (pendingKind === 'video' || pendingKind === 'text_video') ? 200 * 1024 * 1024 : 50 * 1024 * 1024;
     if (f.size > maxSize) {
       toast(pendingKind === 'video' ? __svLocaleText("ui.28529bf63e8d2adb",null,"Видео слишком большое (макс. 200 MB)") : __svLocaleText("wf.file_too_large",null,"Файл слишком большой (макс. 50 MB)"));
-      return;
+      return false;
     }
     if (isVoiceMode() && (pendingKind === 'video' || pendingKind === 'audio')) {
       revokeVoiceUploadPreview();
@@ -20739,11 +20929,13 @@ function closeUploadPanel(e) {
         size: f.size || 0,
         previewUrl,
       };
+      const voiceSelection = voiceState.uploading;
       voiceState.attachment = null;
       renderVoiceToolPanel();
       updateSendButton();
-      uploadProStudioMediaFile(f, pendingKind)
+      return uploadProStudioMediaFile(f, pendingKind)
         .then((url) => {
+          if (voiceState.uploading !== voiceSelection) return false;
           voiceState.uploading = null;
           voiceState.uploads = (voiceState.uploads || []).filter((item) => item.url !== url);
           voiceState.uploads.push({
@@ -20766,24 +20958,31 @@ function closeUploadPanel(e) {
           renderVoiceToolPanel();
           updateSendButton();
           toast(pendingKind === 'video' ? __svLocaleText("wf.video_uploaded",null,"Видео загружено") : __svLocaleText("editor.audio_uploaded",null,"Аудио загружено"));
+        
+          return true;
         })
         .catch((err) => {
+          if (voiceState.uploading !== voiceSelection) return false;
           voiceState.uploading = null;
           voiceState.attachment = null;
           revokeVoiceUploadPreview();
           renderVoiceToolPanel();
           updateSendButton();
           toast((err && __svLocaleError(err.message)) || (pendingKind === 'video' ? __svLocaleText("wf.upload_video_failed",null,"Не удалось загрузить видео") : __svLocaleText("feedback.upload_audio",null,"Не удалось загрузить аудио")));
+        
+          return false;
         });
-      return;
+      return false;
     }
     if (isVoiceMode() && pendingKind === 'file') {
       voiceState.uploading = { kind:'file', name:f.name, mime:f.type || 'application/octet-stream', size:f.size || 0 };
+      const documentSelection = voiceState.uploading;
       voiceState.attachment = null;
       renderVoiceToolPanel();
       updateSendButton();
-      uploadProStudioMediaFile(f, 'document')
+      return uploadProStudioMediaFile(f, 'document')
         .then((url) => {
+          if (voiceState.uploading !== documentSelection) return false;
           const uploaded = { kind:'file', url, name:f.name, mime:f.type || 'application/octet-stream', size:f.size || 0 };
           voiceState.uploading = null;
           voiceState.uploads = [uploaded];
@@ -20791,15 +20990,20 @@ function closeUploadPanel(e) {
           renderVoiceToolPanel();
           updateSendButton();
           toast(__svLocaleText("surface.document_uploaded",null,"Документ загружен"));
+        
+          return true;
         })
         .catch((err) => {
+          if (voiceState.uploading !== documentSelection) return false;
           voiceState.uploading = null;
           voiceState.attachment = null;
           renderVoiceToolPanel();
           updateSendButton();
           toast((err && __svLocaleError(err.message)) || __svLocaleText("feedback.upload_document",null,"Не удалось загрузить документ"));
+        
+          return false;
         });
-      return;
+      return false;
     }
     if (studioMode === 'text' && (pendingKind === 'text_video' || pendingKind === 'text_audio' || pendingKind === 'text_image' || pendingKind === 'text_file')) {
       const uploadKind = pendingKind === 'text_video' ? 'video' : (pendingKind === 'text_audio' ? 'audio' : (pendingKind === 'text_image' ? 'image' : 'file'));
@@ -20810,10 +21014,12 @@ function closeUploadPanel(e) {
         size: f.size || 0,
         uploading: true,
       };
+      const textSelection = textState.attachment;
       renderTextControls();
       updateSendButton();
-      uploadProStudioMediaFile(f, uploadKind, true)
+      return uploadProStudioMediaFile(f, uploadKind, true)
         .then((url) => {
+          if (textState.attachment !== textSelection) return false;
           textState.attachment = {
             kind: uploadKind,
             url,
@@ -20837,24 +21043,30 @@ function closeUploadPanel(e) {
           renderTextControls();
           updateSendButton();
           toast(uploadKind === 'video' ? __svLocaleText("editor.video_added",null,"Видео добавлено") : (uploadKind === 'audio' ? __svLocaleText("editor.audio_added",null,"Аудио добавлено") : (uploadKind === 'image' ? __svLocaleText("wf.photo_added",null,"Фото добавлено") : __svLocaleText("editor.file_added",null,"Файл добавлен"))));
+        
+          return true;
         })
         .catch((err) => {
+          if (textState.attachment !== textSelection) return false;
           textState.attachment = null;
           pendingAttachment = null;
           renderTextControls();
           updateSendButton();
           toast((err && __svLocaleError(err.message)) || __svLocaleText("wf.upload_file_failed",null,"Не удалось загрузить файл"));
+        
+          return false;
         });
-      return;
+      return false;
     }
     if (pendingKind === 'video' && isVideoMode()) {
-      const target = getUploadTarget();
+      const target = selectedTarget || getUploadTarget();
       const showEditUploading = target === UPLOAD_TARGETS.VIDEO_EDIT_INPUT;
       const showReferenceUploading = target === UPLOAD_TARGETS.VIDEO_REFERENCES;
       let previewUrl = '';
+      let uploadInfo;
       if ((showEditUploading || showReferenceUploading) && window.URL && URL.createObjectURL) {
         previewUrl = URL.createObjectURL(f);
-        const uploadInfo = {
+        uploadInfo = {
           kind: 'video',
           name: f.name,
           size: f.size || 0,
@@ -20867,8 +21079,9 @@ function closeUploadPanel(e) {
         renderVideoReferencesPreview();
         renderUploadedPhotoGrid();
       }
-      uploadProStudioMediaFile(f, 'video')
+      return uploadProStudioMediaFile(f, 'video')
         .then((url) => {
+          if ((showEditUploading && videoState.editUploading !== uploadInfo) || (showReferenceUploading && videoState.referenceUploading !== uploadInfo)) return false;
           if (previewUrl) {
             try { URL.revokeObjectURL(previewUrl); } catch {}
           }
@@ -20888,8 +21101,11 @@ function closeUploadPanel(e) {
           renderVideoEditPreview();
           renderVideoReferencesPreview();
           updateSendButton();
+        
+          return true;
         })
         .catch((err) => {
+          if ((showEditUploading && videoState.editUploading !== uploadInfo) || (showReferenceUploading && videoState.referenceUploading !== uploadInfo)) return false;
           if (previewUrl) {
             try { URL.revokeObjectURL(previewUrl); } catch {}
           }
@@ -20899,8 +21115,10 @@ function closeUploadPanel(e) {
           renderVideoReferencesPreview();
           renderUploadedPhotoGrid();
           toast((err && __svLocaleError(err.message)) || __svLocaleText("wf.upload_video_failed",null,"Не удалось загрузить видео"));
+        
+          return false;
         });
-      return;
+      return false;
     }
     if (pendingKind === 'image') {
       const target = selectedTarget || getUploadTarget();
@@ -20918,7 +21136,7 @@ function closeUploadPanel(e) {
       if (window.URL && URL.createObjectURL) {
         try { previewUrl = URL.createObjectURL(f); } catch { previewUrl = ''; }
       }
-      const uploadEntry = { name: f.name, size: f.size || 0, mime: f.type || 'image/jpeg', previewUrl };
+      const uploadEntry = { target, name: f.name, size: f.size || 0, mime: f.type || 'image/jpeg', previewUrl };
       imageState.uploading = (imageState.uploading || []).concat([uploadEntry]);
       renderUploadedPhotoGrid();
       renderUploadPreviewForTarget(target);
@@ -20926,6 +21144,7 @@ function closeUploadPanel(e) {
       console.info('PHOTO_UPLOAD_STARTED', { kind: 'image', mime: uploadEntry.mime, bytes: uploadEntry.size });
       try {
         const url = await uploadProStudioMediaFile(f, 'image');
+        if (!(imageState.uploading || []).includes(uploadEntry)) { if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch {} } return false; }
         imageState.uploading = (imageState.uploading || []).filter((item) => item !== uploadEntry);
         if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch {} }
         if ((imageReadRevisionByTarget[target] || 0) !== readRevision) { renderUploadedPhotoGrid(); updateSendButton(); return; }
@@ -20936,7 +21155,9 @@ function closeUploadPanel(e) {
         renderUploadPreviewForTarget(target);
         updateSendButton();
         toast(__svLocaleText("wf.photo_added",null,"Фото добавлено"));
+        return true;
       } catch (err) {
+        if (!(imageState.uploading || []).includes(uploadEntry)) return false;
         imageState.uploading = (imageState.uploading || []).filter((item) => item !== uploadEntry);
         if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch {} }
         console.info('PHOTO_UPLOAD_FAILED', { kind: 'image', reason: (err && err.message) || 'unknown' });
@@ -20951,8 +21172,9 @@ function closeUploadPanel(e) {
         };
         toast(uploadErrorMessages[(err && err.message) || ''] || (err && __svLocaleError(err.message)) || __svLocaleText("wf.upload_photo_failed",null,"Не удалось загрузить фото"));
       }
-      return;
+      return false;
     }
+    return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = () => {
       const result = String(reader.result || '');
@@ -20981,8 +21203,11 @@ function closeUploadPanel(e) {
 
       try { updateSendButton(); } catch {}
       if (studioMode === 'text') renderTextControls();
+      resolve(true);
     };
+    reader.onerror = () => resolve(false);
     reader.readAsDataURL(f);
+    });
   }
   // =====================================================
   // ЗАГРУЗКА В MINI APP: clearAttachment
@@ -20990,6 +21215,7 @@ function closeUploadPanel(e) {
   // =====================================================
   function clearAttachment() {
     setCurrentModeAttachment(null);
+    if (isMusicMode()) { musicState.uploading = null; musicState.uploads = []; renderMusicControls(); }
     if (studioMode === 'text') renderTextControls();
     try { updateSendButton(); } catch {}
   }
@@ -22695,6 +22921,9 @@ async function callGenerateCore(prompt, attachment, referenceImagesOverride, vid
     ? (videoOptionsOverride || videoOptionsPayload(videoReferenceImages))
     : null;
   const musicOptions = isMusicMode() ? musicOptionsPayload() : null;
+  // sendChat clears the visible composer before dispatch; use its captured file.
+  const musicReference = musicOptions && composerMusicReference(attachment);
+  if (musicReference) musicOptions.reference_audio = musicReference;
   // Only the Text chat itself may offer internal SYLVEX links.
   const textOptions = studioMode === 'text'
     ? Object.assign(textOptionsPayload(), isDirectTextRequest ? { sylvex_links: true, sylvex_catalog: sylvexModelCatalog() } : {})
@@ -31510,12 +31739,13 @@ async function waitGenerationJob(jobId, options) {
         if (videoState.objectVisual) visual('object', visualThumb(videoState.objectVisual), 'Объект');
         if (videoState.characterVisual) visual('character', visualThumb(videoState.characterVisual), 'Персонаж');
       } else {
-        const file = currentModeAttachment();
-        if (file) out.push({ id: 'file', url: file.previewUrl || file.url || '', label: file.name || file.fileName || 'Файл', group: 'ref', type: file.kind || file.type || 'file' });
+        out.push(...composerMediaAttachments(mode));
       }
+      out.push(...composerPendingAttachments(mode));
       return out;
     },
     removeAttachment(id) {
+      if (removeComposerMediaAttachment(id)) return;
       const mode = this.mode();
       if (id === 'style') { imageState.style = 'auto'; renderImageControls(); updateSendButton(); return; }
       if (id === 'character' || id === 'object') return clearVisualSelection(null, id);
@@ -31533,6 +31763,7 @@ async function waitGenerationJob(jobId, options) {
     },
     uploadTarget() { return getUploadTarget(); },
     setUploadTarget(target) { setUploadTarget(target); },
+    canUploadAttachment() { return !isMusicMode() || !!currentMusicModel()?.referenceAudio; },
     // Text: the versions of the chosen model family, as the version picker lists them.
     textVersions() {
       const familyId = textState.familyId || textModelFamilyId(currentTextModel());
@@ -31809,6 +32040,7 @@ async function waitGenerationJob(jobId, options) {
   };
 
   S.openVideoTemplatesCatalog = openVideoTemplatesCatalog;
+  S.openMusicUpload = openMusicUpload;
   S.openCatalogReferencePicker = openCatalogReferencePicker;
   S.openKlingEffectsCatalog = openKlingEffectsCatalog;
   S.closeVideoTemplatesCatalog = closeVideoTemplatesCatalog;

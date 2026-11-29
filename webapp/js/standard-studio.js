@@ -191,6 +191,13 @@ function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return 
     }
 
     document.addEventListener('click', onClick, true);
+    el.atts.addEventListener('dblclick', function (event) {
+      var tile = event.target.closest('[data-sxs-attachment]');
+      if (!tile) return;
+      event.preventDefault();
+      bridge().removeAttachment(tile.dataset.sxsAttachment);
+      state.sig.atts = null; sync();
+    });
     document.addEventListener('input', onInput, true);
     el.params.addEventListener('pointerdown', onSliderDown);
     document.addEventListener('pointermove', onSliderMove);
@@ -525,8 +532,8 @@ function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return 
         ? '<span class="sxs-att-media is-video">' + svg('play') + '</span>'
         : (a.type === 'image' || a.group === 'visual' || /\.(png|jpe?g|webp|gif|heic)(\?|$)|^(blob:|data:image)/i.test(a.url || '')) && a.url
           ? '<img src="' + esc(a.url) + '" alt="" loading="lazy" decoding="async">'
-          : '<span class="sxs-att-media is-file">' + svg('file') + '</span>';
-      return ("<div class=\"sxs-att\">"+(media)+"<button type=\"button\" class=\"sxs-att-x\" data-sxs-remove=\""+(esc(a.id))+"\" aria-label=\""+(t('Убрать'))+"\">×</button><span class=\"sxs-att-lbl\">"+(esc(t(a.label)))+"</span></div>");
+          : '<span class="sxs-att-media is-file">' + svg(a.type === 'audio' ? 'vocal' : 'file') + '</span>';
+      return ("<div class=\"sxs-att\" data-sxs-attachment=\""+(esc(a.id))+"\" aria-busy=\""+(a.uploading ? 'true' : 'false')+"\" title=\""+(esc(a.name || a.label || ''))+"\">"+(media)+"<button type=\"button\" class=\"sxs-att-x\" data-sxs-remove=\""+(esc(a.id))+"\" aria-label=\""+(t('Убрать'))+"\">×</button><span class=\"sxs-att-lbl\">"+(esc(a.name || t(a.label)))+"</span></div>");
     }
     el.atts.innerHTML = refs.map(tile).join('') + (refs.length && visuals.length ? '<span class="sxs-att-sep" aria-hidden="true"></span>' : '') + visuals.map(tile).join('');
     el.atts.hidden = !atts.length;
@@ -539,7 +546,9 @@ function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return 
     var model = ("<button type=\"button\" class=\"sxs-model\" data-sxs=\"model\" aria-label=\""+(t('Модель'))+"\"><span class=\"sxs-model-icon\">"+(modelIcon)+"</span><span class=\"sxs-model-name\">"+(esc(modelName))+"</span>"+(svg('chev', 'sxs-chev'))+"</button>");
     var vocalBtn = mode === 'music' && $('#musicVocalButton')
       ? ("<button type=\"button\" class=\"sxs-vocal\" data-sxs=\"vocal\">"+(svg('vocal'))+"<span>"+(esc(vocal || t('Вокал')))+"</span></button>") : '';
-    el.bar.innerHTML = ("<button type=\"button\" class=\"sxs-ib\" data-sxs=\"plus\" aria-label=\""+(t('Добавить'))+"\">"+(svg('plus'))+"</button>"+(model)+""+(vocalBtn)+""+(mode === 'text' ? settings : '')+"<span class=\"sxs-spacer\"></span>"+(mode === 'text' ? '' : settings)+""+(pro.mic ? '<button type="button" class="sxs-ib" data-sxs="mic" aria-label="' + t('Голосовой ввод') + '">' + svg('mic') + '</button>' : '')+"<button type=\"button\" class=\"sxs-send\" data-sxs=\"send\" aria-label=\""+(t('Отправить'))+"\">"+(svg('up'))+"</button>");
+    var plus = mode !== 'music' || !bridge().canUploadAttachment || bridge().canUploadAttachment()
+      ? '<button type="button" class="sxs-ib" data-sxs="plus" aria-label="' + t('Добавить') + '">' + svg('plus') + '</button>' : '';
+    el.bar.innerHTML = (plus+(model)+""+(vocalBtn)+""+(mode === 'text' ? settings : '')+"<span class=\"sxs-spacer\"></span>"+(mode === 'text' ? '' : settings)+""+(pro.mic ? '<button type="button" class="sxs-ib" data-sxs="mic" aria-label="' + t('Голосовой ввод') + '">' + svg('mic') + '</button>' : '')+"<button type=\"button\" class=\"sxs-send\" data-sxs=\"send\" aria-label=\""+(t('Отправить'))+"\">"+(svg('up'))+"</button>");
     el.bar.classList.toggle('is-music', mode === 'music');
     // A brand logo that cannot load leaves the name alone, as in Pro.
     $$('.sxs-model-icon img', el.bar).forEach(function (img) {
@@ -892,7 +901,7 @@ function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return 
         if (bridge().videoSection() === 'edit') press($('#videoEditUploadButton'), e);
         else openSheet();
       }
-      else if (m === 'music') S.openNativeFilePicker('music_audio');
+      else if (m === 'music') S.openMusicUpload(e);
       else if (m === 'voice') S.openVoiceUpload(e);
       else S.openNativeFilePicker('text_media');
     }
