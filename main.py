@@ -9565,7 +9565,8 @@ async def public_prostudio_sync(telegram_id: int = 0, limit: int = 80):
                         })
 
                     cursor.execute("""
-                        SELECT id, conversation_id, mode, model, provider, prompt, status, cost, result_json, error_json, created_at, updated_at, completed_at, request_json->>'generation_scope'
+                        SELECT id, conversation_id, mode, model, provider, prompt, status, cost, result_json, error_json, created_at, updated_at, completed_at, request_json->>'generation_scope', stage_json,
+                            EXTRACT(EPOCH FROM created_at), EXTRACT(EPOCH FROM completed_at), EXTRACT(EPOCH FROM NOW())
                         FROM prostudio_generation_jobs
                         WHERE telegram_id = %s
                         ORDER BY updated_at DESC
@@ -9587,6 +9588,12 @@ async def public_prostudio_sync(telegram_id: int = 0, limit: int = 80):
                             "updated_at": _to_iso(row[11]),
                             "completed_at": _to_iso(row[12]),
                             "generation_scope": row[13] or "",
+                            "progress": prostudio_job_progress(
+                                row[6], _json_obj(row[14]),
+                                float(row[15]) if row[15] is not None else None,
+                                float(row[16]) if row[16] is not None else None,
+                                float(row[17]) if row[17] is not None else None,
+                            ),
                         })
                     cursor.close()
             except Exception as exc:
@@ -11228,7 +11235,8 @@ async def public_prostudio_generation_jobs(telegram_id: int = 0, mode: str = "",
             with db_connection(DATABASE_URL) as conn:
                 cursor = conn.cursor()
                 cursor.execute(f"""
-                    SELECT id, conversation_id, mode, model, provider, prompt, status, cost, result_json, error_json, created_at, updated_at, completed_at, request_json->>'generation_scope'
+                    SELECT id, conversation_id, mode, model, provider, prompt, status, cost, result_json, error_json, created_at, updated_at, completed_at, request_json->>'generation_scope', stage_json,
+                            EXTRACT(EPOCH FROM created_at), EXTRACT(EPOCH FROM completed_at), EXTRACT(EPOCH FROM NOW())
                     FROM prostudio_generation_jobs
                     WHERE telegram_id = %s
                       {where_mode}
@@ -11251,6 +11259,12 @@ async def public_prostudio_generation_jobs(telegram_id: int = 0, mode: str = "",
                         "updated_at": _to_iso(row[11]),
                         "completed_at": _to_iso(row[12]),
                             "generation_scope": row[13] or "",
+                            "progress": prostudio_job_progress(
+                                row[6], _json_obj(row[14]),
+                                float(row[15]) if row[15] is not None else None,
+                                float(row[16]) if row[16] is not None else None,
+                                float(row[17]) if row[17] is not None else None,
+                            ),
                     })
                 cursor.close()
             return fetched

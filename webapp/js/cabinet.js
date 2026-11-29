@@ -5255,7 +5255,12 @@ function applyPartialGenerationText(jobId, text) {
       }
     }
   }
-  if (record.progress) applyGenerationThoughtProgress(canonical.thought, record.progress);
+  if (record.progress) {
+    const progress = Object.assign({}, record.progress, {stages:Object.assign({}, record.progress.stages)});
+    // Provider completion is not media readiness while R2 is still pending.
+    if (record.locked) delete progress.stages.ready;
+    applyGenerationThoughtProgress(canonical.thought, progress);
+  }
   record.startedAt = canonical.thought.startedAt;
   if (renderNow) renderChat();
   return chatMessages.indexOf(canonical);
@@ -5308,6 +5313,8 @@ function applyPartialGenerationText(jobId, text) {
   function applyActiveProStudioJob(job) {
   const record = transitionActiveGeneration(generationRecord(String(job.id || job.job_id || '')) ? 'status' : 'restore', job || {});
   ensureActiveGenerationPlaceholder(false, record);
+  // Save the confirmed display state after the placeholder has adopted it.
+  persistActiveGeneration();
   return record;
 }
 
@@ -5439,6 +5446,10 @@ function applyPartialGenerationText(jobId, text) {
     activeGenerationWatchControllers.clear();
     activeGenerationWatchers.clear();
   });
+  window.addEventListener('pageshow', (event) => {
+    // A cached page resumes existing jobs; it never submits a generation.
+    if (event.persisted) void restoreActiveProStudioJob();
+  });
 
   function renderRestoredActiveGenerationResult(result, jobInfo) {
     const existingJobId = result.job_id || jobInfo.id;
@@ -5448,7 +5459,7 @@ function applyPartialGenerationText(jobId, text) {
     const resultMode = chatTypeForMode(jobInfo.mode || result.type || 'image');
     if (resultMode !== currentChatType() || (jobInfo.model && jobInfo.model !== pickStudioModel())
         || (jobInfo.conversation_id && jobInfo.conversation_id !== currentConvId)) {
-      clearActiveProStudioJob(result.job_id || jobInfo.id); loadConversations(); toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена")); return;
+      clearActiveProStudioJob(result.job_id || jobInfo.id); loadConversations(); toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"), 'success'); return;
     }
     const data = Object.assign({}, result || {});
     if (!data.frontend_model && jobInfo.model) data.frontend_model = jobInfo.model;
@@ -5501,7 +5512,7 @@ function applyPartialGenerationText(jobId, text) {
     renderChat();
     rememberCurrentChatSpace();
     clearActiveProStudioJob(data.job_id || jobInfo.id);
-    toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
+    toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"), 'success');
   }
 
   const composerDraftInitialStates = JSON.parse(JSON.stringify({image:imageState,video:videoState,music:musicState,voice:voiceState,text:textState}));
@@ -22405,7 +22416,7 @@ async function callGenerate(prompt, attachment, referenceImagesOverride, videoOp
         }
       }
       clearActiveProStudioJob(result.job_id || start.job_id);
-      loadConversations(); toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
+      loadConversations(); toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"), 'success');
       const detached = new Error('Генерация сохранена в исходном чате');
       if (generationOptions?.isolateRequest || generationOptions?.preserveOrigin) return start;
       detached.activeGeneration = true; detached.generationEventSent = true; throw detached;
@@ -23207,7 +23218,7 @@ async function waitGenerationJob(jobId, options) {
         };
       }
       loadConversations();
-      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"), 'success');
     } catch (err) {
       if (err && err.activeGeneration) return;
       if (err && err.paywall) {
@@ -23263,7 +23274,7 @@ async function waitGenerationJob(jobId, options) {
       };
       if (result.conversation_id) currentConvId = result.conversation_id;
       loadConversations();
-      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"), 'success');
     } catch (err) {
       if (err && err.activeGeneration) return;
       if (!(err && err.subscriptionRequired)) toast(__svLocaleText("ui.cc5a2561f251872c",null,"Ошибка генерации"));
@@ -23603,7 +23614,7 @@ async function waitGenerationJob(jobId, options) {
       loadConversations(); // refresh sidebar order
       rememberCurrentChatSpace();
       unlockAfterRender = true;
-      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"), 'success');
     } catch (err) {
       if (err && err.activeGeneration) {
         if (catalogGeneration) pendingCatalogImageGeneration = catalogGeneration;
@@ -24053,7 +24064,7 @@ async function waitGenerationJob(jobId, options) {
       rememberCurrentChatSpace();
       renderChat();
       clearActiveProStudioJob(activeGeneration.jobId);
-      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"));
+      toast(__svLocaleText("ui.2320952071129277",null,"Генерация завершена"), 'success');
     })
     .catch((err) => {
       if (err && err.activeGeneration) return;
@@ -24597,6 +24608,8 @@ async function waitGenerationJob(jobId, options) {
         };
       });
       if (!chatMessages.length) chatMessages = [];
+      // A history response replaces the message array, not the running job.
+      for (const record of generationScopes.values()) ensureActiveGenerationPlaceholder(false, record);
       chatSpaces[nextType] = { activeChatId: currentConvId, conversationId: currentConvId, messages: chatMessages.slice() };
       rememberCurrentChatSpace();
       renderChat();
