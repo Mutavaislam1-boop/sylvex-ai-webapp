@@ -5870,6 +5870,12 @@ def update_prostudio_generation_job(job_id: str, status: str, result: Optional[d
         if current[0] in {"completed", "failed"} and status != current[0]:
             conn.rollback()
             return False
+        if current[0] == "failed" and status == "failed":
+            # A duplicate failure must preserve the original error and any
+            # late-result watch/claim. Replacing it loses an accepted task
+            # that still owes the user a result after its earlier refund.
+            conn.rollback()
+            return True
         if current[0] == "completed" and status == "completed":
             # History finishes independently of R2/thumbnail tasks. Its stale
             # provider URLs must never replace media those tasks committed.
