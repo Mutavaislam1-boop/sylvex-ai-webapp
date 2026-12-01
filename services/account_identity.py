@@ -1,47 +1,8 @@
-"""Unified SYLVEX account identity: website (email/Google/Apple) + Telegram.
+"""Independent SYLVEX accounts; existing identities remain readable.
 
-Core rule (see the "Final Account Registration, Linking & Cross-Platform
-Identity System" spec): Website and Telegram are two independent starting
-points. Neither forces the other:
-
-- A website registrant (email+password, Google, or Apple) gets a real,
-  independent `sylvex_accounts.account_id` (the user-facing "SYLVEX ID"),
-  generated automatically the moment registration succeeds - never a fake
-  or negative Telegram id, and never something the user manages by hand.
-- A Telegram user is never asked to register, but still gets a canonical
-  SYLVEX ID: a `sylvex_accounts` row with origin 'telegram' and CC=99 in
-  the ID (see allocate_telegram_sylvex_user_id below), created by a
-  database trigger the moment their `users` row is inserted (by the bot or
-  the webapp) and backfilled once for older users. It is an identity only:
-  it has no login of its own and does not count as "linked".
-
-The two are only ever joined by an explicit, verified, ONE-TIME merge
-(`_do_merge` below), never silently. Until that happens they are two
-completely separate accounts. Because every existing telegram_id-keyed
-table (balance, generations, purchases, subscriptions, ...) is the actual
-business-data store, a website account's data lives under a hidden
-"storage" telegram_id (from `sylvex_web_storage_seq`, a distinct, always
-positive range far outside any real Telegram id - never exposed to the
-user or API) until/unless it merges with a real Telegram identity. A merge
-always consolidates the final business data onto the TELEGRAM side's real
-`users.telegram_id` row, because that is the only row the Mini App's own
-(untouched) Telegram initData auth can ever reach - but the website
-account's `account_id`/`account_emails` identity survives forever
-unchanged; only its `active_telegram_id` pointer is updated, once.
-
-SYLVEX ID invariants (never broken by any flow here):
-
-1. An account's SYLVEX ID (account_id) never changes because another
-   identity - email, Google, Apple or Telegram - is linked to it later.
-2. When two accounts that both already have a SYLVEX ID become one (a
-   website account connecting a Telegram user who already has a
-   Telegram-origin ID), the OLDER account (created_at, then lower id)
-   survives with its ID; the other is retired into a permanent alias
-   (`merged_into_account_id`). Its logins move to the survivor, its ID still
-   resolves to the survivor, and it is never reused or reactivated.
-3. Removing an identity (deleting the website login) never changes or
-   swaps the canonical ID: the account row stays while Telegram still uses
-   it. Only an account left with no identity at all is removed.
+Account merging is removed. Canonical IDs, historical aliases, logins and
+this worker branch's existing account deletion contract are preserved.
+Legacy identity data must not be dropped without a reviewed migration.
 """
 from __future__ import annotations
 import hashlib
@@ -49,20 +10,18 @@ import hmac
 import secrets
 import threading
 import time
-from psycopg2 import sql, errors as pg_errors
+from psycopg2 import errors as pg_errors
 from db_pool import db_connect
 from services.password_auth import (
     hash_password, verify_password, new_token, is_valid_email, normalize_email, password_strength_error,
 )
-from services.account_email import send_verification_email, send_password_reset_email, send_merge_code_email, send_registration_code_email, \
+from services.account_email import send_verification_email, send_password_reset_email, send_registration_code_email, \
     send_account_deletion_code_email
 from services import oauth_verify
 from services.login_rate_limit import check_lockout as _check_rate_limit_lockout, record_failure as _record_rate_limit_failure, record_success as _record_rate_limit_success
 
 VERIFICATION_TOKEN_TTL = "24 hours"
 RESET_TOKEN_TTL = "1 hour"
-LINK_CODE_TTL = "10 minutes"
-LINK_CODE_MAX_ATTEMPTS = 5
 
 # Code-verified email registration (start_email_registration below): the
 # account is only created once the emailed code is entered.
@@ -71,37 +30,6 @@ REGISTRATION_CODE_MAX_ATTEMPTS = 5
 REGISTRATION_RESEND_COOLDOWN_SECONDS = 60
 REGISTRATION_MAX_CODES_PER_HOUR = 5
 REGISTRATION_PENDING_MAX_AGE = "24 hours"
-
-# The real SYLVEX product currently has one subscription tier ("Pro") sold
-# at two billing periods. `tier` is compared first (higher tier always wins,
-# for if/when a second tier is ever added); equal tiers fall back to later
-# expiry. Keep in sync with main.py's SHOP_ITEMS - duplicated locally to
-# avoid a circular import (main.py imports this module).
-_PLAN_PRICING = {
-    "sub_month": {"usd": 5.0, "days": 30, "tier": 1},
-    "sub_year": {"usd": 59.0, "days": 365, "tier": 1},
-}
-CREDITS_PER_USD = 100  # 1 SYLVEX credit (⚡) = $0.01, per the pricing-catalog endpoint's own constant.
-
-# Columns outside the single, literal `telegram_id` name (found by auditing
-# every CREATE TABLE in main.py) that also identify a SYLVEX account and
-# must move with it when a website account merges with a real Telegram
-# identity, so nothing is orphaned under the old storage id.
-_SECONDARY_ID_COLUMNS = (
-    ("referral_attributions", "inviter_telegram_id"),
-    ("referral_attributions", "invited_telegram_id"),
-    ("community_friendships", "requester_id"),
-    ("community_friendships", "addressee_id"),
-    ("community_messages", "sender_id"),
-    ("community_messages", "recipient_id"),
-    ("community_notifications", "actor_id"),
-    ("admin_users", "granted_by"),
-    ("admin_audit_log", "actor_telegram_id"),
-    ("admin_audit_log", "target_telegram_id"),
-    ("admin_messages", "admin_telegram_id"),
-    ("admin_messages", "user_telegram_id"),
-    ("prostudio_references", "created_by"),
-)
 
 _ACCOUNT_TABLES_LOCK = threading.Lock()
 _ACCOUNT_TABLES_READY = False
@@ -270,6 +198,7 @@ def ensure_account_tables(database_url, connect=None):
                 CREATE INDEX IF NOT EXISTS idx_account_oauth_account_id
                 ON account_oauth (account_id)
             """)
+            # Kept for legacy deletion cleanup; no code issuer or merge executor remains.
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS account_link_codes (
                     id SERIAL PRIMARY KEY,
@@ -450,14 +379,6 @@ def _ensure_telegram_account_trigger(database_url, connect=None):
     finally:
         cur.close()
         conn.close()
-
-
-def _telegram_id_columns(cur):
-    cur.execute("""
-        SELECT table_name, column_name FROM information_schema.columns
-        WHERE table_schema = current_schema() AND column_name = 'telegram_id'
-    """)
-    return cur.fetchall()
 
 
 # ---------------------------------------------------------------------------
@@ -1389,54 +1310,6 @@ def set_email_for_account(database_url, account_id, email, password):
     send_verification_email(email, token)
 
 
-# ---------------------------------------------------------------------------
-# Telegram merge: preview + confirm, shared by both directions
-# ---------------------------------------------------------------------------
-
-def _active_subscription(cur, telegram_id):
-    cur.execute(
-        "SELECT subscription_type, expires_at::timestamp, "
-        "GREATEST(0, EXTRACT(EPOCH FROM (expires_at::timestamp - NOW())) / 86400.0) "
-        "FROM subscriptions WHERE telegram_id = %s AND status = 'active' AND expires_at::timestamp > NOW() "
-        "ORDER BY expires_at::timestamp DESC LIMIT 1",
-        (telegram_id,),
-    )
-    row = cur.fetchone()
-    if not row:
-        return None
-    return {"plan": row[0], "expires_at": row[1].isoformat() if row[1] else None, "remaining_days": float(row[2])}
-
-
-def _resolve_subscription(website_sub, telegram_sub):
-    """Implements spec rules #13-#17: only one subscription ever survives a
-    merge (never stacked as time). Different tiers -> higher tier wins.
-    Same tier -> later expiry wins. Either way the losing side's unused
-    paid value converts to SYLVEX credits (⚡), never extra months."""
-    if not website_sub and not telegram_sub:
-        return {"both_active": False, "surviving_plan": None, "surviving_expires_at": None,
-                "credits_from_conversion": 0, "converted_plan": None, "converted_remaining_days": 0, "loser_side": None}
-    if not (website_sub and telegram_sub):
-        winner = website_sub or telegram_sub
-        return {"both_active": False, "surviving_plan": winner["plan"], "surviving_expires_at": winner["expires_at"],
-                "credits_from_conversion": 0, "converted_plan": None, "converted_remaining_days": 0, "loser_side": None}
-
-    w_tier = _PLAN_PRICING.get(website_sub["plan"], {}).get("tier", 1)
-    t_tier = _PLAN_PRICING.get(telegram_sub["plan"], {}).get("tier", 1)
-    website_wins = w_tier > t_tier if w_tier != t_tier else website_sub["expires_at"] >= telegram_sub["expires_at"]
-    winner, loser, loser_side = (website_sub, telegram_sub, "telegram") if website_wins else (telegram_sub, website_sub, "website")
-
-    loser_pricing = _PLAN_PRICING.get(loser["plan"], {"usd": 0.0, "days": 30})
-    daily_credits = (loser_pricing["usd"] * CREDITS_PER_USD) / max(loser_pricing["days"], 1)
-    credits_from_conversion = int(round(loser["remaining_days"] * daily_credits))
-    return {
-        "both_active": True,
-        "surviving_plan": winner["plan"], "surviving_expires_at": winner["expires_at"],
-        "credits_from_conversion": credits_from_conversion,
-        "converted_plan": loser["plan"], "converted_remaining_days": round(loser["remaining_days"], 1),
-        "loser_side": loser_side,
-    }
-
-
 def _has_website_login(cur, account_id):
     cur.execute(
         "SELECT EXISTS (SELECT 1 FROM account_emails WHERE account_id = %s) "
@@ -1444,309 +1317,6 @@ def _has_website_login(cur, account_id):
         (account_id, account_id),
     )
     return bool(cur.fetchone()[0])
-
-
-def _older_account(cur, first, second):
-    """The account whose SYLVEX ID survives a merge: earliest created_at,
-    then the lower id as a stable tie-break."""
-    cur.execute(
-        "SELECT account_id FROM sylvex_accounts WHERE account_id IN (%s, %s) "
-        "ORDER BY created_at ASC NULLS LAST, account_id ASC LIMIT 1",
-        (first, second),
-    )
-    return int(cur.fetchone()[0])
-
-
-def _merge_plan(cur, account_id, telegram_id, lock=False):
-    """Who survives connecting `telegram_id` to the website account
-    `account_id`. Raises AccountError for the cases that cannot merge."""
-    account_id = int(account_id)
-    suffix = " FOR UPDATE" if lock else ""
-    cur.execute("SELECT active_telegram_id FROM sylvex_accounts WHERE account_id = %s" + suffix, (account_id,))
-    row = cur.fetchone()
-    if not row:
-        raise AccountError("account_not_found", 404)
-    storage_id = row[0]
-    if storage_id == telegram_id:
-        return {"status": "already_linked"}
-    if storage_id is None or real_telegram_id(storage_id) is not None:
-        # Retired alias, or already connected to a different Telegram user.
-        raise AccountError("account_already_merged", 409)
-    cur.execute("SELECT account_id FROM sylvex_accounts WHERE active_telegram_id = %s" + suffix, (telegram_id,))
-    other = cur.fetchone()
-    other_id = int(other[0]) if other else None
-    if other_id is not None and _has_website_login(cur, other_id):
-        # That Telegram user already signs in to the website another way.
-        raise AccountError("telegram_already_linked", 409)
-    survivor = account_id if other_id is None else _older_account(cur, account_id, other_id)
-    retired = None if other_id is None else (other_id if survivor == account_id else account_id)
-    return {"status": "ok", "storage_id": int(storage_id), "survivor": survivor, "retired": retired}
-
-
-def _retire_account(cur, retired, survivor, telegram_id):
-    """Invariant 2: `retired` becomes a permanent alias of `survivor`. Its
-    logins move over, its sessions are revoked (they would point at the
-    alias), and earlier aliases of it are re-pointed so chains stay flat."""
-    for table in ("account_emails", "account_oauth", "account_link_codes"):
-        cur.execute(
-            sql.SQL("UPDATE {table} SET account_id = %s WHERE account_id = %s").format(table=sql.Identifier(table)),
-            (survivor, retired),
-        )
-    cur.execute("SELECT to_regclass('admin_users')")
-    if cur.fetchone()[0] is not None:
-        cur.execute(
-            "UPDATE admin_users SET account_id = %s WHERE account_id = %s "
-            "AND NOT EXISTS (SELECT 1 FROM admin_users WHERE account_id = %s)",
-            (survivor, retired, survivor),
-        )
-    cur.execute(
-        "UPDATE sylvex_accounts SET active_telegram_id = NULL, merged_into_account_id = %s, "
-        "merged_telegram_id = %s, merged_at = NOW(), session_generation = session_generation + 1 "
-        "WHERE account_id = %s",
-        (survivor, telegram_id, retired),
-    )
-    cur.execute("UPDATE sylvex_accounts SET merged_into_account_id = %s WHERE merged_into_account_id = %s",
-                (survivor, retired))
-
-
-def preview_merge(database_url, account_id, real_telegram_id):
-    real_telegram_id = int(real_telegram_id)
-    if real_telegram_id <= 0:
-        raise AccountError("invalid_telegram_id")
-    ensure_account_tables(database_url)
-    conn = db_connect(database_url)
-    cur = conn.cursor()
-    try:
-        try:
-            plan = _merge_plan(cur, account_id, real_telegram_id)
-        except AccountError as exc:
-            if exc.code in ("account_already_merged", "telegram_already_linked"):
-                return {"status": "conflict"}
-            raise
-        if plan["status"] == "already_linked":
-            return {"status": "already_linked"}
-        storage_id = plan["storage_id"]
-        cur.execute("SELECT COALESCE(balance, 0) FROM users WHERE telegram_id = %s", (storage_id,))
-        website_row = cur.fetchone()
-        website_balance = int(website_row[0]) if website_row else 0
-        cur.execute("SELECT COALESCE(balance, 0) FROM users WHERE telegram_id = %s", (real_telegram_id,))
-        telegram_row = cur.fetchone()
-        telegram_balance = int(telegram_row[0]) if telegram_row else 0
-        website_sub = _active_subscription(cur, storage_id)
-        telegram_sub = _active_subscription(cur, real_telegram_id)
-    finally:
-        cur.close()
-        conn.close()
-    resolution = _resolve_subscription(website_sub, telegram_sub)
-    return {
-        "status": "ok",
-        "website_balance": website_balance,
-        "telegram_balance": telegram_balance,
-        "combined_balance": website_balance + telegram_balance + resolution["credits_from_conversion"],
-        "website_subscription": website_sub,
-        "telegram_subscription": telegram_sub,
-        "resolution": resolution,
-        "requires_subscription_confirmation": resolution["both_active"],
-        "surviving_sylvex_user_id": str(plan["survivor"]),
-        "retired_sylvex_user_id": str(plan["retired"]) if plan["retired"] else None,
-    }
-
-
-def _consolidate_business_data(cur, from_telegram_id, to_telegram_id):
-    # `users` is handled separately by the caller (its telegram_id is the
-    # primary key and the destination row already exists - this only moves
-    # every *other* table's history/content rows).
-    for table, column in _SECONDARY_ID_COLUMNS:
-        cur.execute("SELECT to_regclass(%s)", (table,))
-        if cur.fetchone()[0] is None:
-            continue
-        cur.execute(
-            sql.SQL("UPDATE {table} SET {col} = %s WHERE {col} = %s").format(
-                table=sql.Identifier(table), col=sql.Identifier(column)),
-            (to_telegram_id, from_telegram_id),
-        )
-    for table, column in _telegram_id_columns(cur):
-        if table == "users":
-            continue
-        cur.execute(
-            sql.SQL("UPDATE {table} SET {col} = %s WHERE {col} = %s").format(
-                table=sql.Identifier(table), col=sql.Identifier(column)),
-            (to_telegram_id, from_telegram_id),
-        )
-
-
-def _do_merge(database_url, account_id, real_telegram_id, username, first_name, confirmed_subscription_merge):
-    real_telegram_id = int(real_telegram_id)
-    if real_telegram_id <= 0:
-        raise AccountError("invalid_telegram_id")
-    ensure_account_tables(database_url)
-    conn = db_connect(database_url)
-    cur = conn.cursor()
-    try:
-        plan = _merge_plan(cur, account_id, real_telegram_id, lock=True)
-        if plan["status"] == "already_linked":
-            return {"status": "already_linked", "telegram_id": real_telegram_id, "sylvex_user_id": str(account_id)}
-        storage_id, survivor, retired = plan["storage_id"], plan["survivor"], plan["retired"]
-
-        # Identity first, so the users INSERT below finds the Telegram id
-        # already owned (the users trigger would otherwise mint a new ID).
-        if retired is not None:
-            _retire_account(cur, retired, survivor, real_telegram_id)
-        cur.execute(
-            "UPDATE sylvex_accounts SET active_telegram_id = %s, merged_telegram_id = %s, merged_at = NOW(), "
-            "storage_telegram_id = COALESCE(storage_telegram_id, %s) WHERE account_id = %s",
-            (real_telegram_id, real_telegram_id, storage_id, survivor),
-        )
-
-        cur.execute("SELECT 1 FROM users WHERE telegram_id = %s FOR UPDATE", (real_telegram_id,))
-        if not cur.fetchone():
-            cur.execute(
-                "INSERT INTO users (telegram_id, first_name, balance, subscription, created_at) VALUES (%s, %s, 0, NULL, NOW()::text)",
-                (real_telegram_id, first_name or "SYLVEX User"),
-            )
-        cur.execute("SELECT COALESCE(balance, 0) FROM users WHERE telegram_id = %s FOR UPDATE", (storage_id,))
-        website_balance = int(cur.fetchone()[0])
-        cur.execute("SELECT COALESCE(balance, 0) FROM users WHERE telegram_id = %s FOR UPDATE", (real_telegram_id,))
-        telegram_balance = int(cur.fetchone()[0])
-
-        website_sub = _active_subscription(cur, storage_id)
-        telegram_sub = _active_subscription(cur, real_telegram_id)
-        resolution = _resolve_subscription(website_sub, telegram_sub)
-        if resolution["both_active"] and not confirmed_subscription_merge:
-            raise AccountError("subscription_confirmation_required", 409)
-
-        if resolution["both_active"]:
-            losing_telegram_id = storage_id if resolution["loser_side"] == "website" else real_telegram_id
-            cur.execute("UPDATE subscriptions SET status = 'cancelled' WHERE telegram_id = %s AND status = 'active'", (losing_telegram_id,))
-
-        _consolidate_business_data(cur, storage_id, real_telegram_id)
-
-        new_balance = website_balance + telegram_balance + resolution["credits_from_conversion"]
-        cur.execute("UPDATE users SET balance = %s WHERE telegram_id = %s", (new_balance, real_telegram_id))
-        cur.execute("UPDATE users SET balance = 0 WHERE telegram_id = %s", (storage_id,))
-        cur.execute(
-            "UPDATE users SET username = COALESCE(%s, username), first_name = COALESCE(%s, first_name) WHERE telegram_id = %s",
-            (username, first_name, real_telegram_id),
-        )
-        conn.commit()
-    except pg_errors.UniqueViolation:
-        conn.rollback()
-        raise AccountError("telegram_already_linked", 409)
-    except AccountError:
-        conn.rollback()
-        raise
-    except Exception as exc:
-        conn.rollback()
-        print(f"ACCOUNT MERGE FAILED: account_id={account_id} real_telegram_id={real_telegram_id} error={type(exc).__name__}: {exc}")
-        raise AccountError("merge_failed", 500)
-    finally:
-        cur.close()
-        conn.close()
-    return {"status": "linked", "telegram_id": real_telegram_id, "combined_balance": new_balance,
-            "subscription_resolution": resolution, "sylvex_user_id": str(survivor),
-            "retired_sylvex_user_id": str(retired) if retired is not None else None}
-
-
-def confirm_merge_via_widget(database_url, account_id, real_telegram_id, username=None, first_name=None, confirmed_subscription_merge=False):
-    """Website-initiated direction (Connect Telegram in Settings). Ownership
-    of `real_telegram_id` was already proven by the caller verifying a
-    Telegram Login Widget payload (services.security.verify_telegram_login_widget)."""
-    return _do_merge(database_url, account_id, real_telegram_id, username, first_name, confirmed_subscription_merge)
-
-
-# ---------------------------------------------------------------------------
-# Telegram merge: Mini-App-initiated direction ("Connect existing SYLVEX
-# account" / "Connect Email"), verified by a one-time emailed code instead
-# of the Telegram Login Widget (the Mini App already knows its own real
-# telegram_id via initData - what it needs proven is the *email's* ownership).
-# ---------------------------------------------------------------------------
-
-def request_email_link_code(database_url, email):
-    # Always returns normally (never reveals whether the email exists).
-    email = normalize_email(email or "")
-    if not email:
-        return
-    ensure_account_tables(database_url)
-    conn = db_connect(database_url)
-    cur = conn.cursor()
-    row = None
-    try:
-        cur.execute("SELECT account_id FROM account_emails WHERE email = %s AND email_verified = TRUE", (email,))
-        row = cur.fetchone()
-        if row:
-            account_id = int(row[0])
-            cur.execute(
-                "SELECT 1 FROM account_link_codes WHERE account_id = %s AND purpose = 'telegram_connect_email' "
-                "AND created_at > NOW() - INTERVAL '60 seconds'",
-                (account_id,),
-            )
-            if cur.fetchone():
-                raise AccountError("code_recently_sent", 429)
-            code = f"{secrets.randbelow(1000000):06d}"
-            code_hash = hashlib.sha256(code.encode()).hexdigest()
-            cur.execute(
-                "DELETE FROM account_link_codes WHERE account_id = %s AND purpose = 'telegram_connect_email'",
-                (account_id,),
-            )
-            cur.execute(
-                f"INSERT INTO account_link_codes (account_id, code_hash, purpose, expires_at) "
-                f"VALUES (%s, %s, 'telegram_connect_email', NOW() + INTERVAL '{LINK_CODE_TTL}')",
-                (account_id, code_hash),
-            )
-            conn.commit()
-    finally:
-        cur.close()
-        conn.close()
-    if row:
-        send_merge_code_email(email, code)
-
-
-def _consume_email_link_code(database_url, email, code, consume):
-    email = normalize_email(email or "")
-    conn = db_connect(database_url)
-    cur = conn.cursor()
-    try:
-        cur.execute(
-            "SELECT c.id, c.account_id, c.code_hash, c.attempts "
-            "FROM account_link_codes c JOIN account_emails e ON e.account_id = c.account_id "
-            "WHERE e.email = %s AND c.purpose = 'telegram_connect_email' AND c.consumed_at IS NULL "
-            "AND c.expires_at > NOW() ORDER BY c.created_at DESC LIMIT 1",
-            (email,),
-        )
-        row = cur.fetchone()
-        if not row:
-            raise AccountError("invalid_or_expired_code", 400)
-        code_id, account_id, code_hash, attempts = row
-        if attempts >= LINK_CODE_MAX_ATTEMPTS:
-            raise AccountError("invalid_or_expired_code", 400)
-        if not hmac.compare_digest(hashlib.sha256((code or "").encode()).hexdigest(), code_hash):
-            cur.execute("UPDATE account_link_codes SET attempts = attempts + 1 WHERE id = %s", (code_id,))
-            conn.commit()
-            raise AccountError("invalid_or_expired_code", 400)
-        if consume:
-            cur.execute("UPDATE account_link_codes SET consumed_at = NOW() WHERE id = %s", (code_id,))
-            conn.commit()
-    except AccountError:
-        conn.rollback()
-        raise
-    finally:
-        cur.close()
-        conn.close()
-    return int(account_id)
-
-
-def resolve_email_link_code(database_url, email, code):
-    """Validates a code without consuming it, for showing the merge preview
-    before the user commits. Wrong guesses still count against the attempt
-    limit."""
-    return _consume_email_link_code(database_url, email, code, consume=False)
-
-
-def confirm_merge_via_email_code(database_url, real_telegram_id, email, code, username=None, first_name=None, confirmed_subscription_merge=False):
-    """Mini-App-initiated direction. Consumes the emailed code (single-use)
-    and, only if that succeeds, performs the merge."""
-    account_id = _consume_email_link_code(database_url, email, code, consume=True)
-    return _do_merge(database_url, account_id, real_telegram_id, username, first_name, confirmed_subscription_merge)
 
 
 def get_link_status_for_telegram(database_url, real_telegram_id):

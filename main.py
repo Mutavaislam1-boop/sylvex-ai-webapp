@@ -17815,8 +17815,8 @@ async def web_auth_config():
 
 @app.post("/api/web/auth/telegram")
 async def web_auth_telegram(request: Request):
-    # "Login with Telegram" only ever signs into an account that has
-    # already completed the Connect Telegram merge below - Telegram is
+    # "Login with Telegram" signs into an identity that already has a
+    # website login. Telegram is
     # never a website *registration* method (spec requirement #1).
     payload = await request.json()
     try:
@@ -18914,130 +18914,12 @@ async def web_account_email_set(request: Request):
     return {"ok": True, **body}
 
 
-@app.post("/api/web/account/telegram/preview")
-async def web_account_telegram_preview(request: Request):
-    # Step 1 of Connect Telegram (spec requirement #7): shows the exact
-    # before/after balances and any subscription resolution before anything
-    # changes. Ownership of the Telegram id is proven right here via the
-    # real Telegram Login Widget signature, same as /api/web/auth/telegram.
-    account_id = await _web_session_account_id(request)
-    if account_id is None:
-        return JSONResponse({"ok": False, "error": "not_authenticated"}, status_code=401)
-    payload = await request.json()
-    try:
-        signed = await asyncio.to_thread(verify_telegram_login_widget, payload, TELEGRAM_AUTH_TOKENS)
-    except SecurityError as exc:
-        return JSONResponse({"ok": False, "error": exc.code}, status_code=exc.status)
-    try:
-        preview = await asyncio.to_thread(account_identity_service.preview_merge, DATABASE_URL, account_id, signed["id"])
-    except AccountError as exc:
-        return JSONResponse({"ok": False, "error": exc.code}, status_code=exc.status)
-    if preview["status"] == "conflict":
-        return JSONResponse({"ok": False, "error": "telegram_already_linked", "conflict": True}, status_code=409)
-    return {"ok": True, **preview}
-
-
-@app.post("/api/web/account/telegram/confirm")
-async def web_account_telegram_confirm(request: Request):
-    # Step 2: the deliberate, one-time, permanent merge (spec requirements
-    # #9-#11). The business data moves onto the real telegram_id; the older
-    # of the two accounts keeps its SYLVEX ID (see account_identity).
-    account_id = await _web_session_account_id(request)
-    if account_id is None:
-        return JSONResponse({"ok": False, "error": "not_authenticated"}, status_code=401)
-    payload = await request.json()
-    # The app-level flag is never part of the Telegram Login Widget's own
-    # signed field set - strip it before verifying, or the HMAC check fails.
-    confirmed_subscription_merge = bool(payload.pop("confirmed_subscription_merge", False))
-    try:
-        signed = await asyncio.to_thread(verify_telegram_login_widget, payload, TELEGRAM_AUTH_TOKENS)
-    except SecurityError as exc:
-        return JSONResponse({"ok": False, "error": exc.code}, status_code=exc.status)
-    try:
-        result = await asyncio.to_thread(
-            account_identity_service.confirm_merge_via_widget,
-            DATABASE_URL, account_id, signed["id"], signed.get("username"), signed.get("first_name"),
-            confirmed_subscription_merge,
-        )
-    except AccountError as exc:
-        status = exc.status
-        error = exc.code
-        if error == "telegram_already_linked":
-            return JSONResponse({"ok": False, "error": error, "conflict": True}, status_code=status)
-        return JSONResponse({"ok": False, "error": error}, status_code=status)
-    # When the Telegram user's account was the older one, it keeps its
-    # SYLVEX ID and this website account became its alias (its sessions
-    # were revoked by the merge) - continue this browser as the survivor.
-    survivor_id = int(result.get("sylvex_user_id") or account_id)
-    body = await asyncio.to_thread(_web_session_payload, survivor_id)
-    response = JSONResponse({"ok": True, "merge_result": result, **body})
-    if survivor_id != account_id:
-        await _set_web_session_cookie(response, survivor_id)
-    return response
-
-
-# ---------------------------------------------------------------------------
-# Mini-App-initiated linking direction ("Connect existing SYLVEX account" /
-# "Connect Email" - spec requirement #8). These are normal Telegram
-# initData-authenticated routes (not /api/web/*): the Mini App already knows
-# its own real telegram_id; what it needs proven is ownership of the email
-# address typed in, via a one-time code mailed to it.
-# ---------------------------------------------------------------------------
+# Read existing cross-platform identity; does not connect accounts.
 @app.get("/api/account/link-status")
 async def account_link_status(telegram_id: int = 0):
     if not DATABASE_URL or not telegram_id:
         return {"connected": False}
     return await asyncio.to_thread(account_identity_service.get_link_status_for_telegram, DATABASE_URL, telegram_id)
-
-
-@app.post("/api/account/link/request-code")
-async def account_link_request_code(request: Request):
-    payload = await request.json()
-    if not DATABASE_URL:
-        return JSONResponse({"ok": False, "error": "accounts_not_configured"}, status_code=503)
-    try:
-        await asyncio.to_thread(account_identity_service.request_email_link_code, DATABASE_URL, payload.get("email"))
-    except AccountError as exc:
-        return JSONResponse({"ok": False, "error": exc.code}, status_code=exc.status)
-    return {"ok": True}
-
-
-@app.post("/api/account/link/preview")
-async def account_link_preview(request: Request):
-    payload = await request.json()
-    telegram_id = int(payload.get("telegram_id") or 0)
-    if not DATABASE_URL or not telegram_id:
-        return JSONResponse({"ok": False, "error": "not_authenticated"}, status_code=401)
-    try:
-        account_id = await asyncio.to_thread(
-            account_identity_service.resolve_email_link_code, DATABASE_URL, payload.get("email"), payload.get("code"),
-        )
-        preview = await asyncio.to_thread(account_identity_service.preview_merge, DATABASE_URL, account_id, telegram_id)
-    except AccountError as exc:
-        return JSONResponse({"ok": False, "error": exc.code}, status_code=exc.status)
-    if preview["status"] == "conflict":
-        return JSONResponse({"ok": False, "error": "telegram_already_linked", "conflict": True}, status_code=409)
-    return {"ok": True, **preview}
-
-
-@app.post("/api/account/link/confirm")
-async def account_link_confirm(request: Request):
-    payload = await request.json()
-    telegram_id = int(payload.get("telegram_id") or 0)
-    if not DATABASE_URL or not telegram_id:
-        return JSONResponse({"ok": False, "error": "not_authenticated"}, status_code=401)
-    try:
-        result = await asyncio.to_thread(
-            account_identity_service.confirm_merge_via_email_code,
-            DATABASE_URL, telegram_id, payload.get("email"), payload.get("code"),
-            None, None, bool(payload.get("confirmed_subscription_merge")),
-        )
-    except AccountError as exc:
-        error = exc.code
-        if error == "telegram_already_linked":
-            return JSONResponse({"ok": False, "error": error, "conflict": True}, status_code=exc.status)
-        return JSONResponse({"ok": False, "error": error}, status_code=exc.status)
-    return {"ok": True, "merge_result": result}
 
 
 # =====================================================

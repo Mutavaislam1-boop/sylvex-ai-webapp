@@ -77,18 +77,10 @@ def _resolve_canonical_identity(cur, telegram_id):
  actual sylvex_accounts.account_id ("SYLVEX ID") that is the one stable
  identity shared by every login method (Telegram, email/password, Google,
  Apple) ever linked to that account. Using account_id rather than the
- telegram_id/active_telegram_id proxy matters across a Telegram merge
- (services.account_identity._do_merge): active_telegram_id is repointed
- from the website's hidden storage id to the real Telegram id at that
- moment, so a quota keyed on it directly would silently start a fresh
- bucket post-merge; resolving to account_id first keeps one continuous
- bucket across the merge instead.
-
- A plain Telegram-only user who never registered/linked a website account
- has no sylvex_accounts row at all - there is no separate "account" to
- resolve to, so telegram_id itself already is the canonical identity and
- is returned unchanged. Same fallback if the sylvex_accounts table simply
- doesn't exist yet in this environment."""
+ telegram_id/active_telegram_id proxy keeps existing linked identities
+ on the same quota through their active business-data pointer.
+ If no account identity exists yet, the Telegram id is the fallback key.
+ The same fallback applies if the account table does not exist yet."""
  cur.execute("SELECT to_regclass('sylvex_accounts')")
  if cur.fetchone()[0] is None:
   return telegram_id

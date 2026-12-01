@@ -650,20 +650,15 @@ def test_sync_script_is_idempotent_and_saves_the_mapping(db, monkeypatch, capsys
     assert script.main([]) == 2
 
 
-def test_account_merge_moves_stripe_links_without_conflicts(db):
-    # account_identity's merge runs this UPDATE for every telegram_id column.
+def test_independent_accounts_keep_their_own_stripe_links(db):
     sb.save_customer(db.connect, UID, "cus_web", False)
     sb.save_customer(db.connect, OTHER, "cus_tg", False)
-    sb.upsert_subscription(db.connect, "sub_m", UID, "pro_month", None, "cus_web", "active")
-    conn = db.connect()
-    with conn.cursor() as cur:
-        for table in ("stripe_customers", "stripe_subscriptions"):
-            cur.execute(f"UPDATE {table} SET telegram_id = %s WHERE telegram_id = %s", (OTHER, UID))
-    conn.commit()
-    conn.close()
-    assert sb.get_subscription(db.connect, "sub_m")["telegram_id"] == OTHER
-    assert sb.get_customer(db.connect, OTHER, False) in {"cus_web", "cus_tg"}
-    assert sb.get_customer(db.connect, UID, False) is None
+    sb.upsert_subscription(db.connect, "sub_web", UID, "pro_month", None, "cus_web", "active")
+    sb.upsert_subscription(db.connect, "sub_tg", OTHER, "pro_year", None, "cus_tg", "active")
+    assert sb.get_customer(db.connect, UID, False) == "cus_web"
+    assert sb.get_customer(db.connect, OTHER, False) == "cus_tg"
+    assert sb.get_subscription(db.connect, "sub_web")["telegram_id"] == UID
+    assert sb.get_subscription(db.connect, "sub_tg")["telegram_id"] == OTHER
 
 
 def test_test_mode_only_refuses_a_live_key(app, monkeypatch):
