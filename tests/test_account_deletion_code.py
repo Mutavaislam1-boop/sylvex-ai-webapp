@@ -17,7 +17,7 @@ PASSWORD = "correct horse battery"
 
 @pytest.fixture
 def env(monkeypatch, tmp_path):
-    if "@sx001c3-postgres:" in os.getenv("SYLVEX_TEST_DATABASE_URL","") and "/policy_erasure_test_" in os.getenv("SYLVEX_TEST_DATABASE_URL",""):
+    if os.getenv("SYLVEX_TEST_DATABASE_URL"):
         from postgres_adapter import Database
     elif os.getenv("SYLVEX_TEST_NODE") and os.getenv("SYLVEX_PGLITE_MODULE"):
         from pglite_adapter import Database

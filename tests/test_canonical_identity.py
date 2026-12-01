@@ -1,15 +1,8 @@
-"""Canonical SYLVEX identity (Admin Console Phase 1).
+"""Canonical identity, independent accounts and preserved historical links.
 
-- Every Telegram user gets a SYLVEX ID with CC=99 (SS 0626 99 NNNN), from a
-  users trigger for new users and a batch backfill for existing ones.
-- A SYLVEX ID never changes when another identity is linked. Merging two
-  accounts that both have an ID keeps the OLDER one; the other becomes a
-  permanent alias (still resolves, never reused), and deleting a login
-  never changes or flips the canonical ID.
-- Admin APIs present the canonical identity block and never a 900... storage
-  key outside the owner-only `technical` section.
-
-Real SQL (PGlite) - the trigger, sequences and unique index are the point.
+Uses disposable real SQL. Legacy linked identities are seeded as historical
+snapshots, never created through a product merge operation. Full erasure is
+accepted asynchronously; mixed historical scopes require review.
 """
 import json
 import os
@@ -36,7 +29,7 @@ def _pglite_available():
     return bool(os.getenv("SYLVEX_TEST_NODE") and os.getenv("SYLVEX_PGLITE_MODULE"))
 
 
-pytestmark = pytest.mark.skipif(not _pglite_available(), reason="Set SYLVEX_TEST_NODE and SYLVEX_PGLITE_MODULE to run real-SQL tests")
+pytestmark = pytest.mark.skipif(not (os.getenv("SYLVEX_TEST_DATABASE_URL") or _pglite_available()), reason="Set SYLVEX_TEST_NODE and SYLVEX_PGLITE_MODULE to run real-SQL tests")
 
 
 def _create_users(cur):
@@ -49,27 +42,23 @@ def _create_users(cur):
                 "charge_id TEXT UNIQUE, created_at TIMESTAMP DEFAULT NOW())")
 
 
-class _PlainSQL(str):
-    """Stand-in for psycopg2.sql in the merge path: the PGlite adapter takes
-    plain strings, not Composed objects (identifiers here are our own)."""
-    def format(self, **parts):
-        return _PlainSQL(str.format(self, **parts))
-
-
-def _identifier(name):
-    return '"' + str(name).replace('"', '""') + '"'
-
-
 @pytest.fixture
-def database(monkeypatch):
-    from types import SimpleNamespace
-    from pglite_adapter import Database
-    from services import account_identity as ai
+def database(monkeypatch, tmp_path):
+    if os.getenv("SYLVEX_TEST_DATABASE_URL"):
+        from postgres_adapter import Database
+    else:
+        from pglite_adapter import Database
+    from services import account_identity as ai, account_erasure, login_rate_limit
 
     db = Database()
-    monkeypatch.setattr(ai, "db_connect", lambda *a, **k: db.connect())
-    monkeypatch.setattr(ai, "sql", SimpleNamespace(SQL=_PlainSQL, Identifier=_identifier))
+    connect = lambda *a, **k: db.connect()
+    monkeypatch.setattr(ai, "db_connect", connect)
+    monkeypatch.setattr(account_erasure, "db_connect", connect)
+    monkeypatch.setattr(login_rate_limit, "db_connection", connect)
+    monkeypatch.setattr(login_rate_limit, "_SCHEMA_READY", False)
     monkeypatch.setattr(ai, "_ACCOUNT_TABLES_READY", False)
+    monkeypatch.setenv("SYLVEX_ERASURE_JOURNAL_DIR", str(tmp_path / "erasure-journal"))
+    monkeypatch.setenv("SYLVEX_ERASURE_ACCEPTING", "1")
     yield db
     db.close()
 
@@ -88,9 +77,11 @@ def q(database, sql, params=()):
     conn = database.connect()
     cur = conn.cursor()
     cur.execute(sql, params)
-    rows = cur.fetchall()
+    rows = cur.fetchall() if not hasattr(cur, "description") or cur.description else []
     conn.commit()
-    return rows
+    cur.close()
+    conn.close()
+    return [list(row) for row in rows]
 
 
 def add_user(database, telegram_id, username=None, first_name="User", balance=0):
@@ -114,6 +105,34 @@ def new_website_account(database, ai, email):
     return account_id, int(storage)
 
 
+def historical_link(database, web_id, telegram_id, *, telegram_is_older=True):
+    """Seed an already-linked database snapshot without an execution path.
+
+    These rows existed before merging was removed. This is fixture data,
+    not an implementation of account consolidation.
+    """
+    telegram_account = account_of(database, telegram_id)[0]
+    storage = q(database, "SELECT active_telegram_id FROM sylvex_accounts WHERE account_id=%s", (web_id,))[0][0]
+    canonical, alias = (telegram_account, web_id) if telegram_is_older else (web_id, telegram_account)
+    q(database, "UPDATE sylvex_accounts SET active_telegram_id=NULL, merged_into_account_id=%s, "
+      "merged_telegram_id=%s, merged_at=NOW(), session_generation=session_generation+1 WHERE account_id=%s",
+      (canonical, telegram_id, alias))
+    q(database, "UPDATE sylvex_accounts SET active_telegram_id=%s, storage_telegram_id=%s, "
+      "merged_telegram_id=%s, merged_at=NOW() WHERE account_id=%s", (telegram_id, storage, telegram_id, canonical))
+    q(database, "UPDATE account_emails SET account_id=%s WHERE account_id=%s", (canonical, web_id))
+    return canonical, alias
+
+
+@pytest.fixture
+def erasure_ready(ai, database):
+    from services import account_erasure, account_erasure_guards
+    with database.connect() as conn:
+        cur = conn.cursor()
+        account_erasure.ensure_schema(cur)
+        account_erasure_guards.install(cur)
+    return account_erasure
+
+
 # --- allocation and the users trigger ------------------------------------
 
 def confirmed_delete(ai, account_id, monkeypatch):
@@ -121,7 +140,7 @@ def confirmed_delete(ai, account_id, monkeypatch):
     sent = []
     monkeypatch.setattr(ai, "send_account_deletion_code_email", lambda to, code: sent.append(code))
     ai.start_account_deletion("pglite://test", account_id)
-    ai.delete_account("pglite://test", account_id, ai.verify_account_deletion("pglite://test", account_id, sent[-1]))
+    return ai.delete_account("pglite://test", account_id, ai.verify_account_deletion("pglite://test", account_id, sent[-1]))
 
 
 def test_new_telegram_users_get_cc99_ids_in_order(ai, database):
@@ -221,7 +240,7 @@ def test_backfill_script_refuses_before_schema_is_deployed(database):
     assert run(database.connect(), execute=True, log=lambda *_: None) is None
 
 
-# --- merge, link status, deletion ----------------------------------------
+# --- independent identity, historical links and full erasure ----------------------------------------
 
 def set_created(database, account_id, when):
     q(database, "UPDATE sylvex_accounts SET created_at = %s::timestamp WHERE account_id = %s", (when, account_id))
@@ -247,49 +266,48 @@ def test_telegram_account_later_adds_email_keeps_its_id(ai, database, monkeypatc
     assert ai.login_via_telegram_widget("pglite://test", 7000000001) == tg_id
 
 
-def test_website_account_later_adds_new_telegram_keeps_its_id(ai, database):
-    web_id, _ = new_website_account(database, ai, "zed@test.com")
-    result = ai._do_merge("pglite://test", web_id, 7000000077, None, "New", False)
-    assert result["sylvex_user_id"] == str(web_id) and result["retired_sylvex_user_id"] is None
-    assert account_of(database, 7000000077) == (web_id, "website")
-    # No Telegram-origin ID was minted for a Telegram id that only ever
-    # existed as part of this account.
-    assert q(database, "SELECT COUNT(*) FROM sylvex_accounts") == [[1]]
-    assert ai.allocate_telegram_sylvex_user_id(database.connect().cursor()) == 110626990001
-
-
-def test_website_account_adds_telegram_user_whose_account_is_newer(ai, database):
-    web_id, _ = new_website_account(database, ai, "zed@test.com")
-    set_created(database, web_id, "2025-01-01 00:00:00")
-    add_user(database, 7000000001)
-    tg_id = account_of(database, 7000000001)[0]
-    set_created(database, tg_id, "2026-06-01 00:00:00")
-    preview = ai.preview_merge("pglite://test", web_id, 7000000001)
-    assert (preview["surviving_sylvex_user_id"], preview["retired_sylvex_user_id"]) == (str(web_id), str(tg_id))
-    ai._do_merge("pglite://test", web_id, 7000000001, None, None, False)
-    assert account_of(database, 7000000001) == (web_id, "website")
-    assert alias_row(database, tg_id) == [None, web_id, 7000000001]
-
-
-def test_merge_two_existing_accounts_older_id_survives(ai, database):
-    add_user(database, 7000000001, balance=10)
-    tg_id = account_of(database, 7000000001)[0]
-    set_created(database, tg_id, "2024-03-01 00:00:00")
+def test_new_telegram_identity_stays_independent_of_website(ai, database):
     web_id, storage = new_website_account(database, ai, "zed@test.com")
-    q(database, "UPDATE users SET balance = 5 WHERE telegram_id = %s", (storage,))
-    q(database, "UPDATE sylvex_accounts SET session_generation = 3 WHERE account_id = %s", (web_id,))
-    result = ai._do_merge("pglite://test", web_id, 7000000001, None, None, False)
-    assert (result["sylvex_user_id"], result["retired_sylvex_user_id"]) == (str(tg_id), str(web_id))
-    # The older (Telegram) ID survives, unchanged; the website ID is a
-    # permanent alias whose login moved to the survivor.
-    assert account_of(database, 7000000001) == (tg_id, "telegram")
-    assert alias_row(database, web_id) == [None, tg_id, 7000000001]
-    assert q(database, "SELECT account_id FROM account_emails WHERE email = 'zed@test.com'") == [[tg_id]]
-    assert ai.login_via_telegram_widget("pglite://test", 7000000001) == tg_id
-    # The alias's web sessions are revoked; business data is consolidated.
-    assert q(database, "SELECT session_generation FROM sylvex_accounts WHERE account_id = %s", (web_id,)) == [[4]]
-    assert q(database, "SELECT balance FROM users WHERE telegram_id = 7000000001") == [[15]]
-    assert q(database, "SELECT storage_telegram_id FROM sylvex_accounts WHERE account_id = %s", (tg_id,)) == [[storage]]
+    add_user(database, 7000000077, balance=17)
+    tg_id = account_of(database, 7000000077)[0]
+    assert tg_id != web_id
+    assert alias_row(database, web_id) == [storage, None, None]
+    assert alias_row(database, tg_id) == [7000000077, None, None]
+    assert q(database, "SELECT account_id FROM account_emails") == [[web_id]]
+    with pytest.raises(ai.AccountError, match="telegram_not_linked"):
+        ai.login_via_telegram_widget("pglite://test", 7000000077)
+    assert q(database, "SELECT balance FROM users WHERE telegram_id=%s", (7000000077,)) == [[17]]
+
+
+def test_existing_website_origin_legacy_link_keeps_canonical_id(ai, database):
+    web_id, _ = new_website_account(database, ai, "zed@test.com")
+    add_user(database, 7000000001)
+    canonical, alias = historical_link(database, web_id, 7000000001, telegram_is_older=False)
+    assert canonical == web_id
+    assert ai.login_via_telegram_widget("pglite://test", 7000000001) == canonical
+    assert alias_row(database, alias) == [None, canonical, 7000000001]
+    assert ai.get_account_summary("pglite://test", canonical)["active_telegram_id"] == 7000000001
+
+
+def test_existing_telegram_origin_link_keeps_data_and_logins(ai, database):
+    add_user(database, 7000000001, balance=15)
+    web_id, storage = new_website_account(database, ai, "zed@test.com")
+    canonical, alias = historical_link(database, web_id, 7000000001)
+    q(database, "UPDATE account_emails SET password_hash=%s WHERE account_id=%s", (ai.hash_password("correcthorsebattery"), canonical))
+    q(database, "INSERT INTO account_oauth(account_id,provider,subject,email) VALUES(%s,'google','legacy-google','zed@test.com')", (canonical,))
+    q(database, "INSERT INTO subscriptions(telegram_id,subscription_type,status,expires_at) VALUES(7000000001,'sub_year','active','2099-01-01')")
+    q(database, "CREATE TABLE prostudio_messages(id SERIAL PRIMARY KEY,telegram_id BIGINT,prompt TEXT)")
+    q(database, "INSERT INTO prostudio_messages(telegram_id,prompt) VALUES(7000000001,'Saved history')")
+    tables = ('sylvex_accounts','users','account_emails','account_oauth','subscriptions','prostudio_messages')
+    before = {table: q(database, f"SELECT * FROM {table} ORDER BY 1") for table in tables}
+    assert ai.login_via_telegram_widget("pglite://test", 7000000001) == canonical
+    assert ai.login_email_account("pglite://test", "zed@test.com", "correcthorsebattery") == canonical
+    assert ai.oauth_login_or_register("pglite://test", "google", "legacy-google", "zed@test.com", "User") == canonical
+    assert ai.get_account_summary("pglite://test", canonical)["active_telegram_id"] == 7000000001
+    # Login may update its own metadata, but must not move or rewrite data.
+    for table in ('sylvex_accounts','users','account_emails','account_oauth','subscriptions','prostudio_messages'):
+        assert q(database, f"SELECT * FROM {table} ORDER BY 1") == before[table], table
+    assert alias_row(database, alias) == [None, canonical, 7000000001]
 
 
 def test_search_by_retired_alias_resolves_to_the_same_final_user(ai, database):
@@ -298,7 +316,7 @@ def test_search_by_retired_alias_resolves_to_the_same_final_user(ai, database):
     tg_id = account_of(database, 7000000001)[0]
     set_created(database, tg_id, "2024-03-01 00:00:00")
     web_id, _ = new_website_account(database, ai, "zed@test.com")
-    ai._do_merge("pglite://test", web_id, 7000000001, None, None, False)
+    historical_link(database, web_id, 7000000001)
     cur = _cur(database)
     for query in (str(tg_id), str(web_id), "zed@test.com", "7000000001"):
         assert admin_identity.search_keys(cur, query)[:1] == [7000000001], query
@@ -309,47 +327,32 @@ def test_search_by_retired_alias_resolves_to_the_same_final_user(ai, database):
 
 
 @pytest.mark.parametrize("telegram_is_older", [True, False])
-def test_deleting_the_website_login_never_changes_the_canonical_id(ai, database, telegram_is_older, monkeypatch):
-    add_user(database, 7000000001)
-    tg_id = account_of(database, 7000000001)[0]
-    web_id, _ = new_website_account(database, ai, "zed@test.com")
-    set_created(database, tg_id, "2024-01-01 00:00:00" if telegram_is_older else "2026-06-01 00:00:00")
-    set_created(database, web_id, "2025-01-01 00:00:00")
-    ai._do_merge("pglite://test", web_id, 7000000001, None, None, False)
-    canonical, alias = (tg_id, web_id) if telegram_is_older else (web_id, tg_id)
-    assert account_of(database, 7000000001)[0] == canonical
-
-    confirmed_delete(ai, canonical, monkeypatch)
-    # Website login gone; the same ID keeps serving Telegram; alias stays retired.
-    assert account_of(database, 7000000001)[0] == canonical
-    assert q(database, "SELECT COUNT(*) FROM account_emails") == [[0]]
+def test_deleting_legacy_link_requires_scope_review_and_revokes_sessions(ai, database, telegram_is_older, monkeypatch, erasure_ready):
+    add_user(database, 7000000001, balance=27)
+    web_id, storage = new_website_account(database, ai, "zed@test.com")
+    canonical, alias = historical_link(database, web_id, 7000000001, telegram_is_older=telegram_is_older)
+    other, other_storage = new_website_account(database, ai, "other@test.com")
+    before = q(database, "SELECT telegram_id,balance FROM users ORDER BY telegram_id")
+    receipt = confirmed_delete(ai, canonical, monkeypatch)
+    assert receipt["accepted"] and not receipt["complete"] and receipt["state"] == "scope_review"
+    assert q(database, "SELECT hold_code,subject_key FROM sylvex_erasure_requests") == [["legacy_scope_requires_review", None]]
+    assert erasure_ready.pending_account("pglite://test", canonical)
+    assert not erasure_ready.pending_account("pglite://test", other)
+    assert ai.get_account_summary("pglite://test", canonical) is None
+    assert q(database, "SELECT session_generation FROM sylvex_accounts WHERE account_id=%s", (canonical,)) == [[1]]
     assert alias_row(database, alias)[:2] == [None, canonical]
-    status = ai.get_link_status_for_telegram("pglite://test", 7000000001)
-    assert status == {"connected": False, "sylvex_user_id": str(canonical)}
-    with pytest.raises(ai.AccountError):
-        ai.login_via_telegram_widget("pglite://test", 7000000001)
-
-    # Connecting a fresh website account later does not flip it back either:
-    # the surviving account is older, so the new website ID is the alias.
-    new_web, _ = new_website_account(database, ai, "again@test.com")
-    ai._do_merge("pglite://test", new_web, 7000000001, None, None, False)
-    assert account_of(database, 7000000001)[0] == canonical
-    assert alias_row(database, new_web)[:2] == [None, canonical]
-    assert alias_row(database, alias)[:2] == [None, canonical]
+    assert q(database, "SELECT telegram_id,balance FROM users ORDER BY telegram_id") == before
+    assert q(database, "SELECT COUNT(*) FROM account_emails") == [[2]]
 
 
-def test_retired_alias_cannot_be_merged_or_reused(ai, database):
+def test_retired_alias_cannot_be_reused_for_a_new_identity(ai, database):
     add_user(database, 7000000001)
-    tg_id = account_of(database, 7000000001)[0]
-    set_created(database, tg_id, "2024-01-01 00:00:00")
     web_id, _ = new_website_account(database, ai, "zed@test.com")
-    ai._do_merge("pglite://test", web_id, 7000000001, None, None, False)
-    with pytest.raises(ai.AccountError) as exc:
-        ai._do_merge("pglite://test", web_id, 7000000099, None, None, False)
-    assert exc.value.code == "account_already_merged"
-    assert ai.preview_merge("pglite://test", web_id, 7000000099) == {"status": "conflict"}
+    canonical, alias = historical_link(database, web_id, 7000000001)
+    assert ai.get_account_summary("pglite://test", alias)["active_telegram_id"] is None
     add_user(database, 7000000002)
-    assert account_of(database, 7000000002)[0] not in (tg_id, web_id)
+    assert account_of(database, 7000000002)[0] not in (canonical, alias)
+    assert alias_row(database, alias) == [None, canonical, 7000000001]
 
 
 def test_telegram_only_user_is_not_linked_but_has_an_id(ai, database):
@@ -360,21 +363,30 @@ def test_telegram_only_user_is_not_linked_but_has_an_id(ai, database):
     assert exc.value.code == "telegram_not_linked"
 
 
-def test_telegram_user_with_a_website_login_conflicts_with_another_website_account(ai, database):
+def test_existing_link_cannot_be_taken_over_by_another_website_account(ai, database, monkeypatch):
     add_user(database, 7000000001)
     first, _ = new_website_account(database, ai, "zed@test.com")
-    second, _ = new_website_account(database, ai, "amy@test.com")
-    ai._do_merge("pglite://test", first, 7000000001, None, None, False)
-    assert ai.preview_merge("pglite://test", second, 7000000001)["status"] == "conflict"
-    with pytest.raises(ai.AccountError) as exc:
-        ai._do_merge("pglite://test", second, 7000000001, None, None, False)
-    assert exc.value.code == "telegram_already_linked"
+    second, storage = new_website_account(database, ai, "amy@test.com")
+    canonical, _ = historical_link(database, first, 7000000001)
+    no_email(monkeypatch, ai)
+    with pytest.raises(ai.AccountError, match="email_already_set"):
+        ai.set_email_for_account("pglite://test", canonical, "amy@test.com", "correcthorsebattery")
+    assert ai.login_via_telegram_widget("pglite://test", 7000000001) == canonical
+    assert alias_row(database, second) == [storage, None, None]
+    assert q(database, "SELECT account_id FROM account_emails WHERE email='amy@test.com'") == [[second]]
 
 
-def test_deleting_unlinked_website_account_creates_nothing(ai, database, monkeypatch):
-    web_account, _ = new_website_account(database, ai, "zed@test.com")
-    confirmed_delete(ai, web_account, monkeypatch)
-    assert q(database, "SELECT COUNT(*) FROM sylvex_accounts")[0][0] == 0
+def test_deleting_unlinked_website_account_queues_full_erasure(ai, database, monkeypatch, erasure_ready):
+    web_account, storage = new_website_account(database, ai, "zed@test.com")
+    other, _ = new_website_account(database, ai, "other@test.com")
+    receipt = confirmed_delete(ai, web_account, monkeypatch)
+    assert receipt["accepted"] and not receipt["complete"] and receipt["state"] == "queued"
+    assert q(database, "SELECT account_id,subject_key,state FROM sylvex_erasure_requests") == [[web_account, storage, "queued"]]
+    assert erasure_ready.pending_account("pglite://test", web_account)
+    assert ai.get_account_summary("pglite://test", web_account) is None
+    assert not erasure_ready.pending_account("pglite://test", other)
+    assert q(database, "SELECT COUNT(*) FROM account_emails") == [[2]]
+    assert q(database, "SELECT session_generation FROM sylvex_accounts WHERE account_id=%s", (web_account,)) == [[1]]
 
 
 def test_backfilled_accounts_are_dated_from_the_users_first_seen_time(database):
@@ -386,7 +398,8 @@ def test_backfilled_accounts_are_dated_from_the_users_first_seen_time(database):
                 "(7000000001, 'old', '2024-02-03 04:05:06'), (7000000002, 'odd', 'not a date')")
     conn.commit()
     ai.ensure_account_tables("pglite://test")
-    ai.backfill_telegram_accounts(database.connect().cursor())
+    with database.connect() as conn:
+        ai.backfill_telegram_accounts(conn.cursor())
     rows = dict(q(database, "SELECT active_telegram_id, created_at::date::text FROM sylvex_accounts"))
     assert rows[7000000001] == "2024-02-03"
     assert rows[7000000002] is not None  # unreadable -> backfill time, never an error
@@ -405,7 +418,7 @@ def people(ai, database):
     set_created(database, merged_canonical, "2024-01-01 00:00:00")
     merged_web, merged_storage = new_website_account(database, ai, "merged@test.com")
     # Telegram account is older: it keeps its ID, the website ID is retired.
-    ai._do_merge("pglite://test", merged_web, 7000000002, None, None, False)
+    historical_link(database, merged_web, 7000000002)
     q(database, "CREATE TABLE purchases (id SERIAL PRIMARY KEY, telegram_id BIGINT, provider TEXT, credits INTEGER, "
                 "amount INTEGER, currency TEXT, payload TEXT, charge_id TEXT UNIQUE, status TEXT, created_at TIMESTAMP DEFAULT NOW())")
     q(database, "INSERT INTO purchases (telegram_id, provider, credits, amount, currency, charge_id, status) VALUES "
@@ -691,60 +704,48 @@ async def _web_call(main, method, path, cookie, body=None):
 
 
 @pytest.mark.asyncio
-async def test_merge_reissues_the_website_session_for_the_surviving_older_account(web, ai, database):
-    from services.security import create_web_session_token, verify_web_session_token
-    add_user(database, 7000000001)
-    tg_id = account_of(database, 7000000001)[0]
-    set_created(database, tg_id, "2024-01-01 00:00:00")
-    web_id, _ = new_website_account(database, ai, "zed@test.com")
-    old_cookie = create_web_session_token(web_id, 0)
-
-    r = await _web_call(web, "POST", "/api/web/account/telegram/confirm", old_cookie, _signed_widget(7000000001))
-    assert r.status_code == 200, r.text
-    body = r.json()
-    assert body["merge_result"]["sylvex_user_id"] == str(tg_id)
-    assert body["merge_result"]["retired_sylvex_user_id"] == str(web_id)
-    assert body["authenticated"] is True and body["sylvex_user_id"] == tg_id
-    assert body["email"] == "zed@test.com" and body["telegram_connected"] is True
-
-    # The browser now holds a session for the surviving canonical account...
-    new_cookie = r.cookies.get("sylvex_web_session")
-    assert new_cookie and new_cookie != old_cookie
-    assert verify_web_session_token(new_cookie) == (tg_id, 0)
-    me = await _web_call(web, "GET", "/api/web/session/me", new_cookie)
-    assert me.json()["authenticated"] is True and me.json()["sylvex_user_id"] == tg_id
-
-    # ...and the retired account's old session no longer works anywhere.
-    stale = await _web_call(web, "GET", "/api/web/session/me", old_cookie)
-    assert stale.json() == {"authenticated": False}
-
-
-@pytest.mark.asyncio
-async def test_merge_keeps_the_website_session_when_the_website_account_survives(web, ai, database):
+@pytest.mark.parametrize("telegram_is_older", [True, False])
+async def test_existing_link_still_signs_in_on_both_platforms(web, ai, database, telegram_is_older):
     from services.security import create_web_session_token
+    add_user(database, 7000000001, balance=23)
     web_id, _ = new_website_account(database, ai, "zed@test.com")
-    set_created(database, web_id, "2024-01-01 00:00:00")
-    add_user(database, 7000000001)
-    cookie = create_web_session_token(web_id, 0)
-
-    r = await _web_call(web, "POST", "/api/web/account/telegram/confirm", cookie, _signed_widget(7000000001))
-    assert r.status_code == 200, r.text
-    assert r.json()["merge_result"]["sylvex_user_id"] == str(web_id)
-    assert r.json()["sylvex_user_id"] == web_id
-    assert r.cookies.get("sylvex_web_session") is None  # nothing to re-issue
+    canonical, alias = historical_link(database, web_id, 7000000001, telegram_is_older=telegram_is_older)
+    cookie = create_web_session_token(canonical, 0)
     me = await _web_call(web, "GET", "/api/web/session/me", cookie)
-    assert me.json()["authenticated"] is True and me.json()["sylvex_user_id"] == web_id
+    assert me.json()["authenticated"] and me.json()["sylvex_user_id"] == canonical
+    signed_in = await _web_call(web, "POST", "/api/web/auth/telegram", cookie, _signed_widget(7000000001))
+    assert signed_in.status_code == 200 and signed_in.json()["sylvex_user_id"] == canonical
+    assert signed_in.cookies.get("sylvex_web_session")
+    stale = await _web_call(web, "GET", "/api/web/session/me", create_web_session_token(alias, 0))
+    assert stale.json() == {"authenticated": False}
+    assert q(database, "SELECT balance FROM users WHERE telegram_id=7000000001") == [[23]]
 
 
 @pytest.mark.asyncio
-async def test_merge_with_a_forged_widget_signature_changes_nothing(web, ai, database):
+@pytest.mark.parametrize("path", [
+    "/api/web/account/telegram/preview", "/api/web/account/telegram/confirm",
+    "/api/account/link/request-code", "/api/account/link/preview", "/api/account/link/confirm",
+])
+async def test_removed_merge_routes_cannot_change_accounts(web, ai, database, path):
     from services.security import create_web_session_token
-    add_user(database, 7000000001)
-    web_id, _ = new_website_account(database, ai, "zed@test.com")
-    payload = _signed_widget(7000000001)
-    payload["hash"] = "0" * 64
-    r = await _web_call(web, "POST", "/api/web/account/telegram/confirm", create_web_session_token(web_id, 0), payload)
-    assert r.status_code in (401, 403)
-    assert r.cookies.get("sylvex_web_session") is None
-    assert account_of(database, 7000000001)[1] == "telegram"
-    assert alias_row(database, web_id)[1] is None
+    add_user(database, 7000000001, balance=10)
+    web_id, storage = new_website_account(database, ai, "zed@test.com")
+    before = q(database, "SELECT * FROM sylvex_accounts ORDER BY account_id")
+    assert path not in {getattr(route, "path", None) for route in web.app.routes}
+    for signature in (_signed_widget(7000000001), {**_signed_widget(7000000001), "hash": "0" * 64}):
+        payload = {**signature, "email": "zed@test.com", "code": "123456", "telegram_id": 7000000001}
+        response = await _web_call(web, "POST", path, create_web_session_token(web_id, 0), payload)
+        assert response.status_code in (401, 403, 404, 405)
+        assert not response.cookies.get("sylvex_web_session")
+    assert q(database, "SELECT * FROM sylvex_accounts ORDER BY account_id") == before
+    assert q(database, "SELECT balance FROM users WHERE telegram_id=7000000001") == [[10]]
+    assert q(database, "SELECT account_id FROM account_emails") == [[web_id]]
+
+
+def test_merge_execution_and_code_issuance_are_absent(ai):
+    from services import account_email
+    for name in ("_do_merge", "_merge_plan", "_retire_account", "_consolidate_business_data",
+                 "preview_merge", "confirm_merge_via_widget", "confirm_merge_via_email_code",
+                 "request_email_link_code", "resolve_email_link_code", "_consume_email_link_code"):
+        assert not hasattr(ai, name), name
+    assert not hasattr(account_email, "send_merge_code_email")

@@ -25,7 +25,8 @@ def case(monkeypatch, tmp_path):
     dsn = os.environ.get("SYLVEX_TEST_DATABASE_URL", "")
     if not dsn:
         pytest.skip("Dedicated isolated PostgreSQL required for erasure SQL tests")
-    assert "@sx001c3-postgres:" in dsn and "/policy_erasure_test_" in dsn
+    from support.postgres_adapter import validate_test_database_url
+    validate_test_database_url(dsn)
     schema = "erasure_case_" + uuid4().hex
     with psycopg2.connect(dsn) as conn:
         with conn.cursor() as cur:

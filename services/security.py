@@ -67,7 +67,6 @@ PUBLIC_POSTS = frozenset({
  '/api/web/account/password/change', '/api/web/account/email/set', '/api/web/account/delete',
  '/api/web/account/delete/start', '/api/web/account/delete/verify',
  '/api/web/account/profile',
- '/api/web/account/telegram/preview', '/api/web/account/telegram/confirm',
  # Usage analytics from the apps: ids and counts only, guests included
  # (services/usage_analytics.py).
  '/api/public/analytics/events',

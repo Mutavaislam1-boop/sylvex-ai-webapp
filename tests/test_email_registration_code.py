@@ -25,9 +25,12 @@ PASSWORD = "correct horse battery"
 
 @pytest.fixture
 def env(monkeypatch):
-    if not _pglite_available():
-        pytest.skip("Set SYLVEX_TEST_NODE and SYLVEX_PGLITE_MODULE to run real-SQL tests")
-    from pglite_adapter import Database
+    if os.getenv("SYLVEX_TEST_DATABASE_URL"):
+        from postgres_adapter import Database
+    elif _pglite_available():
+        from pglite_adapter import Database
+    else:
+        pytest.skip("Configure disposable PostgreSQL or PGlite for real-SQL tests")
     from services import account_identity as ai
     from services import login_rate_limit as rl
 
@@ -53,7 +56,7 @@ def _query(database, sql, params=()):
     with database.connect() as conn:
         with conn.cursor() as cur:
             cur.execute(sql, params)
-            return cur.fetchall() if sql.lstrip().upper().startswith("SELECT") else None
+            return [list(row) for row in cur.fetchall()] if sql.lstrip().upper().startswith("SELECT") else None
 
 
 def _age(database, email, seconds, *columns):

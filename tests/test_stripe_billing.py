@@ -202,15 +202,12 @@ def test_custom_amount_boundaries(usd, ok):
 def db(monkeypatch):
     if not DATABASE:
         pytest.skip("Set SYLVEX_TEST_DATABASE_URL to a disposable PostgreSQL database")
-    import psycopg2
-
-    def connect():
-        return psycopg2.connect(DATABASE)
+    from support.postgres_adapter import Database
+    database = Database()
+    connect = database.connect
 
     conn = connect()
     with conn.cursor() as cur:
-        cur.execute("DROP TABLE IF EXISTS user_credit_wallets, payment_inbox, payment_reconcile_state, subscription_events, subscription_agreements, subscription_payments, shop_orders, purchases, subscriptions, users, stripe_catalog, stripe_customers, "
-                    "stripe_subscriptions, stripe_events CASCADE")
         cur.execute("CREATE TABLE users (telegram_id BIGINT PRIMARY KEY, first_name TEXT, balance INTEGER DEFAULT 0, subscription TEXT DEFAULT 'free')")
         cur.execute("""CREATE TABLE purchases (id SERIAL PRIMARY KEY, telegram_id BIGINT NOT NULL, provider TEXT NOT NULL, credits INTEGER DEFAULT 0,
                        amount INTEGER DEFAULT 0, currency TEXT DEFAULT 'USD', payload TEXT, charge_id TEXT UNIQUE, status TEXT DEFAULT 'completed',
@@ -233,7 +230,10 @@ def db(monkeypatch):
         finally:
             c.close()
 
-    return type("DB", (), {"connect": staticmethod(connect), "query": staticmethod(query)})
+    from psycopg2.extensions import make_dsn
+    yield type("DB", (), {"connect": staticmethod(connect), "query": staticmethod(query),
+                          "database_url": make_dsn(database.url, dbname=database.name)})
+    database.close()
 
 
 def balance(db, uid=UID):
@@ -634,7 +634,7 @@ def test_sync_script_is_idempotent_and_saves_the_mapping(db, monkeypatch, capsys
     real_client = sb.StripeClient
     monkeypatch.setattr(script.stripe_billing, "StripeClient", lambda key: real_client(key, session=fake))
     monkeypatch.setenv("STRIPE_SECRET_KEY", KEY)
-    monkeypatch.setenv("DATABASE_URL", DATABASE)
+    monkeypatch.setenv("DATABASE_URL", db.database_url)
     monkeypatch.delenv("DATABASE_PUBLIC_URL", raising=False)
     output = tmp_path / "ids.json"
     assert script.main(["--output", str(output)]) == 0
@@ -650,20 +650,15 @@ def test_sync_script_is_idempotent_and_saves_the_mapping(db, monkeypatch, capsys
     assert script.main([]) == 2
 
 
-def test_account_merge_moves_stripe_links_without_conflicts(db):
-    # account_identity's merge runs this UPDATE for every telegram_id column.
+def test_independent_accounts_keep_their_own_stripe_links(db):
     sb.save_customer(db.connect, UID, "cus_web", False)
     sb.save_customer(db.connect, OTHER, "cus_tg", False)
-    sb.upsert_subscription(db.connect, "sub_m", UID, "pro_month", None, "cus_web", "active")
-    conn = db.connect()
-    with conn.cursor() as cur:
-        for table in ("stripe_customers", "stripe_subscriptions"):
-            cur.execute(f"UPDATE {table} SET telegram_id = %s WHERE telegram_id = %s", (OTHER, UID))
-    conn.commit()
-    conn.close()
-    assert sb.get_subscription(db.connect, "sub_m")["telegram_id"] == OTHER
-    assert sb.get_customer(db.connect, OTHER, False) in {"cus_web", "cus_tg"}
-    assert sb.get_customer(db.connect, UID, False) is None
+    sb.upsert_subscription(db.connect, "sub_web", UID, "pro_month", None, "cus_web", "active")
+    sb.upsert_subscription(db.connect, "sub_tg", OTHER, "pro_year", None, "cus_tg", "active")
+    assert sb.get_customer(db.connect, UID, False) == "cus_web"
+    assert sb.get_customer(db.connect, OTHER, False) == "cus_tg"
+    assert sb.get_subscription(db.connect, "sub_web")["telegram_id"] == UID
+    assert sb.get_subscription(db.connect, "sub_tg")["telegram_id"] == OTHER
 
 
 def test_test_mode_only_refuses_a_live_key(app, monkeypatch):

@@ -1597,16 +1597,20 @@ function getVideoModelCapabilities(modelId) {
 
 // Explicit notice for reference inputs videoOptionsPayload() did not send
 // because the selected model's adapter cannot use them.
+function formatT(key, vars) {
+  return String(t(key)).replace(/\{(\w+)\}/g, (match, name) => (vars && name in vars ? String(vars[name]) : match));
+}
+
 function videoDroppedReferenceNotice(dropped) {
   const labels = {
-    reference_images: 'загруженные референс-фото',
-    character_images: 'фото персонажа',
-    object_images: 'фото объекта',
-    video: 'референс-видео',
+    reference_images: t('video_ref_dropped_uploads'),
+    character_images: t('video_ref_dropped_character'),
+    object_images: t('video_ref_dropped_object'),
+    video: t('video_ref_dropped_video'),
   };
   const names = (dropped || []).map((key) => labels[key]).filter(Boolean);
   if (!names.length) return '';
-  return 'Выбранная модель не принимает: ' + names.join(', ') + '. Они не будут отправлены; персонаж и объект учитываются по описанию.';
+  return formatT('video_ref_dropped_notice', { inputs: names.join(', ') });
 }
 
 function isGrokImageModel(modelId) {
@@ -20608,20 +20612,20 @@ function closeUploadPanel(e) {
     const minSeconds = typeof limits.video_min_seconds === 'number' ? limits.video_min_seconds : null;
     const maxSeconds = typeof limits.video_max_seconds === 'number' ? limits.video_max_seconds : null;
     if (duration && ((minSeconds !== null && duration < minSeconds) || (maxSeconds !== null && duration > maxSeconds))) {
-      return 'Для ' + label + ' выберите видео ' + (minSeconds !== null ? minSeconds : 0) + '–' + maxSeconds + ' секунд';
+      return formatT('video_ref_limit_duration', { model: label, min: minSeconds !== null ? minSeconds : 0, max: maxSeconds });
     }
     const minPx = typeof limits.video_min_px === 'number' ? limits.video_min_px : null;
     const maxPx = typeof limits.video_max_px === 'number' ? limits.video_max_px : null;
     const outOfRange = (v) => v && ((minPx !== null && v < minPx) || (maxPx !== null && v > maxPx));
     if (outOfRange(width) || outOfRange(height)) {
-      return 'Для ' + label + ' размер видео должен быть от ' + (minPx || 0) + ' до ' + maxPx + ' px по ширине и высоте';
+      return formatT('video_ref_limit_px', { model: label, min: minPx || 0, max: maxPx });
     }
     if (width && height) {
       const ratio = width / height;
       if ((typeof limits.video_max_area === 'number' && width * height > limits.video_max_area)
         || (typeof limits.video_min_ratio === 'number' && ratio < limits.video_min_ratio)
         || (typeof limits.video_max_ratio === 'number' && ratio > limits.video_max_ratio)) {
-        return 'Для ' + label + ' выберите видео с ratio от ' + limits.video_min_ratio + ' до ' + limits.video_max_ratio + ' и площадью кадра до ' + limits.video_max_area + ' px';
+        return formatT('video_ref_limit_ratio', { model: label, min: limits.video_min_ratio, max: limits.video_max_ratio, area: limits.video_max_area });
       }
     }
     return '';

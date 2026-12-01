@@ -1,5 +1,5 @@
 """Transactional email for SYLVEX website accounts (verification, password
-reset, Telegram <-> website merge codes) via the Resend HTTPS Email API.
+reset and registration codes) via the Resend HTTPS Email API.
 
 Railway's outbound SMTP is blocked/unreliable depending on plan (this is
 what SMTP's own connection attempts were timing out on before), so this
@@ -8,7 +8,7 @@ Authorization: Bearer RESEND_API_KEY. No new dependency - `requests` is
 already used elsewhere in this codebase (main.py).
 
 Gated entirely by env vars: with RESEND_API_KEY unset it safely no-ops
-(logs to stdout) instead of raising, so registration/login/merge never
+(logs to stdout) instead of raising, so registration/login never
 fail just because mail delivery isn't configured yet - the token still
 works via the verify/reset link itself once printed or delivered. A send
 failure (HTTP error or network exception) is caught and logged the same
@@ -113,7 +113,7 @@ def _html_wrapper(
 def _send(to_addr: str, subject: str, text_body: str, html_body: str | None = None) -> bool:
     config = _resend_config()
     if not config:
-        # Unconfigured: never block registration/reset/merge on missing mail setup.
+        # Unconfigured: never block registration/reset on missing mail setup.
         print(f"ACCOUNT EMAIL (Resend not configured, not sent): to={to_addr!r} subject={subject!r}")
         return False
     payload = {
@@ -196,18 +196,6 @@ def send_verification_email(to_addr: str, token: str) -> bool:
         cta_text=text("email.confirm_heading"), cta_url=link, footer_note=footer, language=language,
     )
     return _send(to_addr,text("email.confirm_subject"),body+"\n\n"+link+"\n\n"+footer,html_body)
-
-
-def send_merge_code_email(to_addr: str, code: str) -> bool:
-    language, text = _email_copy(to_addr)
-    body = text("email.connect_body")
-    footer = text("email.connect_footer")
-    html_body = _html_wrapper(
-        preheader=text("email.code_preview",code=code), heading=text("email.connect_heading"),
-        body_html='<p style="margin:0 0 18px">'+html.escape(body)+'</p>'+_code_box(code),
-        footer_note=footer, language=language,
-    )
-    return _send(to_addr,text("email.connect_subject"),body+"\n\n"+str(code)+"\n\n"+footer,html_body)
 
 
 def send_registration_code_email(to_addr: str, code: str) -> bool:

@@ -37,7 +37,7 @@ def _pglite_available():
 
 
 pytestmark_pglite = pytest.mark.skipif(
-    not _pglite_available(),
+    not (os.getenv("SYLVEX_TEST_DATABASE_URL") or _pglite_available()),
     reason="Set SYLVEX_TEST_NODE and SYLVEX_PGLITE_MODULE to run real-SQL tests",
 )
 
@@ -48,7 +48,10 @@ pytestmark_pglite = pytest.mark.skipif(
 
 @pytest.fixture
 def quota_db(monkeypatch):
-    from pglite_adapter import Database
+    if os.getenv("SYLVEX_TEST_DATABASE_URL"):
+        from postgres_adapter import Database
+    else:
+        from pglite_adapter import Database
     from services import request_limits as rl
 
     database = Database()
@@ -142,23 +145,10 @@ def test_f_window_resets_after_the_minute_elapses(quota_db, monkeypatch):
 
 
 @pytestmark_pglite
-def test_g_canonical_account_resolution_shares_quota_across_linked_identities(quota_db):
-    # Regression for the architecture fix: the limiter must key on the
-    # canonical sylvex_accounts.account_id ("SYLVEX ID"), not on whatever
-    # raw telegram_id-shaped value a given login happens to present, so
-    # every login method linked to one SYLVEX account shares one quota.
-    #
-    # This exercises the exact scenario that raw-telegram_id keying gets
-    # wrong: before a Telegram merge, a website account's only business
-    # identity is its own hidden storage id (S); sylvex_accounts maps
-    # account_id -> active_telegram_id = S. Once the real Telegram identity
-    # (T) merges into it (services.account_identity._do_merge),
-    # active_telegram_id is repointed from S to T, but account_id - the
-    # actual canonical identity - never changes. Calls made under the
-    # website identity (S, pre-merge) and under the Telegram identity (T,
-    # post-merge) are two different *linked* login identities for the same
-    # account and must consume one continuous quota bucket, not two
-    # separate ones keyed on the raw ids that happened to be presented.
+def test_g_canonical_account_resolution_shares_quota_across_existing_logins(quota_db, monkeypatch):
+    # An already-linked historical identity is one account on both
+    # platforms. Website session resolution and Telegram authentication
+    # must charge the same canonical quota without any merge operation.
     database, rl = quota_db
     account_id, storage_id, real_telegram_id = 20001, 900000000001, 555666777
     with database.connect() as conn:
@@ -169,29 +159,21 @@ def test_g_canonical_account_resolution_shares_quota_across_linked_identities(qu
             )
             cur.execute(
                 "INSERT INTO sylvex_accounts (account_id, active_telegram_id) VALUES (%s, %s)",
-                (account_id, storage_id),
+                (account_id, real_telegram_id),
             )
 
-    # Website identity usage, pre-merge: raw id presented is the hidden
-    # storage id, which must resolve to account_id.
-    rl.check_object_creation_quota(storage_id)
-    rl.check_object_creation_quota(storage_id)
-
-    # The merge: active_telegram_id repoints from the storage id to the
-    # real Telegram id; account_id itself is never reassigned.
-    with database.connect() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "UPDATE sylvex_accounts SET active_telegram_id = %s WHERE account_id = %s",
-                (real_telegram_id, account_id),
-            )
+    import db_pool
+    from services import security
+    monkeypatch.setattr(db_pool, "db_connect", lambda *a, **k: database.connect())
+    monkeypatch.setattr(security, "_web_uid_cache", {})
+    website_user = security.resolve_web_session_uid(account_id)
+    assert website_user == real_telegram_id
+    rl.check_object_creation_quota(website_user)
+    rl.check_object_creation_quota(website_user)
 
     from services.security import SecurityError
 
-    # Telegram identity usage, post-merge: raw id presented is now the real
-    # telegram_id, which must resolve to the SAME account_id bucket -
-    # continuing the count the website identity already accrued, not
-    # starting a fresh one.
+    # Telegram consumes the same existing quota as the website session.
     rl.check_object_creation_quota(real_telegram_id)  # 3rd hit in the shared bucket (limit is 3)
     with pytest.raises(SecurityError) as exc_info:
         rl.check_object_creation_quota(real_telegram_id)  # 4th hit exceeds the shared limit
