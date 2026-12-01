@@ -75,6 +75,15 @@ def sign_media_url(value):
  return f'{base}/api/public/storage/{quote(key,safe="/")}?' + urlencode({'media_exp':exp,'media_sig':sig})
 
 MEDIA_FIELDS = frozenset({'url','image_url','video_url','audio_url','music_url','file_url','document_url','media_url','thumbnail_url','thumb_url','full_url','result_url','song_url','avatar_url','custom_avatar_url','photo_url','preview_url','preview_video','reference_video','images','videos','audios','audio_urls','thumbnails','files','src','avatar_path'})
+# Owned Pro Studio resources use these camelCase fields. Refresh their
+# stored capabilities on authenticated reads just like the snake_case URLs.
+MEDIA_FIELDS |= frozenset({'previewUrl','avatarUrl','primaryReferenceUrl','referenceImages','sourceImages'})
+# History galleries, saved results and reusable references carry these arrays
+# alongside their singular URLs. Every alias must get the same fresh token.
+MEDIA_FIELDS |= frozenset({'media_urls','image_urls','result_images','result_thumbnails',
+                          'referenceImageUrls','referenceImageUrl','reference_images',
+                          'input_images','characterReferences','objectReferences',
+                          'videoReferences','videoReferenceUrl'})
 
 def sign_response_media(value, field='', _cache=None):
  if _cache is None:_cache={}

@@ -162,7 +162,8 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(price['additions_credits'],1)
 
     def test_full_settled_price_is_preserved_in_result_and_metadata(self):
-        api = functions('main.py', {'build_completed_job_result'}, generation_result_urls=lambda result, mode: result.get('videos') or [])
+        api = functions('main.py', {'build_completed_job_result', 'normalize_completed_text_storage', 'completed_text_result'},
+                        generation_result_urls=lambda result, mode: result.get('videos') or [])
         result = api.build_completed_job_result({'ok':True,'videos':['synthetic'],'cost_credits':190,'generation_cost':'190 ⚡','metadata':{'cost_credits':189}}, 'video')
         self.assertEqual(result['cost_credits'], 190)
         self.assertEqual(result['metadata']['cost_credits'], 190)

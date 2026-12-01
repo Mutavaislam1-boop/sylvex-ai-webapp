@@ -5888,6 +5888,12 @@ def update_prostudio_generation_job(job_id: str, status: str, result: Optional[d
         if current[0] in {"completed", "failed"} and status != current[0]:
             conn.rollback()
             return False
+        if current[0] == "failed" and status == "failed":
+            # A duplicate failure must preserve the original error and any
+            # late-result watch/claim. Replacing it loses an accepted task
+            # that still owes the user a result after its earlier refund.
+            conn.rollback()
+            return True
         if current[0] == "completed" and status == "completed":
             # History finishes independently of R2/thumbnail tasks. Its stale
             # provider URLs must never replace media those tasks committed.
@@ -18216,7 +18222,9 @@ async def _assistant_resolve_attachments(connect, telegram_id: int, attachment_i
         record = await asyncio.to_thread(assistant_store.get_attachment, connect, attachment_id, telegram_id)
         if not record:
             return None
-        resolved.append(record)
+        # The owned attachment row authorizes renewal; cached history URLs
+        # can have expired since registration, before this provider request.
+        resolved.append(dict(record, url=media_sign_url(record.get("url") or "")))
     return resolved
 
 
@@ -18729,7 +18737,7 @@ async def web_assistant_attachment_from_history(request: Request):
             cursor = conn.cursor()
             cursor.execute(
                 "SELECT image_url, images_json, video_url, videos_json, audio_url, audios_json, "
-                "metadata_json, prompt FROM prostudio_messages WHERE id = %s AND telegram_id = %s",
+                "metadata_json, prompt, response_json FROM prostudio_messages WHERE id = %s AND telegram_id = %s",
                 (history_message_id, telegram_id),
             )
             row = cursor.fetchone()
@@ -18740,17 +18748,24 @@ async def web_assistant_attachment_from_history(request: Request):
     if not row:
         return JSONResponse({"ok": False, "error": "history_item_not_found"}, status_code=404)
 
-    image_url, images_json, video_url, videos_json, audio_url, audios_json, metadata_json, prompt = row
+    image_url, images_json, video_url, videos_json, audio_url, audios_json, metadata_json, prompt, response_json = row
     images = _json_list(images_json) or ([image_url] if image_url else [])
     videos = _json_list(videos_json) or ([video_url] if video_url else [])
     audios = _json_list(audios_json) or ([audio_url] if audio_url else [])
+    metadata = _json_obj(metadata_json)
+    stored = await asyncio.to_thread(_load_history_stored_media, telegram_id, [(metadata_json, response_json)], 0, 1)
+    committed = stored.get(history_generation_id(metadata, _json_obj(response_json)))
+    if committed:
+        media = overlay_stored_history_media({'images': images, 'videos': videos, 'audios': audios}, committed)
+        images, videos, audios = media.get('images') or images, media.get('videos') or videos, media.get('audios') or audios
     media_url = videos[0] if videos else (audios[0] if audios else (images[0] if images else ""))
     if not media_url:
         return JSONResponse({"ok": False, "error": "history_item_has_no_media"}, status_code=400)
 
+    # Only reached after the owner-filtered history lookup above.
+    media_url = media_sign_url(media_url)
     kind = "video" if videos else "music" if audios else "image" if images else "document"
     mime = {"video": "video/mp4", "music": "audio/mpeg", "image": "image/png"}.get(kind, "text/plain")
-    metadata = _json_obj(metadata_json)
     name = str(metadata.get("title") or prompt or "SYLVEX item")[:200]
 
     connect = _assistant_connect()

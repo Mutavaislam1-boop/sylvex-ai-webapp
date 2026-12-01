@@ -22699,6 +22699,25 @@ function generationReferenceType(reference) {
   return value ? 'url' : 'unknown';
 }
 
+function generationReferenceDiagnostics(value) {
+  const flags = {has_data_url:false, has_blob:false, has_base64:false};
+  const visit = (item) => {
+    if (typeof Blob !== 'undefined' && item instanceof Blob) { flags.has_blob = true; return; }
+    if (typeof item === 'string') {
+      // Inspect the value itself. A legitimate URL can contain two SHA-256
+      // path segments separated by '/', which also looks like base64 when
+      // searched inside serialized JSON.
+      const type = generationReferenceType(item.trim());
+      if (type === 'data_url') flags.has_data_url = true;
+      if (type === 'blob') flags.has_blob = true;
+      if (type === 'base64') flags.has_base64 = true;
+    } else if (Array.isArray(item)) item.forEach(visit);
+    else if (item && typeof item === 'object') Object.values(item).forEach(visit);
+  };
+  visit(value);
+  return flags;
+}
+
 async function normalizeGenerationImageReference(reference, source) {
   if (!reference) return null;
   let uploadFile = null;
@@ -22845,7 +22864,7 @@ async function buildGenerationRequest(state) {
       imageOptions.images,
       safeAttachment,
     ];
-    const serializedReferences = JSON.stringify(referenceValues);
+    const diagnostics = generationReferenceDiagnostics(referenceValues);
     const referenceMetadata = normalizedReferences.map((item) => ({
       source: item.source,
       type: item.originalType || generationReferenceType(item.url),
@@ -22863,15 +22882,15 @@ async function buildGenerationRequest(state) {
       object_reference_count: imageOptions.objectReferences.length,
       reference_types: referenceMetadata,
       request_body_bytes: new Blob([serialized]).size,
-      has_data_url: /data:/i.test(serializedReferences),
-      has_blob: /blob:/i.test(serializedReferences) || (typeof Blob !== 'undefined' && safeAttachment instanceof Blob),
-      has_base64: /(?:base64,|[A-Za-z0-9+/]{128,}={0,2})/.test(serializedReferences),
+      has_data_url: diagnostics.has_data_url,
+      has_blob: diagnostics.has_blob,
+      has_base64: diagnostics.has_base64,
     });
     console.info('USER_IMAGE_REFERENCE_COUNT', {
       client_request_id: payload.client_request_id,
       count: imageOptions.referenceImageUrls.length,
     });
-    if (/data:/i.test(serializedReferences) || /blob:/i.test(serializedReferences) || /(?:base64,|[A-Za-z0-9+/]{128,}={0,2})/.test(serializedReferences)) {
+    if (diagnostics.has_data_url || diagnostics.has_blob || diagnostics.has_base64) {
       throw new Error('Не удалось подготовить изображения для безопасной отправки');
     }
   }
@@ -27437,13 +27456,13 @@ async function waitGenerationJob(jobId, options) {
       fab.style.top = Math.max(75,Math.min(innerHeight-size-85,Number(y)||innerHeight*.58))+'px';
     };
     place(saved?.side || (Math.random()>.5?'right':'left'),saved?.y || (90+Math.random()*Math.max(80,innerHeight-250)));
-    let dragging=false,moved=false,suppressClick=false;
+    let dragging=false,moved=false,suppressClick=false,startX=0,startY=0;
     fab.addEventListener('click',(event)=>{if(!suppressClick)return;suppressClick=false;event.preventDefault();event.stopImmediatePropagation()},true);
     const stopPageGesture=(event)=>{if(dragging){event.preventDefault();event.stopPropagation()}};
     fab.addEventListener('touchmove',stopPageGesture,{passive:false});
-    fab.addEventListener('pointerdown',(event)=>{event.preventDefault();event.stopPropagation();dragging=true;moved=false;document.documentElement.classList.add('ai-assistant-dragging');fab.classList.add('is-dragging');fab.setPointerCapture(event.pointerId);S.tg?.disableVerticalSwipes?.()});
-    fab.addEventListener('pointermove',(event)=>{if(!dragging)return;event.preventDefault();event.stopPropagation();moved=true;fab.style.left=Math.max(-half+4,Math.min(innerWidth-half-4,event.clientX-half))+'px';fab.style.top=Math.max(0,Math.min(innerHeight-size,event.clientY-half))+'px'});
-    const finishDrag=(event)=>{if(!dragging)return;dragging=false;document.documentElement.classList.remove('ai-assistant-dragging');fab.classList.remove('is-dragging');const side=event.clientX<innerWidth/2?'left':'right',y=parseFloat(fab.style.top)||100;place(side,y);localStorage.setItem('sylvex-ai-assistant-position',JSON.stringify({side,y}));S.tg?.enableVerticalSwipes?.();if(moved){suppressClick=true;event.preventDefault();event.stopPropagation()}};
+    fab.addEventListener('pointerdown',(event)=>{event.preventDefault();event.stopPropagation();dragging=true;moved=false;suppressClick=false;startX=event.clientX;startY=event.clientY;document.documentElement.classList.add('ai-assistant-dragging');fab.classList.add('is-dragging');fab.setPointerCapture(event.pointerId);S.tg?.disableVerticalSwipes?.()});
+    fab.addEventListener('pointermove',(event)=>{if(!dragging)return;event.preventDefault();event.stopPropagation();if(!moved&&Math.hypot(event.clientX-startX,event.clientY-startY)<6)return;moved=true;fab.style.left=Math.max(-half+4,Math.min(innerWidth-half-4,event.clientX-half))+'px';fab.style.top=Math.max(0,Math.min(innerHeight-size,event.clientY-half))+'px'});
+    const finishDrag=(event)=>{if(!dragging)return;dragging=false;document.documentElement.classList.remove('ai-assistant-dragging');fab.classList.remove('is-dragging');const side=event.clientX<innerWidth/2?'left':'right',y=parseFloat(fab.style.top)||100;place(side,y);localStorage.setItem('sylvex-ai-assistant-position',JSON.stringify({side,y}));S.tg?.enableVerticalSwipes?.();if(moved&&event.type!=='pointercancel'){suppressClick=true;event.preventDefault();event.stopPropagation()}};
     fab.addEventListener('pointerup',finishDrag);
     fab.addEventListener('pointercancel',finishDrag);
     addEventListener('resize',()=>{const side=parseFloat(fab.style.left)<0?'left':'right';place(side,parseFloat(fab.style.top))});

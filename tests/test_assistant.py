@@ -21,6 +21,7 @@ import time
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -100,6 +101,13 @@ def env(monkeypatch):
     async def _noop_quota(*a, **k):
         return None
     monkeypatch.setattr(main, "check_request_quota", _noop_quota)
+
+    # These tests cover Assistant routing, streaming and attachment ownership.
+    # Transactional charging/refunds are exercised against real PostgreSQL in
+    # test_b15_completion_atomicity.py; no provider or payment is real here.
+    monkeypatch.setattr(main, "reserve_direct_text_generation", lambda *a, **k: "test-assistant-reservation")
+    monkeypatch.setattr(main, "charge_generation_balance", lambda *a, **k: {"charged": True})
+    monkeypatch.setattr(main, "release_direct_text_generation", lambda *a, **k: None)
 
     with database.connect() as conn:
         with conn.cursor() as cur:
@@ -184,7 +192,7 @@ def test_state_guest_reports_guide_mode(env):
 
 def test_state_free_user_reports_guide_mode(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900002)
     _set_subscriber(main, monkeypatch, active=False)
     result = _run(main.web_assistant_state(FakeRequest()))
@@ -195,7 +203,7 @@ def test_state_free_user_reports_guide_mode(env, monkeypatch):
 
 def test_state_subscriber_reports_ai_mode(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900003)
     _set_subscriber(main, monkeypatch, active=True)
     result = _run(main.web_assistant_state(FakeRequest()))
@@ -275,7 +283,7 @@ def test_unauthorized_conversation_access_rejected(env):
 
 def test_guide_message_for_guest_never_persists_and_never_calls_openai(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: None)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=None))
     result = _run(main.web_assistant_message(FakeRequest(payload={"content": "create a video"})))
     assert result["ok"] is True
     assert result["mode"] == "guide"
@@ -286,7 +294,7 @@ def test_guide_message_for_guest_never_persists_and_never_calls_openai(env, monk
 
 def test_guide_message_for_authenticated_free_user_persists(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900020)
     _set_subscriber(main, monkeypatch, active=False)
 
@@ -302,7 +310,7 @@ def test_guide_message_for_authenticated_free_user_persists(env, monkeypatch):
 
 def test_guide_message_idempotent_retry_does_not_duplicate(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900021)
     _set_subscriber(main, monkeypatch, active=False)
 
@@ -320,7 +328,7 @@ def test_guide_message_idempotent_retry_does_not_duplicate(env, monkeypatch):
 
 def test_free_user_attachment_never_reaches_openai(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900022)
     _set_subscriber(main, monkeypatch, active=False)
 
@@ -343,7 +351,7 @@ def test_free_user_attachment_never_reaches_openai(env, monkeypatch):
 
 def test_ai_message_streams_and_persists(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900030)
     _set_subscriber(main, monkeypatch, active=True)
 
@@ -373,7 +381,7 @@ def test_ai_message_streams_and_persists(env, monkeypatch):
 
 def test_ai_message_cancellation_via_stop(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900031)
     _set_subscriber(main, monkeypatch, active=True)
 
@@ -582,7 +590,7 @@ def test_realtime_session_authorizes_real_transport_with_subscription_scope(env,
 
 def test_many_guest_guide_messages_never_touch_provider_quota(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: None)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=None))
 
     calls = []
 
@@ -601,7 +609,7 @@ def test_many_guest_guide_messages_never_touch_provider_quota(env, monkeypatch):
 
 def test_subscriber_ai_message_checks_quota_exactly_once_with_real_uid(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900070)
     _set_subscriber(main, monkeypatch, active=True)
 
@@ -660,7 +668,7 @@ def test_message_with_valid_owned_attachment_is_used(env, monkeypatch):
     _set_subscriber(main, monkeypatch, active=True)
     file_record = _upload_fake_image(main, 900061)
 
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900061)
 
     captured = {}
@@ -688,7 +696,7 @@ def test_message_with_another_users_attachment_rejected(env, monkeypatch):
     _set_subscriber(main, monkeypatch, active=True)
     owner_file = _upload_fake_image(main, 900062)
 
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900063)  # a different account
 
     def _explode(*a, **k):
@@ -704,7 +712,7 @@ def test_message_with_another_users_attachment_rejected(env, monkeypatch):
 
 def test_message_with_nonexistent_attachment_rejected(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900064)
     _set_subscriber(main, monkeypatch, active=True)
 
@@ -721,7 +729,7 @@ def test_message_with_nonexistent_attachment_rejected(env, monkeypatch):
 
 def test_arbitrary_url_in_request_body_never_fetched(env, monkeypatch):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900065)
     _set_subscriber(main, monkeypatch, active=True)
 
@@ -751,7 +759,7 @@ def test_free_user_with_stale_attachment_id_never_reaches_openai(env, monkeypatc
     _set_subscriber(main, monkeypatch, active=True)
     file_record = _upload_fake_image(main, 900066)  # uploaded while still subscribed
 
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900066)
     _set_subscriber(main, monkeypatch, active=False)  # subscription has since lapsed
 
@@ -770,16 +778,25 @@ def test_free_user_with_stale_attachment_id_never_reaches_openai(env, monkeypatc
 # never trusts a media URL from the request body.
 # ---------------------------------------------------------------------------
 
-def test_history_attachment_registers_owned_item(env, monkeypatch):
+@pytest.mark.parametrize('expired', [False, True])
+def test_history_attachment_registers_owned_item(env, monkeypatch, expired):
     main, _ = env
-    monkeypatch.setattr(main, "_web_session_account_id", lambda request: 42)
+    from services import media_access, storage
+    monkeypatch.setenv('WEBAPP_URL', 'https://api.test')
+    monkeypatch.setenv('BOT_TOKEN', 'synthetic-test-bot')
+    monkeypatch.setattr(storage, 'presigned_get_url', lambda *a, **k: '')
+    history_url = ('https://api.test/api/public/storage/generated/images/history.png?media_exp=1&media_sig=expired'
+                   if expired else 'https://cdn.example.com/history-image.png')
+    monkeypatch.setattr(main, "_web_session_account_id", AsyncMock(return_value=42))
     monkeypatch.setattr(main, "resolve_web_session_uid", lambda account_id: 900080)
     _set_subscriber(main, monkeypatch, active=True)
     monkeypatch.setattr(main, "ensure_prostudio_table", lambda: None)
 
     class _Cursor:
-        def execute(self, *a, **k):
-            self._row = ("https://cdn.example.com/history-image.png", "[]", None, "[]", None, "[]", "{}", "a cat")
+        def execute(self, sql, params):
+            assert 'WHERE id = %s AND telegram_id = %s' in sql
+            assert params == (55, 900080)
+            self._row = (history_url, "[]", None, "[]", None, "[]", "{}", "a cat", "{}")
 
         def fetchone(self):
             return self._row
@@ -799,8 +816,27 @@ def test_history_attachment_registers_owned_item(env, monkeypatch):
 
     status, body = _unwrap(_run(main.web_assistant_attachment_from_history(_authed_request({"message_id": 55}, 900080))))
     assert status == 200
-    assert body["file"]["url"] == "https://cdn.example.com/history-image.png"
+    if expired:
+        assert body['file']['url'] != history_url and media_access.valid_media_url(body['file']['url'])
+    else:
+        assert body['file']['url'] == history_url
     assert body["file"]["id"]
+
+
+def test_expired_owned_assistant_attachment_is_renewed_before_use_but_foreign_id_is_rejected(env, monkeypatch):
+    main, _ = env
+    from services import media_access, storage
+    monkeypatch.setenv('WEBAPP_URL', 'https://api.test')
+    monkeypatch.setenv('BOT_TOKEN', 'synthetic-test-bot')
+    monkeypatch.setattr(storage, 'presigned_get_url', lambda *a, **k: '')
+    connect = main._assistant_connect()
+    main.assistant_store.ensure_assistant_tables(connect)
+    old = 'https://api.test/api/public/storage/generated/images/owned.png?media_exp=1&media_sig=expired'
+    attachment = main.assistant_store.create_attachment(connect, 900080, old, 'old history', 'image/png', 0, 'image')
+    resolved = _run(main._assistant_resolve_attachments(connect, 900080, [attachment['id']]))
+    assert len(resolved) == 1 and media_access.valid_media_url(resolved[0]['url'])
+    assert resolved[0]['id'] == attachment['id'] and attachment['url'] == old
+    assert _run(main._assistant_resolve_attachments(connect, 900081, [attachment['id']])) is None
 
 
 def test_history_attachment_requires_login(env):

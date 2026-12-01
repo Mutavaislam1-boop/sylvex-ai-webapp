@@ -14,6 +14,7 @@ import json
 import os
 import threading
 from contextlib import contextmanager
+from urllib.parse import urlparse
 
 import psycopg2
 import pytest
@@ -68,6 +69,9 @@ def _db_connection(url="", timeout=None):
 @pytest.fixture
 def db(monkeypatch):
     import provider_concurrency
+    parsed = urlparse(DSN)
+    assert parsed.hostname in {'127.0.0.1', 'localhost', '::1'}
+    assert parsed.path.endswith(('_test', '_tests')), 'Use an isolated local test database'
     admin = psycopg2.connect(DSN)
     admin.autocommit = True
     with admin.cursor() as cur:
@@ -204,31 +208,37 @@ def run(job_id):
 
 # ------------------------------------------------------------------ success
 
-def test_success_charges_once_with_the_completed_status_and_outbox(worker):
-    calls, _ = worker
+def test_success_charges_once_with_the_completed_status_and_outbox(late):
+    calls, _ = late
     new_job("ok")
     assert state("ok")["balance"] == START - PRICE  # held
     run("ok")
     s = state("ok")
     assert s == {"job": "completed", "checkpoint": False, "reservation": "charged", "charges": 1,
                  "outbox": 1, "balance": START - PRICE}
-    assert calls["telegram"] == 1 and calls["failed_notice"] == 0
+    assert calls["telegram"] == calls["history"] == calls["failed_notice"] == 0
     result = q("SELECT result_json FROM prostudio_generation_jobs WHERE id='ok'")[0][0]
     assert result["balance_charged"] is True and result["balance_after"] == START - PRICE
     assert result["charge_id"] == "ok" and result["storage_status"] == "pending"
+    assert drain_outbox() == ['completed']
+    assert calls['telegram'] == calls['history'] == 1
+    assert drain_outbox() == [] and state('ok')['charges'] == 1
 
 
 # --------------------------------------------------------------- DB errors
 
-def test_transient_db_error_in_the_completion_write_is_retried_and_charged_once(worker, monkeypatch):
-    calls, _ = worker
+def test_transient_db_error_in_the_completion_write_is_retried_and_charged_once(late, monkeypatch):
+    calls, _ = late
     monkeypatch.setattr(main.generation_storage, "enqueue", failing_enqueue(1))
     new_job("retry")
     run("retry")
     s = state("retry")
     assert s["job"] == "completed" and s["charges"] == 1 and s["balance"] == START - PRICE
-    assert calls["failed_notice"] == 0 and calls["telegram"] == 1
+    assert calls["failed_notice"] == calls["telegram"] == calls["history"] == 0
     assert_consistent(s)
+    assert drain_outbox() == ['completed']
+    assert calls['telegram'] == calls['history'] == 1
+    assert state('retry')['charges'] == 1 and drain_outbox() == []
 
 
 def test_persistent_db_error_keeps_the_result_and_charges_nothing_until_recovery(worker, monkeypatch):
@@ -265,15 +275,27 @@ def test_db_error_with_no_checkpoint_fails_and_refunds_exactly_once(worker, monk
     assert state("nockpt")["balance"] == START, "a repeated failure does not refund twice"
 
 
-def test_recovery_falls_back_to_failed_and_refund_when_the_checkpoint_cannot_complete(worker, monkeypatch):
+def test_recovery_preserves_the_checkpoint_and_hold_until_completion_can_commit(late, monkeypatch):
+    calls, _ = late
     monkeypatch.setattr(main.generation_storage, "enqueue", failing_enqueue(99))
     new_job("stuck")
     run("stuck")
     age("stuck")
     out = main.recover_stale_prostudio_job("stuck")  # the database is still failing the completion
     s = state("stuck")
-    assert out["recovered"] is True and out["status"] == "failed"
-    assert s["job"] == "failed" and s["reservation"] == "released" and s["charges"] == 0 and s["balance"] == START
+    assert out['recovered'] is False and out['reason'] == 'completion_pending'
+    assert s == {'job': 'processing', 'checkpoint': True, 'reservation': 'reserved',
+                 'charges': 0, 'outbox': 0, 'balance': START - PRICE}
+    age('stuck')
+    assert main.recover_stale_prostudio_job('stuck')['reason'] == 'completion_pending'
+    assert state('stuck') == s and calls['failed_notice'] == 0
+    monkeypatch.setattr(main.generation_storage, 'enqueue', REAL_ENQUEUE)
+    age('stuck')
+    assert main.recover_stale_prostudio_job('stuck')['status'] == 'completed'
+    assert_consistent(state('stuck'))
+    assert calls['provider'] == 1 and state('stuck')['balance'] == START - PRICE
+    assert drain_outbox() == ['completed'] and drain_outbox() == []
+    assert calls['history'] == calls['telegram'] == 1
 
 
 # ------------------------------------------------------- crash and restart
@@ -468,7 +490,7 @@ def video_job_in_provider_processing(job_id):
 
 
 def hard_timeout(job_id):
-    """The exact write run_prostudio_generation_with_timeout makes at 480 s."""
+    """A legacy refunded timeout persisted by an earlier deployed worker."""
     return main.update_prostudio_generation_job(job_id, "failed", error={
         "ok": False, "error_code": "generation_timeout",
         "error": "Generation exceeded the Pro Studio hard runtime limit"})
@@ -479,6 +501,7 @@ def watch(job_id):
 
 
 REAL_CREATE_TASK = asyncio.create_task
+REAL_SLEEP = asyncio.sleep
 
 
 def drain_outbox():
@@ -561,12 +584,16 @@ def test_only_timeouts_of_accepted_provider_tasks_are_watched(late):
     assert asyncio.run(main.collect_late_provider_results()) == 0 and late[0]["polls"] == 0
 
 
-def test_an_expired_watch_is_not_polled(late):
+def test_a_legacy_expired_watch_still_delivers_the_accepted_result_once_for_free(late):
     video_job_in_provider_processing("kling-old")
     hard_timeout("kling-old")
     q("""UPDATE prostudio_generation_jobs SET error_json = jsonb_set(error_json, '{late_result_watch,expires_at}', '1')
          WHERE id='kling-old'""")
-    assert asyncio.run(main.collect_late_provider_results()) == 0 and late[0]["polls"] == 0
+    assert asyncio.run(main.collect_late_provider_results()) == 1 and late[0]['polls'] == 1
+    assert drain_outbox() == ['completed'] and drain_outbox() == []
+    assert asyncio.run(main.collect_late_provider_results()) == 0
+    assert state('kling-old')['charges'] == 0 and state('kling-old')['balance'] == START
+    assert late[0]['telegram'] == late[0]['history'] == 1
 
 
 def test_parallel_late_passes_deliver_once(late):
@@ -579,18 +606,37 @@ def test_parallel_late_passes_deliver_once(late):
     assert main.deliver_late_provider_result("kling-par", "video", dict(KLING_DONE)) is False
 
 
-def test_worker_crash_while_polling_then_stale_recovery_keeps_the_task_for_late_delivery(late):
+def test_duplicate_failure_preserves_an_active_late_result_claim_and_original_error(late):
+    video_job_in_provider_processing('kling-duplicate')
+    assert hard_timeout('kling-duplicate') is True
+    main.update_late_result_watch('kling-duplicate', claimed_until=time_now() + 60, poll_failures=3)
+    original = q("SELECT error_json FROM prostudio_generation_jobs WHERE id='kling-duplicate'")[0][0]
+    assert main.update_prostudio_generation_job('kling-duplicate', 'failed',
+                                                error={'ok': False, 'error': 'duplicate callback'}) is True
+    assert q("SELECT error_json FROM prostudio_generation_jobs WHERE id='kling-duplicate'")[0][0] == original
+    assert state('kling-duplicate')['balance'] == START and state('kling-duplicate')['charges'] == 0
+    assert asyncio.run(main.collect_late_provider_results()) == 0 and late[0]['polls'] == 0
+    main.update_late_result_watch('kling-duplicate', claimed_until=0)
+    assert asyncio.run(main.collect_late_provider_results()) == 1
+    assert drain_outbox() == ['completed'] and late[0]['telegram'] == late[0]['history'] == 1
+    assert state('kling-duplicate')['charges'] == 0
+
+
+def test_worker_crash_while_polling_resumes_the_same_task_without_refunding_or_resubmitting(late):
     calls, _ = late
     video_job_in_provider_processing("kling-crash")
     age("kling-crash")
     out = main.recover_stale_prostudio_job("kling-crash")
-    assert out["recovered"] is True and out["status"] == "failed" and state("kling-crash")["balance"] == START
-    assert watch("kling-crash")["provider_ref"]["task_id"] == "kling-task-1"
-    assert asyncio.run(main.collect_late_provider_results()) == 1
+    assert out['recovered'] is True and out['reason'] == 'provider_poll_resumed'
+    assert state('kling-crash')['reservation'] == 'reserved'
+    assert state('kling-crash')['balance'] == START - PRICE
+    assert watch('kling-crash') is None and calls['provider'] == calls['failed_notice'] == 0
+    assert asyncio.run(main.collect_provider_background_waits()) == 1
     drain_outbox()
     s = state("kling-crash")
-    assert s["job"] == "completed" and s["charges"] == 0 and s["balance"] == START
+    assert s['job'] == 'completed' and s['charges'] == 1 and s['balance'] == START - PRICE
     assert calls["history"] == 1 and calls["telegram"] == 1
+    assert asyncio.run(main.collect_provider_background_waits()) == 0 and calls['polls'] == 1
 
 
 def test_completion_from_a_checkpoint_after_a_crash_reaches_history_and_telegram(late, monkeypatch):
@@ -611,22 +657,21 @@ def test_completion_from_a_checkpoint_after_a_crash_reaches_history_and_telegram
     assert state("ckpt-deliver")["charges"] == 1, "still one charge"
 
 
-def test_a_normal_completion_is_delivered_once_by_its_worker_only(late):
+def test_a_normal_completion_is_delivered_once_after_durable_outbox_storage(late):
     calls, _ = late
     new_job("normal")
     run("normal")
-    assert calls["history"] == 1 and calls["telegram"] == 1
-    drain_outbox()
-    assert calls["history"] == 1 and calls["telegram"] == 1, "the outbox does not deliver it again"
+    assert calls['history'] == calls['telegram'] == 0, 'delivery waits for durable R2 storage'
+    assert drain_outbox() == ['completed']
+    assert calls['history'] == calls['telegram'] == 1
+    assert drain_outbox() == [] and asyncio.run(main.deliver_pending_prostudio_job('normal')) is False
+    assert calls['history'] == calls['telegram'] == 1, 'delivery is never duplicated'
     assert state("normal")["charges"] == 1
 
 
-# ------------------------------- hard limit with the provider still working
-#
-# At PROSTUDIO_MAX_JOB_RUNTIME_SECONDS a job whose provider accepted it and
-# still reports submitted/processing leaves its worker slot but keeps its
-# hold and keeps waiting in the background; it is finished (charged once or
-# refunded once) only when the provider answers or the waiting limit ends.
+# ------------------------------- accepted tasks survive a lost worker
+# No wall-clock deadline may discard a provider task or refund an unconfirmed
+# outcome. Recovery polls the same task; explicit failure releases its hold.
 
 def slots(job_id):
     return q("SELECT COUNT(*) FROM prostudio_provider_slots WHERE job_id=%s", (job_id,))[0][0]
@@ -636,26 +681,45 @@ def bg_wait(job_id):
     return (q("SELECT result_json FROM prostudio_generation_jobs WHERE id=%s", (job_id,))[0][0] or {}).get("background_wait")
 
 
-def run_with_hard_limit(job_id, monkeypatch, accept=True):
-    """The real run_prostudio_generation_with_timeout, with a 0.3 s limit and a
-    provider that accepts the job (provider_processing + task id) and then
-    keeps reporting processing past the limit."""
+def run_until_worker_loss(job_id, monkeypatch, accept=True):
+    """Run the current worker entrypoint, then cancel after durable acceptance.
+
+    Events make this deterministic without sleeping or creating paid work.
+    Recovery must retain the accepted task and release its local provider slot.
+    Before acceptance an explicit provider transport timeout still refunds.
+    """
     async def provider(job, payload, mode, *a, **k):
         if not accept:
-            await asyncio.Event().wait()
+            raise asyncio.TimeoutError('synthetic provider transport timeout before acceptance')
         main.update_prostudio_generation_job(job, "provider_processing", result=dict(KLING_PENDING))
         # Like the real poll loop: hold the provider slot while polling.
         async with main.provider_slot(DSN, "kling", job, main.prostudio_debug, wait_for_slot=True):
             seen_slots.append(slots(job))
+            accepted.set()
             await asyncio.Event().wait()
     seen_slots = []
     monkeypatch.setattr(main, "run_prostudio_provider_request", provider)
-    monkeypatch.setattr(main, "PROSTUDIO_MAX_JOB_RUNTIME_SECONDS", 1.0)
+    async def lose_worker():
+        nonlocal accepted
+        accepted = asyncio.Event()
+        task = REAL_CREATE_TASK(main.run_prostudio_generation(job_id, dict(VIDEO_PAYLOAD)))
+        if not accept:
+            return await task
+        await accepted.wait()
+        assert not task.done(), 'an accepted task remains pending until its outcome is known'
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    accepted = None
     stub, main.asyncio.create_task = main.asyncio.create_task, REAL_CREATE_TASK  # provider_slot's lease task
+    sleep_stub, main.asyncio.sleep = main.asyncio.sleep, REAL_SLEEP
     try:
-        asyncio.run(main.run_prostudio_generation_with_timeout(job_id, dict(VIDEO_PAYLOAD)))
+        asyncio.run(lose_worker())
     finally:
         main.asyncio.create_task = stub
+        main.asyncio.sleep = sleep_stub
+    if accept:
+        assert main.move_job_to_provider_background_wait(job_id) is True
     return seen_slots
 
 
@@ -663,10 +727,10 @@ def bg_job(job_id, monkeypatch):
     new_job(job_id)
     q("UPDATE prostudio_generation_jobs SET mode='video', request_json=%s::jsonb WHERE id=%s",
       (json.dumps(VIDEO_PAYLOAD), job_id))
-    return run_with_hard_limit(job_id, monkeypatch)
+    return run_until_worker_loss(job_id, monkeypatch)
 
 
-def test_hard_limit_hands_an_accepted_job_to_the_background_without_failing_it(late, monkeypatch):
+def test_worker_loss_hands_an_accepted_job_to_the_background_without_failing_it(late, monkeypatch):
     calls, _ = late
     held = bg_job("bg-1", monkeypatch)
     assert held == [1], "the provider slot was held while polling"
@@ -674,16 +738,16 @@ def test_hard_limit_hands_an_accepted_job_to_the_background_without_failing_it(l
     assert s["job"] == "provider_processing" and s["reservation"] == "reserved" and s["charges"] == 0
     assert s["balance"] == START - PRICE, "the hold stays while the provider works"
     assert calls["failed_notice"] == 0 and slots("bg-1") == 0, "no error message; the slot is free"
-    assert bg_wait("bg-1")["deadline"] > time_now()
+    assert bg_wait('bg-1')['next_poll_at'] == 0 and 'deadline' not in bg_wait('bg-1')
     age("bg-1")  # long past the stale threshold: still not abandoned
-    assert main.recover_stale_prostudio_job("bg-1")["reason"] == "provider_background_wait"
+    assert main.recover_stale_prostudio_job("bg-1")["reason"] == "provider_poll_resumed"
     assert state("bg-1")["job"] == "provider_processing"
 
 
 def test_a_job_that_timed_out_before_the_provider_accepted_it_still_fails_and_refunds(late, monkeypatch):
     calls, _ = late
     new_job("bg-noaccept")
-    run_with_hard_limit("bg-noaccept", monkeypatch, accept=False)
+    run_until_worker_loss("bg-noaccept", monkeypatch, accept=False)
     s = state("bg-noaccept")
     assert s["job"] == "failed" and s["reservation"] == "released" and s["balance"] == START
     assert calls["failed_notice"] == 1
@@ -722,14 +786,21 @@ def test_background_provider_failure_refunds_once_and_notifies(late, monkeypatch
     assert calls["failed_notice"] == 1 and watch("bg-fail") is None, "a provider verdict is final"
 
 
-def test_waiting_limit_refunds_once_and_a_later_result_is_still_delivered_free(late, monkeypatch):
+def test_old_deadline_keeps_waiting_and_a_preexisting_refund_never_gets_charged_again(late, monkeypatch):
     calls, answer = late
     bg_job("bg-limit", monkeypatch)
     q("UPDATE prostudio_generation_jobs SET result_json = jsonb_set(result_json, '{background_wait,deadline}', '1') WHERE id='bg-limit'")
-    assert asyncio.run(main.collect_provider_background_waits()) == 1
+    answer['value'] = dict(KLING_PENDING, status='processing')
+    assert asyncio.run(main.collect_provider_background_waits()) == 0
+    s = state('bg-limit')
+    assert s['job'] == 'provider_processing' and s['reservation'] == 'reserved'
+    assert s['charges'] == 0 and s['balance'] == START - PRICE and calls['failed_notice'] == 0
+    # Backward compatibility: an earlier worker may already have refunded it.
+    assert hard_timeout('bg-limit') is True
     s = state("bg-limit")
     assert s["job"] == "failed" and s["reservation"] == "released" and s["balance"] == START
-    assert calls["failed_notice"] == 1 and calls["polls"] == 0
+    assert calls['failed_notice'] == 0 and calls['polls'] == 1
+    assert hard_timeout('bg-limit') is True and state('bg-limit')['balance'] == START
     assert watch("bg-limit")["provider_ref"]["task_id"] == "kling-task-1"
     answer["value"] = dict(KLING_DONE)
     assert asyncio.run(main.collect_late_provider_results()) == 1
@@ -739,26 +810,38 @@ def test_waiting_limit_refunds_once_and_a_later_result_is_still_delivered_free(l
     assert calls["telegram"] == 1
 
 
-def test_repeated_status_failures_end_the_wait_with_one_refund(late, monkeypatch):
+def test_repeated_status_read_failures_keep_the_hold_until_a_confirmed_failure_refunds_once(late, monkeypatch):
     calls, answer = late
     bg_job("bg-flaky", monkeypatch)
     answer["value"] = {"ok": False, "error": "kling 503"}
     for _ in range(5):
         q("UPDATE prostudio_generation_jobs SET result_json = jsonb_set(result_json, '{background_wait,next_poll_at}', '0') WHERE id='bg-flaky'")
-        asyncio.run(main.collect_provider_background_waits())
+        assert asyncio.run(main.collect_provider_background_waits()) == 0
     s = state("bg-flaky")
-    assert s["job"] == "failed" and s["balance"] == START and calls["failed_notice"] == 1
-    assert watch("bg-flaky") is not None, "the task may still finish: watched for free delivery"
+    assert s['job'] == 'provider_processing' and s['balance'] == START - PRICE
+    assert s['reservation'] == 'reserved' and s['charges'] == 0 and calls['failed_notice'] == 0
+    answer['value'] = {'ok': False, 'status': 'failed', 'error': 'confirmed provider task failed'}
+    q("UPDATE prostudio_generation_jobs SET result_json = jsonb_set(result_json, '{background_wait,next_poll_at}', '0') WHERE id='bg-flaky'")
+    assert asyncio.run(main.collect_provider_background_waits()) == 1
+    assert state('bg-flaky')['balance'] == START and state('bg-flaky')['reservation'] == 'released'
+    assert state('bg-flaky')['charges'] == 0 and calls['failed_notice'] == 1
+    assert asyncio.run(main.collect_provider_background_waits()) == 0
+    assert calls['failed_notice'] == 1 and watch('bg-flaky') is None
 
 
-def test_stale_recovery_finishes_a_background_job_whose_limit_passed(late, monkeypatch):
+def test_stale_recovery_resumes_an_accepted_job_despite_an_old_waiting_deadline(late, monkeypatch):
     bg_job("bg-stale", monkeypatch)
     q("UPDATE prostudio_generation_jobs SET result_json = jsonb_set(result_json, '{background_wait,deadline}', '1') WHERE id='bg-stale'")
     age("bg-stale")
-    assert main.recover_stale_prostudio_job("bg-stale")["status"] == "failed"
+    assert main.recover_stale_prostudio_job('bg-stale')['reason'] == 'provider_poll_resumed'
     s = state("bg-stale")
-    assert s["job"] == "failed" and s["reservation"] == "released" and s["balance"] == START
-    assert watch("bg-stale") is not None
+    assert s['job'] == 'provider_processing' and s['reservation'] == 'reserved' and s['balance'] == START - PRICE
+    assert watch('bg-stale') is None
+    assert asyncio.run(main.collect_provider_background_waits()) == 1
+    assert_consistent(state('bg-stale'))
+    assert state('bg-stale')['balance'] == START - PRICE
+    assert drain_outbox() == ['completed'] and drain_outbox() == []
+    assert late[0]['history'] == late[0]['telegram'] == 1
 
 
 def test_parallel_background_passes_charge_once(late, monkeypatch):
