@@ -115,10 +115,59 @@
 
   // The panel spans the composer's width, from the top of the screen down to
   // the composer; the shade has a hole where the composer is.
+  function restoreAnchor(target) {
+    var keyboard = target.keyboard;
+    if (!keyboard) return;
+    target.anchor.style.translate = keyboard.translate;
+    target.anchor.style.position = keyboard.position;
+    target.anchor.style.zIndex = keyboard.zIndex;
+    keyboard.shift = 0;
+    // Only the overflow-hidden Browser Mini App shell: its content scrolls
+    // in main.scroll, but Safari may leave the document panned after focus.
+    if (keyboard.open && global.getComputedStyle(doc.body).overflowY === 'hidden') {
+      global.scrollTo(global.scrollX, keyboard.scrollY);
+    }
+    keyboard.open = false;
+  }
+
+  function browserAnchorBox(view) {
+    var keyboard = state.keyboard;
+    if (!state.anchor.getClientRects().length) { close(); return null; }
+    if (view && keyboard.width !== view.width) {
+      keyboard.width = view.width;
+      keyboard.baseHeight = Math.max(doc.documentElement.clientHeight, global.innerHeight, view.height);
+    }
+    var open = view && keyboard.baseHeight - view.height > 80;
+    if (!open) {
+      restoreAnchor(state);
+      keyboard.baseHeight = Math.max(doc.documentElement.clientHeight, global.innerHeight, view ? view.height : 0);
+    }
+    var origin = state.shade.getBoundingClientRect();
+    var box = state.anchor.getBoundingClientRect();
+    if (open) {
+      keyboard.open = true;
+      // Safari can pan even an overflow-hidden document when focusing an
+      // in-flow textarea. Follow the visible floor, including its accessory
+      // bar, without changing page scroll or moving the focused DOM node.
+      keyboard.shift += origin.top + view.offsetTop + view.height - EDGE - box.bottom;
+      state.anchor.style.translate = '0 ' + keyboard.shift + 'px';
+      // The translated field may overlap the following home carousel.
+      state.anchor.style.position = 'relative';
+      state.anchor.style.zIndex = '1';
+      box = state.anchor.getBoundingClientRect();
+    }
+    // Client rects and fixed CSS/clip-path coordinates have different origins
+    // during the iOS pan (the report's shade.top=-171, scrollY=171). Measure
+    // that origin instead of subtracting scrollY/keyboard height a second time.
+    return { left: box.left - origin.left, right: box.right - origin.left,
+      top: box.top - origin.top, bottom: box.bottom - origin.top, width: box.width, height: box.height };
+  }
+
   function place() {
     if (!state) return;
-    var box = state.anchor.getBoundingClientRect();
     var view = global.visualViewport;
+    var box = state.keyboard ? browserAnchorBox(view) : state.anchor.getBoundingClientRect();
+    if (!box) return;
     var top = Math.max(EDGE, (view ? view.offsetTop : 0) + EDGE);
     var height = Math.max(0, box.top - EDGE - top);
     var style = state.panel.style;
@@ -139,7 +188,9 @@
     var l = box.left, t = box.top, r = box.right, b = box.bottom;
     var k = Math.min(radius, box.width / 2, box.height / 2);
     var arc = 'A' + k + ' ' + k + ' 0 0 1 ';
-    var d = 'M0 0H' + global.innerWidth + 'V' + global.innerHeight + 'H0Z'
+    var width = state.keyboard ? state.shade.clientWidth : global.innerWidth;
+    var height = state.keyboard ? state.shade.clientHeight : global.innerHeight;
+    var d = 'M0 0H' + width + 'V' + height + 'H0Z'
       + 'M' + (l + k) + ' ' + t + 'H' + (r - k) + arc + r + ' ' + (t + k) + 'V' + (b - k) + arc + (r - k) + ' ' + b
       + 'H' + (l + k) + arc + l + ' ' + (b - k) + 'V' + (t + k) + arc + (l + k) + ' ' + t + 'Z';
     return "path(evenodd, '" + d + "')";
@@ -179,6 +230,7 @@
   // opts: anchor, title, kind ('video' | 'photo'), items ([{ id, image,
   // title, ratio }] or null while loading), selected, layout, cols (a number
   // or width => number), rows, closeLabel, emptyText, onPick(item), onClose().
+  // followKeyboard: opt-in for the standalone Browser Mini App home only.
   function open(opts) {
     if (!opts || !opts.anchor) return;
     if (state) { update(opts); return; }
@@ -193,6 +245,10 @@
       opts: opts, anchor: opts.anchor, shade: shade, panel: panel, grid: panel.querySelector('.ref-panel-grid'),
       title: opts.title || '', kind: opts.kind || 'video', items: opts.items || null, selected: opts.selected,
       observer: global.ResizeObserver ? new global.ResizeObserver(schedulePlace) : null,
+      keyboard: opts.followKeyboard ? { baseHeight: Math.max(doc.documentElement.clientHeight, global.innerHeight),
+        width: global.visualViewport && global.visualViewport.width,
+        position: opts.anchor.style.position, zIndex: opts.anchor.style.zIndex,
+        translate: opts.anchor.style.translate, shift: 0, open: false, scrollY: global.scrollY } : null,
     };
     shade.addEventListener('click', function () { close(); });
     panel.querySelector('.ref-panel-x').addEventListener('click', function () { close(); });
@@ -234,6 +290,10 @@
     state = null;
     listen(false);
     if (closing.observer) closing.observer.disconnect();
+    if (closing.keyboard) {
+      if (closing.anchor.contains(doc.activeElement)) doc.activeElement.blur();
+      restoreAnchor(closing);
+    }
     var remove = function () { closing.panel.remove(); closing.shade.remove(); };
     if (reduceMotion) remove();
     else {
