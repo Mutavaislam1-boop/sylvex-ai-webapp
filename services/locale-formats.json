@@ -1,0 +1,86 @@
+{
+  "en": {
+    "group": ",",
+    "decimal": ".",
+    "digits": "0123456789",
+    "date": "{month}/{day}/{year}"
+  },
+  "ru": {
+    "group": " ",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}.{month}.{year}"
+  },
+  "kk": {
+    "group": " ",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}.{month}.{year}"
+  },
+  "uz": {
+    "group": " ",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}/{month}/{year}"
+  },
+  "uk": {
+    "group": " ",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}.{month}.{year}"
+  },
+  "tr": {
+    "group": ".",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}.{month}.{year}"
+  },
+  "de": {
+    "group": ".",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}.{month}.{year}"
+  },
+  "fr": {
+    "group": " ",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}/{month}/{year}"
+  },
+  "es": {
+    "group": ".",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}/{month}/{year}"
+  },
+  "it": {
+    "group": ".",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}/{month}/{year}"
+  },
+  "pl": {
+    "group": " ",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}.{month}.{year}"
+  },
+  "pt": {
+    "group": ".",
+    "decimal": ",",
+    "digits": "0123456789",
+    "date": "{day}/{month}/{year}"
+  },
+  "ar": {
+    "group": ",",
+    "decimal": ".",
+    "digits": "0123456789",
+    "date": "{day}‏/{month}‏/{year}"
+  },
+  "zh-CN": {
+    "group": ",",
+    "decimal": ".",
+    "digits": "0123456789",
+    "date": "{year}/{month}/{day}"
+  }
+}
