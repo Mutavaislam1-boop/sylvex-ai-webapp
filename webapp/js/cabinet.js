@@ -26942,6 +26942,7 @@ async function waitGenerationJob(jobId, options) {
     if (!SylvexRefPanel.isOpen()) {
       SylvexRefPanel.open(Object.assign(homeIdeaPanelOptions(ready), {
         anchor: field, layout: 'grid', cols: 3, rows: 2, closeLabel: 'Закрыть', emptyText: 'Каталог пока пуст',
+        followKeyboard: isBrowserApp() && !!S.device?.usesVirtualKeyboard,
         onPick: pickHomeIdeaRef,
       }));
     } else {
