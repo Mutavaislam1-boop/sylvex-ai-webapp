@@ -1,3 +1,7 @@
+
+function __svLocaleFormat(value,method,args){var l=globalThis.SylvexLocale;return l&&l.formatValue?l.formatValue(value,method,args):value[method].apply(value,["en"].concat(args.slice(1)));}
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /* SYLVEX paywall: the window that explains why a generation did not start
    when the account has no subscription or not enough credits.
 
@@ -39,38 +43,38 @@
 
   var TEXT = {
     en: {
-      eyebrow: 'SYLVEX', close: 'Close',
-      start_title: 'Start creating with SYLVEX',
-      start_text: 'Choose a plan that suits you and get credits to generate images, video and other AI content.',
-      subscription_title: 'This needs a subscription',
-      subscription_text: 'Generations in Pro Studio, Grid, Edit and the tools run with an active subscription. Your credits stay on your balance - choose a plan to continue.',
-      balance_title: 'Not enough credits',
-      balance_text: 'This generation needs {required} ⚡ and your balance is {balance} ⚡. Top up your credits and run it right away.',
-      balance_text_plain: 'Your balance does not cover this generation. Top up your credits and run it right away.',
-      per_month: '/ month', credits: '{n} ⚡ every month', examples: '≈ {photo} images or {video} videos',
-      tools: 'Pro Studio, Grid, Edit and every tool', choose: 'Subscribe', popular: 'Popular',
-      credits_link: 'Only need credits? Buy a credit package', top_up: 'Top up credits', plans_link: 'See plans',
-      need: 'Needed', have: 'On your balance', loading: 'Loading plans…',
-      packs_title: 'Top up credits', packs_text: 'Credits never expire and work for every generation. Pick a package to go to checkout.',
-      buy: 'Buy', back_to_plans: 'Back to plans', no_packs: 'Credit packages are not available right now.',
-      busy: 'Opening checkout…', failed: 'Checkout could not be opened. Please try again.',
+      get eyebrow(){return __svLocaleText("ui.4aab61e2b8a7b57a",null,"SYLVEX");}, get close(){return __svLocaleText("close",null,"Close");},
+      get start_title(){return __svLocaleText("payment.start_title",null,"Start creating with SYLVEX");},
+      get start_text(){return __svLocaleText("payment.start_text",null,"Choose a plan that suits you and get credits to generate images, video and other AI content.");},
+      get subscription_title(){return __svLocaleText("payment.subscription_title",null,"This needs a subscription");},
+      get subscription_text(){return __svLocaleText("payment.subscription_text",null,"Generations in Pro Studio, Grid, Edit and the tools run with an active subscription. Your credits stay on your balance - choose a plan to continue.");},
+      get balance_title(){return __svLocaleText("payment.insufficient",null,"Not enough credits");},
+      get balance_text(){return __svLocaleText("payment.balance_text",null,"This generation needs {required} ⚡ and your balance is {balance} ⚡. Top up your credits and run it right away.");},
+      get balance_text_plain(){return __svLocaleText("payment.balance_plain",null,"Your balance does not cover this generation. Top up your credits and run it right away.");},
+      get per_month(){return __svLocaleText("nav.per_month",null,"/ month");}, get credits(){return __svLocaleText("payment.monthly_credits",null,"{n} ⚡ every month");}, get examples(){return __svLocaleText("payment.examples",null,"≈ {photo} images or {video} videos");},
+      get tools(){return __svLocaleText("payment.all_tools",null,"Pro Studio, Grid, Edit and every tool");}, get choose(){return __svLocaleText("nav.subscribe",null,"Subscribe");}, get popular(){return __svLocaleText("popular",null,"Popular");},
+      get credits_link(){return __svLocaleText("payment.credits_link",null,"Only need credits? Buy a credit package");}, get top_up(){return __svLocaleText("payment.topup",null,"Top up credits");}, get plans_link(){return __svLocaleText("payment.plans",null,"See plans");},
+      get need(){return __svLocaleText("copy.needed",null,"Needed");}, get have(){return __svLocaleText("payment.your_balance",null,"On your balance");}, get loading(){return __svLocaleText("payment.loading_plans",null,"Loading plans…");},
+      get packs_title(){return __svLocaleText("payment.topup",null,"Top up credits");}, get packs_text(){return __svLocaleText("payment.packs_text",null,"Credits never expire and work for every generation. Pick a package to go to checkout.");},
+      get buy(){return __svLocaleText("buy",null,"Buy");}, get back_to_plans(){return __svLocaleText("payment.back_plans",null,"Back to plans");}, get no_packs(){return __svLocaleText("payment.no_packs",null,"Credit packages are not available right now.");},
+      get busy(){return __svLocaleText("payment.opening",null,"Opening checkout…");}, get failed(){return __svLocaleText("payment.checkout_failed",null,"Checkout could not be opened. Please try again.");},
     },
     ru: {
-      eyebrow: 'SYLVEX', close: 'Закрыть',
-      start_title: 'Начните создавать с SYLVEX',
-      start_text: 'Выберите подходящий план и получите кредиты для генерации изображений, видео и другого ИИ-контента.',
-      subscription_title: 'Нужна подписка',
-      subscription_text: 'Генерации в Pro Studio, Grid, Edit и инструментах работают с активной подпиской. Кредиты остаются на балансе — выберите план, чтобы продолжить.',
-      balance_title: 'Недостаточно кредитов',
-      balance_text: 'Для этой генерации нужно {required} ⚡, а на балансе {balance} ⚡. Пополните кредиты — и запустите генерацию сразу.',
-      balance_text_plain: 'Баланса не хватает для этой генерации. Пополните кредиты — и запустите генерацию сразу.',
-      per_month: '/ мес', credits: '{n} ⚡ каждый месяц', examples: '≈ {photo} фото или {video} видео',
-      tools: 'Pro Studio, Grid, Edit и все инструменты', choose: 'Оформить', popular: 'Популярный',
-      credits_link: 'Нужны только кредиты? Купить пакет', top_up: 'Пополнить кредиты', plans_link: 'Посмотреть тарифы',
-      need: 'Нужно', have: 'На балансе', loading: 'Загружаем тарифы…',
-      packs_title: 'Пополнить кредиты', packs_text: 'Кредиты не сгорают и подходят для любой генерации. Выберите пакет — и перейдите к оплате.',
-      buy: 'Купить', back_to_plans: 'Назад к тарифам', no_packs: 'Пакеты кредитов сейчас недоступны.',
-      busy: 'Открываем оплату…', failed: 'Не удалось открыть оплату. Попробуйте ещё раз.',
+      get eyebrow(){return __svLocaleText("ui.4aab61e2b8a7b57a",null,"SYLVEX");}, get close(){return __svLocaleText("close",null,"Close");},
+      get start_title(){return __svLocaleText("payment.start_title",null,"Start creating with SYLVEX");},
+      get start_text(){return __svLocaleText("payment.start_text",null,"Choose a plan that suits you and get credits to generate images, video and other AI content.");},
+      get subscription_title(){return __svLocaleText("payment.subscription_title",null,"This needs a subscription");},
+      get subscription_text(){return __svLocaleText("payment.subscription_text",null,"Generations in Pro Studio, Grid, Edit and the tools run with an active subscription. Your credits stay on your balance - choose a plan to continue.");},
+      get balance_title(){return __svLocaleText("payment.insufficient",null,"Not enough credits");},
+      get balance_text(){return __svLocaleText("payment.balance_text",null,"This generation needs {required} ⚡ and your balance is {balance} ⚡. Top up your credits and run it right away.");},
+      get balance_text_plain(){return __svLocaleText("payment.balance_plain",null,"Your balance does not cover this generation. Top up your credits and run it right away.");},
+      get per_month(){return __svLocaleText("nav.per_month",null,"/ month");}, get credits(){return __svLocaleText("payment.monthly_credits",null,"{n} ⚡ every month");}, get examples(){return __svLocaleText("payment.examples",null,"≈ {photo} images or {video} videos");},
+      get tools(){return __svLocaleText("payment.all_tools",null,"Pro Studio, Grid, Edit and every tool");}, get choose(){return __svLocaleText("nav.subscribe",null,"Subscribe");}, get popular(){return __svLocaleText("popular",null,"Popular");},
+      get credits_link(){return __svLocaleText("payment.credits_link",null,"Only need credits? Buy a credit package");}, get top_up(){return __svLocaleText("payment.topup",null,"Top up credits");}, get plans_link(){return __svLocaleText("payment.plans",null,"See plans");},
+      get need(){return __svLocaleText("copy.needed",null,"Needed");}, get have(){return __svLocaleText("payment.your_balance",null,"On your balance");}, get loading(){return __svLocaleText("payment.loading_plans",null,"Loading plans…");},
+      get packs_title(){return __svLocaleText("payment.topup",null,"Top up credits");}, get packs_text(){return __svLocaleText("payment.packs_text",null,"Credits never expire and work for every generation. Pick a package to go to checkout.");},
+      get buy(){return __svLocaleText("buy",null,"Buy");}, get back_to_plans(){return __svLocaleText("payment.back_plans",null,"Back to plans");}, get no_packs(){return __svLocaleText("payment.no_packs",null,"Credit packages are not available right now.");},
+      get busy(){return __svLocaleText("payment.opening",null,"Opening checkout…");}, get failed(){return __svLocaleText("payment.checkout_failed",null,"Checkout could not be opened. Please try again.");},
     },
   };
   // The three plans the window offers (the Store keeps the full list).
@@ -105,7 +109,7 @@
     return isFinite(n) ? n : 0;
   }
   function fmt(n) {
-    try { return Number(n).toLocaleString(lang() === 'ru' ? 'ru-RU' : 'en-US'); } catch (_) { return String(n); }
+    try { return __svLocaleFormat(Number(n),"toLocaleString",[root.SylvexLocale ? root.SylvexLocale.get() : (lang() === 'ru' ? 'ru-RU' : 'en-US')]); } catch (_) { return String(n); }
   }
 
   // ---------------------------------------------------------- the refusal
@@ -188,13 +192,7 @@
     var perks = [say('credits', { n: fmt(credits) })];
     if (photo && video) perks.push(say('examples', { photo: fmt(count(photo)), video: fmt(count(video)) }));
     perks.push(say('tools'));
-    return '<article class="sxpw-plan' + (plan.popular ? ' is-popular' : '') + '" data-sxpw-card="' + esc(plan.id) + '">'
-      + (plan.popular ? '<span class="sxpw-badge">' + esc(say('popular')) + '</span>' : '')
-      + '<h3>' + esc(plan.name) + '</h3>'
-      + '<div class="sxpw-price"><b>' + esc(priceOf(plan)) + '</b><span>' + esc(say('per_month')) + '</span></div>'
-      + '<ul>' + perks.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>'
-      + '<button type="button" class="sxpw-cta" data-sxpw-plan="' + esc(plan.id) + '">' + esc(say('choose')) + '</button>'
-      + '</article>';
+    return ("<article class=\"sxpw-plan"+(plan.popular ? ' is-popular' : '')+"\" data-sxpw-card=\""+(esc(plan.id))+"\">"+(plan.popular ? '<span class="sxpw-badge">' + esc(say('popular')) + '</span>' : '')+"<h3>"+(esc(plan.name))+"</h3><div class=\"sxpw-price\"><b>"+(esc(priceOf(plan)))+"</b><span>"+(esc(say('per_month')))+"</span></div><ul>"+(perks.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join(''))+"</ul><button type=\"button\" class=\"sxpw-cta\" data-sxpw-plan=\""+(esc(plan.id))+"\">"+(esc(say('choose')))+"</button></article>");
   }
 
   function fillPlans() {
@@ -212,32 +210,19 @@
   function body(kind, info) {
     if (kind === 'balance') {
       var known = info.required > 0;
-      return '<p class="sxpw-text">' + esc(known ? say('balance_text', { required: fmt(info.required), balance: fmt(info.balance) }) : say('balance_text_plain')) + '</p>'
-        + (known ? '<div class="sxpw-balance"><div><span>' + esc(say('need')) + '</span><b>' + esc(fmt(info.required)) + ' ⚡</b></div>'
-          + '<div><span>' + esc(say('have')) + '</span><b>' + esc(fmt(info.balance)) + ' ⚡</b></div></div>' : '')
-        + '<div class="sxpw-actions"><button type="button" class="sxpw-primary" data-sxpw-credits>' + esc(say('top_up')) + '</button>'
-        + '<button type="button" class="sxpw-link" data-sxpw-to-plans>' + esc(say('plans_link')) + '</button></div>';
+      return ("<p class=\"sxpw-text\">"+(esc(known ? say('balance_text', { required: fmt(info.required), balance: fmt(info.balance) }) : say('balance_text_plain')))+"</p>"+(known ? ("<div class=\"sxpw-balance\"><div><span>"+(esc(say('need')))+"</span><b>"+(esc(fmt(info.required)))+" ⚡</b></div><div><span>"+(esc(say('have')))+"</span><b>"+(esc(fmt(info.balance)))+" ⚡</b></div></div>") : '')+"<div class=\"sxpw-actions\"><button type=\"button\" class=\"sxpw-primary\" data-sxpw-credits>"+(esc(say('top_up')))+"</button><button type=\"button\" class=\"sxpw-link\" data-sxpw-to-plans>"+(esc(say('plans_link')))+"</button></div>");
     }
     if (kind === 'packs') {
-      return '<p class="sxpw-text">' + esc(say('packs_text')) + '</p>'
-        + '<div class="sxpw-packs" data-sxpw-packs-host><div class="sxpw-loading">' + esc(say('loading')) + '</div></div>'
-        + '<p class="sxpw-error" data-sxpw-error hidden></p>'
-        + '<button type="button" class="sxpw-link" data-sxpw-to-plans>' + esc(say('back_to_plans')) + '</button>';
+      return ("<p class=\"sxpw-text\">"+(esc(say('packs_text')))+"</p><div class=\"sxpw-packs\" data-sxpw-packs-host><div class=\"sxpw-loading\">"+(esc(say('loading')))+"</div></div><p class=\"sxpw-error\" data-sxpw-error hidden></p><button type=\"button\" class=\"sxpw-link\" data-sxpw-to-plans>"+(esc(say('back_to_plans')))+"</button>");
     }
-    return '<p class="sxpw-text">' + esc(say(kind + '_text')) + '</p>'
-      + '<div class="sxpw-plans" data-sxpw-plans-host><div class="sxpw-loading">' + esc(say('loading')) + '</div></div>'
-      + '<p class="sxpw-error" data-sxpw-error hidden></p>'
-      + '<button type="button" class="sxpw-link sxpw-credits-link" data-sxpw-credits>' + esc(say('credits_link')) + '</button>';
+    return ("<p class=\"sxpw-text\">"+(esc(say(kind + '_text')))+"</p><div class=\"sxpw-plans\" data-sxpw-plans-host><div class=\"sxpw-loading\">"+(esc(say('loading')))+"</div></div><p class=\"sxpw-error\" data-sxpw-error hidden></p><button type=\"button\" class=\"sxpw-link sxpw-credits-link\" data-sxpw-credits>"+(esc(say('credits_link')))+"</button>");
   }
 
   function render() {
     if (!node || !current) return;
     var kind = current.kind;
     node.querySelector('.sxpw-panel').innerHTML =
-      '<button type="button" class="sxpw-x" data-sxpw-close aria-label="' + esc(say('close')) + '">×</button>'
-      + '<span class="sxpw-eyebrow">' + esc(say('eyebrow')) + '</span>'
-      + '<h2 id="sxpwTitle">' + esc(say(kind + '_title')) + '</h2>'
-      + body(kind, current);
+      ("<button type=\"button\" class=\"sxpw-x\" data-sxpw-close aria-label=\""+(esc(say('close')))+"\">×</button><span class=\"sxpw-eyebrow\">"+(esc(say('eyebrow')))+"</span><h2 id=\"sxpwTitle\">"+(esc(say(kind + '_title')))+"</h2>"+(body(kind, current))+"");
     node.querySelector('.sxpw-panel').dataset.kind = kind;
     if (kind === 'packs') fillPacks();
     else if (kind !== 'balance') fillPlans();
@@ -250,8 +235,7 @@
       if (!node || !holder.isConnected) return;
       packs = (packs || []).filter(function (p) { return p && p.id; });
       holder.innerHTML = packs.length ? packs.map(function (p) {
-        return '<article class="sxpw-pack"><b>' + esc(fmt(p.credits)) + ' ⚡</b><span>' + esc(p.price || '') + '</span>'
-          + '<button type="button" class="sxpw-cta" data-sxpw-pack="' + esc(p.id) + '">' + esc(say('buy')) + '</button></article>';
+        return ("<article class=\"sxpw-pack\"><b>"+(esc(fmt(p.credits)))+" ⚡</b><span>"+(esc(p.price || ''))+"</span><button type=\"button\" class=\"sxpw-cta\" data-sxpw-pack=\""+(esc(p.id))+"\">"+(esc(say('buy')))+"</button></article>");
       }).join('') : '<div class="sxpw-loading">' + esc(say('no_packs')) + '</div>';
     }, function () {
       if (holder.isConnected) holder.innerHTML = '<div class="sxpw-loading">' + esc(say('no_packs')) + '</div>';

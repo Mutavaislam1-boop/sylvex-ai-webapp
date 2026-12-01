@@ -33,8 +33,8 @@
     if (!query) { results.hidden = true; return; }
     const matches = sections.filter((section) => section.textContent.toLowerCase().includes(query)).slice(0, 8);
     results.innerHTML = matches.length
-      ? matches.map((section) => '<button data-target="' + section.id + '"><b>' + section.dataset.title + '</b><span>' + section.textContent.trim().replace(/\s+/g, ' ').slice(0, 110) + '…</span></button>').join('')
-      : '<p>Ничего не найдено</p>';
+      ? matches.map((section) => ("<button data-target=\""+(section.id)+"\"><b>"+(section.dataset.title)+"</b><span>"+(section.textContent.trim().replace(/\s+/g, ' ').slice(0, 110))+"…</span></button>")).join('')
+      : "<p data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.480fae1c4bc97f4b&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Ничего не найдено</p>";
     results.hidden = false;
   });
   results.addEventListener('click', (event) => {

@@ -1,43 +1,47 @@
 <!doctype html>
 <html lang="ru" data-theme="dark">
 <head>
-  <script src="/js/api-auth.js?v=security-1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Центр знаний · SYLVEX</title><link rel="stylesheet" href="css/docs-center.css"></head>
+  <script src="/js/locale-catalog.js?v=i18n14-a33150ecea56"></script>
+  <script src="/js/locale.js?v=i18n14-a33150ecea56"></script>
+  <link rel="stylesheet" href="/css/locale.css?v=i18n14-a33150ecea56">
+
+  <script src="/js/api-auth.js?v=security-1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.f0239406495fe706&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Центр знаний · SYLVEX</title><link rel="stylesheet" href="css/docs-center.css"></head>
 <body>
   <header class="center-header">
-    <a class="center-back" href="index.html" aria-label="Закрыть документацию">×</a>
-    <a class="center-brand" href="docs.html"><img src="assets/logo.png" alt=""><b>SYLVEX</b><span>Центр знаний</span></a>
-    <div class="center-current"><small>Раздел</small><b id="currentTitle">Изображения</b></div>
-    <button class="center-theme" id="centerTheme" type="button" aria-label="Сменить тему">◐</button>
-    <button class="sections-toggle" id="sectionsToggle" type="button" aria-expanded="false"><span>☰</span><b>Разделы</b></button>
+    <a class="center-back" href="index.html" aria-label="Закрыть документацию" data-i18n-attrs="{&quot;aria-label&quot;:&quot;guide.close_docs&quot;}">×</a>
+    <a class="center-brand" href="docs.html"><img src="assets/logo.png" alt=""><b data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4aab61e2b8a7b57a&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">SYLVEX</b><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detail.knowledge&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Центр знаний</span></a>
+    <div class="center-current"><small data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.section&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Раздел</small><b id="currentTitle" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;cat_image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Изображения</b></div>
+    <button class="center-theme" id="centerTheme" type="button" aria-label="Сменить тему" data-i18n-attrs="{&quot;aria-label&quot;:&quot;detail.change_theme&quot;}">◐</button>
+    <button class="sections-toggle" id="sectionsToggle" type="button" aria-expanded="false"><span>☰</span><b data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.sections&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Разделы</b></button>
   </header>
   <div class="center-layout">
-    <button class="sections-scrim" id="sectionsScrim" aria-label="Закрыть разделы"></button>
-    <aside class="sections-sidebar" id="sectionsSidebar" aria-label="Разделы Центра знаний">
-      <div class="sections-head"><span>Центр знаний</span></div>
+    <button class="sections-scrim" id="sectionsScrim" aria-label="Закрыть разделы" data-i18n-attrs="{&quot;aria-label&quot;:&quot;label.close_sections&quot;}"></button>
+    <aside class="sections-sidebar" id="sectionsSidebar" aria-label="Разделы Центра знаний" data-i18n-attrs="{&quot;aria-label&quot;:&quot;public.knowledge_sections&quot;}">
+      <div class="sections-head"><span data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detail.knowledge&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Центр знаний</span></div>
       <nav>
-        <button class="active" data-page="images">Изображения</button>
-        <button data-page="video">Видео</button>
-        <button data-page="music">Музыка</button>
-        <button data-page="voice">Голос</button>
-        <button data-page="text">Текст</button>
-        <button data-page="general">Руководство пользователя</button>
-        <button data-page="pricing">Прайс</button>
-        <button data-page="doc01">Политика конфиденциальности</button>
-<button data-page="doc02">Условия использования</button>
-<button data-page="doc03">Оплата, возвраты и отмена подписок</button>
-<button data-page="doc04">Кредиты и подписки</button>
-<button data-page="doc05">Правила использования ИИ</button>
-<button data-page="doc06">Интеллектуальная собственность и авторские права</button>
-<button data-page="doc07">Политика Cookies и локального хранения</button>
-<button data-page="doc08">Удаление аккаунта и данных</button>
-<button data-page="doc09">О компании</button>
-<button data-page="doc12">Помощь и FAQ</button>
-<button data-page="doc13">Контакты и поддержка</button>
-<button data-page="doc14">Юридические уведомления и обновления правил</button>
-<button data-page="doc15">Дополнительные условия Telegram</button>
+        <button class="active" data-page="images" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;cat_image&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Изображения</button>
+        <button data-page="video" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;pill_video&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Видео</button>
+        <button data-page="music" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;tool_music&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Музыка</button>
+        <button data-page="voice" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;pill_voice&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Голос</button>
+        <button data-page="text" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;pill_text&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Текст</button>
+        <button data-page="general" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;platform.guide&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Руководство пользователя</button>
+        <button data-page="pricing" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.prices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Прайс</button>
+        <button data-page="doc01" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;privacy&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Политика конфиденциальности</button>
+<button data-page="doc02" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;terms&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Условия использования</button>
+<button data-page="doc03" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.30f241d42984f311&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Оплата, возвраты и отмена подписок</button>
+<button data-page="doc04" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;public.credits_subscriptions&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Кредиты и подписки</button>
+<button data-page="doc05" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;platform.ai_rules&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Правила использования ИИ</button>
+<button data-page="doc06" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.2231fddc753fa99f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Интеллектуальная собственность и авторские права</button>
+<button data-page="doc07" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.1fdfbda043632725&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Политика Cookies и локального хранения</button>
+<button data-page="doc08" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;erasure.title&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Удаление аккаунта и данных</button>
+<button data-page="doc09" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;v.about_us&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">О компании</button>
+<button data-page="doc12" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;detail.help_faq&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Помощь и FAQ</button>
+<button data-page="doc13" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;shell.contact&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Контакты и поддержка</button>
+<button data-page="doc14" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c2f838a06cab118f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Юридические уведомления и обновления правил</button>
+<button data-page="doc15" data-i18n-text="{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3963ec27673c77a0&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}">Дополнительные условия Telegram</button>
       </nav>
     </aside>
-    <main class="center-main"><iframe id="docsFrame" title="Документация SYLVEX" src="about:blank"></iframe></main>
+    <main class="center-main"><iframe id="docsFrame" title="Документация SYLVEX" src="about:blank" data-i18n-attrs="{&quot;title&quot;:&quot;public.docs&quot;}"></iframe></main>
   </div>
   <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="js/documents-data.js?v=docs-030"></script><script src="js/docs-center.js?v=docs-030"></script>
 </body></html>

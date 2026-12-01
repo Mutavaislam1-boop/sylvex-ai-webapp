@@ -88,7 +88,9 @@ def _options(model, scenario):
         "reference_images": [UPLOAD], "referenceImageUrls": [UPLOAD],
     }
     if model == "kling_effects":
-        opts.update(effect_scene="hug", video_effects=True, generation_mode="video_effects")
+        # Hug/Kiss were retired. Exercise a currently admitted effect so the
+        # reference-forwarding assertion still reaches the working adapter.
+        opts.update(effect_scene="fuzzyfuzzy", video_effects=True, generation_mode="video_effects")
     if scenario == "frames":
         opts.update(start_image=START, end_image=END, generation_mode="image_to_video")
     elif scenario == "video":
@@ -184,6 +186,15 @@ def test_registry_image_slots_match_adapter(model, captured):
         assert not _uploaded_ref_reaches_provider(model, captured), model
     elif model not in {"heygen_cinematic_avatar"}:  # needs avatar ids to submit at all
         assert _uploaded_ref_reaches_provider(model, captured), model
+
+
+@pytest.mark.parametrize('scene', ['hug', 'kiss'])
+def test_retired_effects_reject_references_before_provider_dispatch(scene, captured):
+    opts = _options('kling_effects', 'refs_only')
+    opts['effect_scene'] = scene
+    result = _dispatch('kling_effects', opts)
+    assert result['ok'] is False and captured == []
+    assert video_router.kling_offline_effect_scene('kling_effects', {'video_options': opts}) == scene
 
 
 @pytest.mark.parametrize("model", sorted(video_router.VIDEO_MODEL_CONFIG))

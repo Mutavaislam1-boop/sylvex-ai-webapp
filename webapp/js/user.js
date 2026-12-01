@@ -1,3 +1,7 @@
+
+function __svLocaleFormat(value,method,args){var l=globalThis.SylvexLocale;return l&&l.formatValue?l.formatValue(value,method,args):value[method].apply(value,["en"].concat(args.slice(1)));}
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 // =====================================================
 // АВТОДОКУМЕНТАЦИЯ SYLVEX: webapp/js/user.js
 // Файл содержит frontend-логику Mini App.
@@ -56,7 +60,7 @@
   // =====================================================
   function fmtNum(n) {
     const v = Number(n || 0);
-    return v.toLocaleString();
+    return __svLocaleFormat(v,"toLocaleString",[]);
   }
 
   // =====================================================
@@ -221,23 +225,23 @@
       setText('profileBalanceUsd', usd);
     }
     setText('profilePlan', u.subscription_status === 'active'
-      ? (u.subscription_plan === 'year' ? 'Pro · 1 год' : 'Pro · 1 месяц')
-      : 'Free');
-    setText('profileReferrals', Number(u.referrals_count || 0).toLocaleString());
-    setText('profileGens', Number(u.generations_count || 0).toLocaleString());
-    setText('profileSpent', Number(u.tokens_spent || 0).toLocaleString() + ' ⚡️');
-    setText('tbGenToday', Number(u.generations_count || 0).toLocaleString());
-    setText('tbStreak', Number(u.tokens_spent || 0).toLocaleString());
+      ? (u.subscription_plan === 'year' ? __svLocaleText("ui.1ad24a037b3c415a",null,"Pro · 1 год") : __svLocaleText("ui.e1af0ebac97837fb",null,"Pro · 1 месяц"))
+      : __svLocaleText("v.free",null,"Free"));
+    setText('profileReferrals', __svLocaleFormat(Number(u.referrals_count || 0),"toLocaleString",[]));
+    setText('profileGens', __svLocaleFormat(Number(u.generations_count || 0),"toLocaleString",[]));
+    setText('profileSpent', __svLocaleFormat(Number(u.tokens_spent || 0),"toLocaleString",[]) + ' ⚡️');
+    setText('tbGenToday', __svLocaleFormat(Number(u.generations_count || 0),"toLocaleString",[]));
+    setText('tbStreak', __svLocaleFormat(Number(u.tokens_spent || 0),"toLocaleString",[]));
     if (u.created_at) {
       try {
         const d = new Date(u.created_at);
-        setText('profileSince', d.toLocaleString(undefined, { month: 'short', year: 'numeric' }));
+        setText('profileSince', __svLocaleFormat(d,"toLocaleString",[undefined,{ month: 'short', year: 'numeric' }]));
       } catch {}
     }
     const pb = document.getElementById('profileUserBadge'); if (pb) { pb.textContent = badge; pb.removeAttribute('data-i18n'); }
 
     if (balanceKnown) {
-      setText('shopBalance', balNum.toLocaleString());
+      setText('shopBalance', __svLocaleFormat(balNum,"toLocaleString",[]));
       setText('shopBalanceUsd', usd);
     }
 
@@ -370,13 +374,9 @@
         renderIdentity(placeholderIdentity);
       }
       loadProfileFast(tgUser);
-      // Apply Telegram language code if we support it.
-      if (tgUser.language_code && S.setLang) {
-        const code = tgUser.language_code.slice(0, 2).toLowerCase();
-        if (['en', 'ru', 'ar', 'tr'].includes(code) && !localStorage.getItem('sylvex-lang')) {
-          S.setLang(code);
-        }
-      }
+      // The saved SYLVEX account preference is authoritative across
+      // clients; Telegram's own device language does not overwrite it.
+      if (window.SylvexLocale) window.SylvexLocale.sync(true);
     }
 
     const telegramId = (tgUser && tgUser.telegram_id) || (S.user && S.user.telegram_id);

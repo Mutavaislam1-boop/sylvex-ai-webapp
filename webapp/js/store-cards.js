@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /* SYLVEX Store cards: subscription plans, credit packages and the custom
    amount, shared by the Website Store (sylvex-website/store.html) and the
    Telegram Mini App shop view (sylvex-ai-webapp/webapp/cabinet.html).
@@ -44,11 +46,11 @@
   // balance, not separate allowances. Text is one request of 1,000 input +
   // 1,000 output tokens.
   var EXAMPLES = [
-    { key: 'photo', cost: 3, model: 'grok', label: 'Grok' },
-    { key: 'video', cost: 9, model: 'seedance_1_5_pro', label: 'Seedance 1.5 Pro', seconds: 5, resolution: '480p' },
-    { key: 'music', cost: 6, model: 'google_lyria_3_clip', label: 'Google Lyria 3 Clip', seconds: 30 },
-    { key: 'voice', cost: 1, model: 'gemini_3_1_flash_tts_preview', label: 'Gemini 3.1 Flash TTS', characters: 1000 },
-    { key: 'text', cost: 1, model: 'qwen_turbo', label: 'Qwen Turbo', inputTokens: 1000, outputTokens: 1000, inputCredits: 0.0075, outputCredits: 0.03 },
+    { key: 'photo', cost: 3, model: 'grok', get label(){return __svLocaleText("ui.dca61d32363b091b",null,"Grok");} },
+    { key: 'video', cost: 9, model: 'seedance_1_5_pro', get label(){return __svLocaleText("ui.2f2b2154ac819158",null,"Seedance 1.5 Pro");}, seconds: 5, resolution: '480p' },
+    { key: 'music', cost: 6, model: 'google_lyria_3_clip', get label(){return __svLocaleText("ui.245feaa44431858c",null,"Google Lyria 3 Clip");}, seconds: 30 },
+    { key: 'voice', cost: 1, model: 'gemini_3_1_flash_tts_preview', get label(){return __svLocaleText("ui.9c14c418abf48e4c",null,"Gemini 3.1 Flash TTS");}, characters: 1000 },
+    { key: 'text', cost: 1, model: 'qwen_turbo', get label(){return __svLocaleText("ui.658034c150a5bda2",null,"Qwen Turbo");}, inputTokens: 1000, outputTokens: 1000, inputCredits: 0.0075, outputCredits: 0.03 },
   ];
 
   // Server catalog examples ({photo: {credits, label, ...}, ...}) -> rows.
@@ -73,48 +75,48 @@
   }
 
   var EN = {
-    store_period_month: 'Monthly',
-    store_period_year: 'Annual',
+    get store_period_month(){return __svLocaleText("store_period_month",null,"Monthly");},
+    get store_period_year(){return __svLocaleText("store_period_year",null,"Annual");},
     store_per_month: '/ mo',
-    store_billed_monthly: 'One month · no auto-renewal',
+    get store_billed_monthly(){return __svLocaleText("store_billed_monthly",null,"One month · no auto-renewal");},
     store_billed_annually: '{total} for 12 months · save {pct}%',
-    store_billed_monthly_auto: 'Billed monthly · cancel anytime',
+    get store_billed_monthly_auto(){return __svLocaleText("store_billed_monthly_auto",null,"Billed monthly · cancel anytime");},
     store_billed_annually_auto: '{total} billed yearly · save {pct}% · cancel anytime',
-    store_credits_monthly: 'Every paid month',
-    store_credits_annual: 'Full annual allocation upfront',
+    get store_credits_monthly(){return __svLocaleText("store_credits_monthly",null,"Every paid month");},
+    get store_credits_annual(){return __svLocaleText("store_credits_annual",null,"Full annual allocation upfront");},
     store_per_year: '/ year',
     store_billed_annually_stars: 'One payment for 12 months · save {pct}% · no auto-renewal',
-    store_renews_every_30_days: 'Automatically renews every 30 days. Cancel anytime.',
-    store_custom_input_credits: 'Amount of ⚡',
+    get store_renews_every_30_days(){return __svLocaleText("store_renews_every_30_days",null,"Automatically renews every 30 days. Cancel anytime.");},
+    get store_custom_input_credits(){return __svLocaleText("store_custom_input_credits",null,"Amount of ⚡");},
     store_custom_range_credits: 'From {min} to {max} ⚡',
     store_custom_error_credits: 'Enter a whole number of ⚡ from {min} to {max}.',
-    store_examples_title: 'What you can create',
-    store_example_photo: 'Images',
-    store_example_video: 'Video · 5 sec',
+    get store_examples_title(){return __svLocaleText("store_examples_title",null,"What you can create");},
+    get store_example_photo(){return __svLocaleText("cat_image",null,"Images");},
+    get store_example_video(){return __svLocaleText("store_example_video",null,"Video · 5 sec");},
     store_example_music: 'Music · {seconds} sec',
-    store_example_voice: 'Voice · 1,000 chars',
-    store_example_text: 'Text · 1K in + 1K out',
-    store_by_tokens: 'By tokens',
-    store_select_plan: 'Select plan',
-    store_plan_soon: 'Coming soon',
-    store_popular: 'Popular',
-    store_billing_period: 'Billing period',
-    store_business_title: 'For businesses and organizations',
-    store_business_text: 'For questions about using the SYLVEX platform in your organization, contact our sales team.',
-    store_contact_sales: 'Contact Sales',
-    store_credits_label: 'SYLVEX credits',
-    store_select: 'Select',
-    store_selected: 'Selected',
-    store_custom_title: 'Custom amount',
+    get store_example_voice(){return __svLocaleText("ui.9a1af7b6618a8b73",null,"Voice · 1,000 chars");},
+    get store_example_text(){return __svLocaleText("ui.847bd1a53a8ed41e",null,"Text · 1K in + 1K out");},
+    get store_by_tokens(){return __svLocaleText("store_by_tokens",null,"By tokens");},
+    get store_select_plan(){return __svLocaleText("store_select_plan",null,"Select plan");},
+    get store_plan_soon(){return __svLocaleText("store_plan_soon",null,"Coming soon");},
+    get store_popular(){return __svLocaleText("popular",null,"Popular");},
+    get store_billing_period(){return __svLocaleText("store_billing_period",null,"Billing period");},
+    get store_business_title(){return __svLocaleText("store_business_title",null,"For businesses and organizations");},
+    get store_business_text(){return __svLocaleText("ui.bbae58f325696bff",null,"For questions about using the SYLVEX platform in your organization, contact our sales team.");},
+    get store_contact_sales(){return __svLocaleText("ui.484aa053905e2a3f",null,"Contact Sales");},
+    get store_credits_label(){return __svLocaleText("public.credits",null,"SYLVEX credits");},
+    get store_select(){return __svLocaleText("store_select",null,"Select");},
+    get store_selected(){return __svLocaleText("store_selected",null,"Selected");},
+    get store_custom_title(){return __svLocaleText("store_custom_title",null,"Custom amount");},
     store_custom_range: 'From {min} to {max}',
-    store_custom_input: 'Amount in USD',
+    get store_custom_input(){return __svLocaleText("store_custom_input",null,"Amount in USD");},
     store_custom_error: 'Enter an amount from {min} to {max}.',
-    store_custom_cents: 'Use at most two decimal places.',
-    store_summary_package: 'Selected package',
-    store_summary_credits: 'Credits to add',
-    store_continue: 'Continue to payment',
-    store_pack_soon: 'This package isn’t available for purchase yet.',
-    store_custom_soon: 'Custom amounts will be available soon.',
+    get store_custom_cents(){return __svLocaleText("store_custom_cents",null,"Use at most two decimal places.");},
+    get store_summary_package(){return __svLocaleText("store_summary_package",null,"Selected package");},
+    get store_summary_credits(){return __svLocaleText("store_summary_credits",null,"Credits to add");},
+    get store_continue(){return __svLocaleText("store_continue",null,"Continue to payment");},
+    get store_pack_soon(){return __svLocaleText("ui.7f07fcedde34e801",null,"This package isn’t available for purchase yet.");},
+    get store_custom_soon(){return __svLocaleText("store_custom_soon",null,"Custom amounts will be available soon.");},
     store_examples_note: 'Examples are alternative uses of the same balance, not separate allowances. Each uses the cheapest model in its category at current prices: images {photo}; video {video}; music {music}; voice {voice}; text {text}.',
     store_note_photo: '{model}, {credits} ⚡ per image',
     store_note_video: '{model} {resolution}, {credits} ⚡ per {seconds} sec',
@@ -186,8 +188,8 @@
   }
 
   function makeFormat(locale) {
-    var number = new Intl.NumberFormat(locale || 'en', { maximumFractionDigits: 0 });
-    var decimal = new Intl.NumberFormat(locale || 'en', { maximumFractionDigits: 4 });
+    var number = new Intl.NumberFormat((globalThis.SylvexLocale ? globalThis.SylvexLocale.get() : 'en'), { maximumFractionDigits: 0 });
+    var decimal = new Intl.NumberFormat((globalThis.SylvexLocale ? globalThis.SylvexLocale.get() : 'en'), { maximumFractionDigits: 4 });
     return {
       number: function (n) { return number.format(n); },
       decimal: function (n) { return n == null ? '—' : decimal.format(n); },
@@ -212,10 +214,7 @@
   }
 
   function creditPanel(fmt, credits, note, strong) {
-    return '<div class="sxs-credit' + (strong ? ' sxs-credit--strong' : '') + '">' +
-      '<div class="sxs-credit-amount">' + icon('bolt', 'sxs-bolt') + '<span data-sxs-credits>' + escapeHtml(fmt.number(credits)) + '</span><span class="sxs-emoji" aria-hidden="true">⚡</span></div>' +
-      '<div class="sxs-credit-note">' + escapeHtml(note) + '</div>' +
-    '</div>';
+    return ("<div class=\"sxs-credit"+(strong ? ' sxs-credit--strong' : '')+"\"><div class=\"sxs-credit-amount\">"+(icon('bolt', 'sxs-bolt'))+"<span data-sxs-credits>"+(escapeHtml(fmt.number(credits)))+"</span><span class=\"sxs-emoji\" aria-hidden=\"true\">⚡</span></div><div class=\"sxs-credit-note\">"+(escapeHtml(note))+"</div></div>");
   }
 
   function exampleValue(tr, fmt, credits, example) {
@@ -225,16 +224,10 @@
   }
 
   function examplesBlock(tr, fmt, credits, examples) {
-    return '<div class="sxs-examples">' +
-      '<div class="sxs-examples-title">' + escapeHtml(tr('store_examples_title')) + '</div>' +
-      examples.map(function (example) {
+    return ("<div class=\"sxs-examples\"><div class=\"sxs-examples-title\">"+(escapeHtml(tr('store_examples_title')))+"</div>"+(examples.map(function (example) {
         var value = exampleValue(tr, fmt, credits, example);
-        return '<div class="sxs-example" data-example="' + example.key + '">' +
-          '<span class="sxs-example-label">' + icon(example.key) + '<span>' + escapeHtml(tr('store_example_' + example.key, { seconds: example.seconds || 30 })) + '</span></span>' +
-          '<span class="sxs-example-value" data-sxs-example-value>' + escapeHtml(value) + '</span>' +
-        '</div>';
-      }).join('') +
-    '</div>';
+        return ("<div class=\"sxs-example\" data-example=\""+(example.key)+"\"><span class=\"sxs-example-label\">"+(icon(example.key))+"<span>"+(escapeHtml(tr('store_example_' + example.key, { seconds: example.seconds || 30 })))+"</span></span><span class=\"sxs-example-value\" data-sxs-example-value>"+(escapeHtml(value))+"</span></div>");
+      }).join(''))+"</div>");
   }
 
   function examplesNote(tr, fmt, examples) {
@@ -357,30 +350,13 @@
       var period = state.periods[plan.id] || 'month';
       var v = planView(plan, period);
       var price = v.price, available = v.available, note = v.note, amount = v.amount, unit = v.unit;
-      return '<article class="sxs-card sxs-plan' + (plan.popular ? ' is-popular' : '') + '" data-plan="' + plan.id + '">' +
-        '<div class="sxs-plan-head"><h3 class="sxs-plan-name">' + escapeHtml(plan.name) + '</h3>' +
-          (plan.popular ? '<span class="sxs-badge">' + escapeHtml(tr('store_popular')) + '</span>' : '') + '</div>' +
-        '<div class="sxs-seg" role="group" aria-label="' + escapeHtml(tr('store_billing_period')) + '">' +
-          ['month', 'year'].map(function (p) {
+      return ("<article class=\"sxs-card sxs-plan"+(plan.popular ? ' is-popular' : '')+"\" data-plan=\""+(plan.id)+"\"><div class=\"sxs-plan-head\"><h3 class=\"sxs-plan-name\">"+(escapeHtml(plan.name))+"</h3>"+(plan.popular ? '<span class="sxs-badge">' + escapeHtml(tr('store_popular')) + '</span>' : '')+"</div><div class=\"sxs-seg\" role=\"group\" aria-label=\""+(escapeHtml(tr('store_billing_period')))+"\">"+(['month', 'year'].map(function (p) {
             return '<button type="button" data-sxs-period="' + p + '" aria-pressed="' + (p === period) + '">' + escapeHtml(tr('store_period_' + p)) + '</button>';
-          }).join('') +
-        '</div>' +
-        '<div class="sxs-price"><span class="sxs-price-amount">' + escapeHtml(amount) + '</span><span class="sxs-price-unit">' + escapeHtml(unit) + '</span></div>' +
-        '<div class="sxs-price-note">' + escapeHtml(note) + '</div>' +
-        creditPanel(fmt, price.credits, v.creditNote, true) +
-        examplesBlock(tr, fmt, price.credits, examples) +
-        '<button type="button" class="sxs-plan-cta" data-sxs-select-plan' + (available ? '' : ' disabled aria-disabled="true"') + '>' +
-          escapeHtml(tr(available ? 'store_select_plan' : 'store_plan_soon')) + '</button>' +
-      '</article>';
+          }).join(''))+"</div><div class=\"sxs-price\"><span class=\"sxs-price-amount\">"+(escapeHtml(amount))+"</span><span class=\"sxs-price-unit\">"+(escapeHtml(unit))+"</span></div><div class=\"sxs-price-note\">"+(escapeHtml(note))+"</div>"+(creditPanel(fmt, price.credits, v.creditNote, true))+""+(examplesBlock(tr, fmt, price.credits, examples))+"<button type=\"button\" class=\"sxs-plan-cta\" data-sxs-select-plan"+(available ? '' : ' disabled aria-disabled="true"')+">"+(escapeHtml(tr(available ? 'store_select_plan' : 'store_plan_soon')))+"</button></article>");
     }
 
     function businessCard() {
-      return '<article class="sxs-card sxs-plan sxs-business" data-plan="business">' +
-        '<div class="sxs-plan-head"><h3 class="sxs-plan-name">SYLVEX Business</h3></div>' +
-        '<div class="sxs-business-title">' + escapeHtml(tr('store_business_title')) + '</div>' +
-        '<p class="sxs-business-text">' + escapeHtml(tr('store_business_text')) + '</p>' +
-        '<button type="button" class="sxs-continue sxs-business-cta" data-sxs-contact-sales>' + escapeHtml(tr('store_contact_sales')) + icon('arrow', 'sxs-arrow') + '</button>' +
-      '</article>';
+      return ("<article class=\"sxs-card sxs-plan sxs-business\" data-plan=\"business\"><div class=\"sxs-plan-head\"><h3 class=\"sxs-plan-name\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4d65255c74f2a850&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">SYLVEX Business</h3></div><div class=\"sxs-business-title\">"+(escapeHtml(tr('store_business_title')))+"</div><p class=\"sxs-business-text\">"+(escapeHtml(tr('store_business_text')))+"</p><button type=\"button\" class=\"sxs-continue sxs-business-cta\" data-sxs-contact-sales>"+(escapeHtml(tr('store_contact_sales')))+""+(icon('arrow', 'sxs-arrow'))+"</button></article>");
     }
 
     container.classList.add('sxs-root', 'sxs-plans');
@@ -459,37 +435,14 @@
     function packCard(usd) {
       var selected = !state.customOpen && state.usd === usd;
       var credits = creditsForUsd(usd);
-      return '<article class="sxs-card sxs-pack' + (selected ? ' is-selected' : '') + '" data-pack-usd="' + usd + '"' +
-          ' data-checkout-card data-checkout-title="' + escapeHtml(fmt.number(credits) + ' ⚡') + '" data-checkout-price="' + escapeHtml(priceLabel(usd, 0)) + '">' +
-        '<div class="sxs-pack-head"><span class="sxs-pack-price">' + escapeHtml(priceLabel(usd, 0)) + '</span>' +
-          (selected ? icon('check', 'sxs-pick sxs-pick--on') : '<span class="sxs-pick" aria-hidden="true"></span>') + '</div>' +
-        creditPanel(fmt, credits, tr('store_credits_label'), false) +
-        examplesBlock(tr, fmt, credits, examples) +
-        '<button type="button" class="sxs-pack-cta" data-sxs-pick="' + usd + '" aria-pressed="' + selected + '">' + escapeHtml(tr(selected ? 'store_selected' : 'store_select')) + '</button>' +
-      '</article>';
+      return ("<article class=\"sxs-card sxs-pack"+(selected ? ' is-selected' : '')+"\" data-pack-usd=\""+(usd)+"\" data-checkout-card data-checkout-title=\""+(escapeHtml(fmt.number(credits) + ' ⚡'))+"\" data-checkout-price=\""+(escapeHtml(priceLabel(usd, 0)))+"\"><div class=\"sxs-pack-head\"><span class=\"sxs-pack-price\">"+(escapeHtml(priceLabel(usd, 0)))+"</span>"+(selected ? icon('check', 'sxs-pick sxs-pick--on') : '<span class="sxs-pick" aria-hidden="true"></span>')+"</div>"+(creditPanel(fmt, credits, tr('store_credits_label'), false))+""+(examplesBlock(tr, fmt, credits, examples))+"<button type=\"button\" class=\"sxs-pack-cta\" data-sxs-pick=\""+(usd)+"\" aria-pressed=\""+(selected)+"\">"+(escapeHtml(tr(selected ? 'store_selected' : 'store_select')))+"</button></article>");
     }
 
     function customCard() {
       var parsed = parseCustom(state.customRaw);
       var credits = parsed.ok ? parsed.credits : 0;
       var error = customError(parsed);
-      return '<section class="sxs-card sxs-custom' + (state.customOpen ? ' is-open' : '') + '">' +
-        '<button type="button" class="sxs-custom-head" data-sxs-custom-toggle aria-expanded="' + state.customOpen + '" aria-controls="sxsCustomBody">' +
-          icon('sliders', 'sxs-custom-icon') +
-          '<span class="sxs-custom-text"><span class="sxs-custom-title">' + escapeHtml(tr('store_custom_title')) + '</span>' +
-          '<span class="sxs-custom-range">' + escapeHtml(tr(customCredits ? 'store_custom_range_credits' : 'store_custom_range', range)) + '</span></span>' +
-          icon('chevron', 'sxs-chevron') +
-        '</button>' +
-        '<div class="sxs-custom-body" id="sxsCustomBody"' + (state.customOpen ? '' : ' hidden') + '>' +
-          '<label class="sxs-amount"><span class="sxs-amount-label">' + escapeHtml(tr(customCredits ? 'store_custom_input_credits' : 'store_custom_input')) + '</span>' +
-            '<span class="sxs-amount-field' + (error ? ' is-invalid' : '') + '"><span aria-hidden="true">' + (customCredits ? '⚡' : '$') + '</span>' +
-            '<input type="text" inputmode="' + (customCredits ? 'numeric' : 'decimal') + '" autocomplete="off" data-sxs-custom-input value="' + escapeHtml(state.customRaw) + '" placeholder="' + (customCredits ? '1000' : '10') + '"' +
-              ' aria-invalid="' + !!error + '" aria-describedby="sxsCustomError"></span></label>' +
-          '<div class="sxs-field-error" id="sxsCustomError" role="alert">' + escapeHtml(error) + '</div>' +
-          creditPanel(fmt, credits, tr('store_credits_label'), false) +
-          examplesBlock(tr, fmt, credits, examples) +
-        '</div>' +
-      '</section>';
+      return ("<section class=\"sxs-card sxs-custom"+(state.customOpen ? ' is-open' : '')+"\"><button type=\"button\" class=\"sxs-custom-head\" data-sxs-custom-toggle aria-expanded=\""+(state.customOpen)+"\" aria-controls=\"sxsCustomBody\">"+(icon('sliders', 'sxs-custom-icon'))+"<span class=\"sxs-custom-text\"><span class=\"sxs-custom-title\">"+(escapeHtml(tr('store_custom_title')))+"</span><span class=\"sxs-custom-range\">"+(escapeHtml(tr(customCredits ? 'store_custom_range_credits' : 'store_custom_range', range)))+"</span></span>"+(icon('chevron', 'sxs-chevron'))+"</button><div class=\"sxs-custom-body\" id=\"sxsCustomBody\""+(state.customOpen ? '' : ' hidden')+"><label class=\"sxs-amount\"><span class=\"sxs-amount-label\">"+(escapeHtml(tr(customCredits ? 'store_custom_input_credits' : 'store_custom_input')))+"</span><span class=\"sxs-amount-field"+(error ? ' is-invalid' : '')+"\"><span aria-hidden=\"true\" data-i18n-lookup=\"[0]\">"+(customCredits ? '⚡' : '$')+"</span><input type=\"text\" inputmode=\""+(customCredits ? 'numeric' : 'decimal')+"\" autocomplete=\"off\" data-sxs-custom-input value=\""+(escapeHtml(state.customRaw))+"\" placeholder=\""+(customCredits ? '1000' : '10')+"\" aria-invalid=\""+(!!error)+"\" aria-describedby=\"sxsCustomError\"></span></label><div class=\"sxs-field-error\" id=\"sxsCustomError\" role=\"alert\">"+(escapeHtml(error))+"</div>"+(creditPanel(fmt, credits, tr('store_credits_label'), false))+""+(examplesBlock(tr, fmt, credits, examples))+"</div></section>");
     }
 
     // What Continue would buy right now: a host product id for a package,
@@ -523,13 +476,7 @@
         credits = creditsForUsd(usd);
       }
       var price = credits ? priceLabel(usd, 2) : (starsPrice ? '—' : fmt.usd(0, 2));
-      return '<div class="sxs-summary" data-checkout-card data-checkout-title="' + escapeHtml(fmt.number(credits) + ' ⚡') + '" data-checkout-price="' + escapeHtml(price) + '">' +
-        '<div class="sxs-summary-row"><span>' + escapeHtml(tr('store_summary_package')) + '</span><b data-sxs-summary-usd>' + escapeHtml(price) + '</b></div>' +
-        '<div class="sxs-summary-row"><span>' + escapeHtml(tr('store_summary_credits')) + '</span><b>' + icon('bolt', 'sxs-bolt') + '<span data-sxs-summary-credits>' + escapeHtml(fmt.number(credits)) + '</span><span class="sxs-emoji" aria-hidden="true">⚡</span></b></div>' +
-        '<button type="button" class="sxs-continue" data-sxs-continue' + continueAttrs(target) + '>' +
-          escapeHtml(tr('store_continue')) + icon('arrow', 'sxs-arrow') + '</button>' +
-        (note ? '<p class="sxs-summary-note">' + escapeHtml(note) + '</p>' : '') +
-      '</div>';
+      return ("<div class=\"sxs-summary\" data-checkout-card data-checkout-title=\""+(escapeHtml(fmt.number(credits) + ' ⚡'))+"\" data-checkout-price=\""+(escapeHtml(price))+"\"><div class=\"sxs-summary-row\"><span>"+(escapeHtml(tr('store_summary_package')))+"</span><b data-sxs-summary-usd>"+(escapeHtml(price))+"</b></div><div class=\"sxs-summary-row\"><span>"+(escapeHtml(tr('store_summary_credits')))+"</span><b>"+(icon('bolt', 'sxs-bolt'))+"<span data-sxs-summary-credits>"+(escapeHtml(fmt.number(credits)))+"</span><span class=\"sxs-emoji\" aria-hidden=\"true\">⚡</span></b></div><button type=\"button\" class=\"sxs-continue\" data-sxs-continue"+(continueAttrs(target))+">"+(escapeHtml(tr('store_continue')))+""+(icon('arrow', 'sxs-arrow'))+"</button>"+(note ? '<p class="sxs-summary-note">' + escapeHtml(note) + '</p>' : '')+"</div>");
     }
 
     function paint() {

@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 // =====================================================
 // АВТОДОКУМЕНТАЦИЯ SYLVEX: webapp/js/data.js
 // Файл содержит frontend-логику Mini App.
@@ -20,12 +22,12 @@
   ];
 
   const histData = [
-    { icon: '🎨', tk: 'hist1', sk: 'hist1s', status: 'done',    label: 'done' },
-    { icon: '✍️', tk: 'hist2', sk: 'hist2s', status: 'done',    label: 'done' },
-    { icon: '🎙️', tk: 'hist3', sk: 'hist3s', status: '',        label: 'ready' },
-    { icon: '🎬', tk: 'hist4', sk: 'hist4s', status: 'pending', label: 'rendering' },
-    { icon: '🔍', tk: 'hist5', sk: 'hist5s', status: 'done',    label: 'done' },
-    { icon: '🎵', tk: 'hist6', sk: 'hist6s', status: 'done',    label: 'done' }
+    { icon: '🎨', tk: 'hist1', sk: 'hist1s', status: 'done',    get label(){return __svLocaleText("ui.a4c3ed04a95a3da1",null,"done");} },
+    { icon: '✍️', tk: 'hist2', sk: 'hist2s', status: 'done',    get label(){return __svLocaleText("ui.a4c3ed04a95a3da1",null,"done");} },
+    { icon: '🎙️', tk: 'hist3', sk: 'hist3s', status: '',        get label(){return __svLocaleText("ui.b24d6d33736ecd56",null,"ready");} },
+    { icon: '🎬', tk: 'hist4', sk: 'hist4s', status: 'pending', get label(){return __svLocaleText("ui.f748f8d90516c1ce",null,"rendering");} },
+    { icon: '🔍', tk: 'hist5', sk: 'hist5s', status: 'done',    get label(){return __svLocaleText("ui.a4c3ed04a95a3da1",null,"done");} },
+    { icon: '🎵', tk: 'hist6', sk: 'hist6s', status: 'done',    get label(){return __svLocaleText("ui.a4c3ed04a95a3da1",null,"done");} }
   ];
 
   const shopData = [

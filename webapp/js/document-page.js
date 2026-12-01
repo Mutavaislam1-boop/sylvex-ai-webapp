@@ -1,3 +1,7 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
 (function () {
   'use strict';
   const data = window.SYLVEX_DOCUMENTS;
@@ -9,8 +13,8 @@
   const picker = document.getElementById('document-picker');
   const toc = document.getElementById('document-toc');
   const labels = {
-    en: { language: 'Language', documents: 'Documents', toc: 'On this page', version: 'Version', effective: 'Effective', published: 'Published', close: 'Close documentation' },
-    ru: { language: 'Язык', documents: 'Документы', toc: 'На этой странице', version: 'Версия', effective: 'Дата вступления в силу', published: 'Дата публикации', close: 'Закрыть документацию' }
+    en: { get language(){return __svLocaleText("language",null,"Language");}, get documents(){return __svLocaleText("v.documents",null,"Documents");}, get toc(){return __svLocaleText("guide.on_page",null,"On this page");}, get version(){return __svLocaleText("version",null,"Version");}, get effective(){return __svLocaleText("boundary.effective",null,"Effective");}, get published(){return __svLocaleText("boundary.published",null,"Published");}, get close(){return __svLocaleText("guide.close_docs",null,"Close documentation");} },
+    ru: { get language(){return __svLocaleText("language",null,"Language");}, get documents(){return __svLocaleText("v.documents",null,"Documents");}, get toc(){return __svLocaleText("guide.on_page",null,"On this page");}, get version(){return __svLocaleText("version",null,"Version");}, get effective(){return __svLocaleText("boundary.effective",null,"Effective");}, get published(){return __svLocaleText("boundary.published",null,"Published");}, get close(){return __svLocaleText("guide.close_docs",null,"Close documentation");} }
   };
   const read = (key) => { try { return localStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
@@ -36,7 +40,7 @@
     const copy = labels[lang];
     root.lang = lang;
     root.dir = 'ltr';
-    document.title = doc.title + ' · SYLVEX';
+    __svLocaleAssign(document,"title",()=>(doc.title + __svLocaleText("ui.a60892e77b076a96",null," · SYLVEX")));
     document.querySelectorAll('[data-document-title]').forEach((node) => { node.textContent = doc.title; });
     content.innerHTML = doc.html;
     select.value = lang;

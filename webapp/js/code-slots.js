@@ -1,3 +1,7 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
 /*
  * Code slots: the one-time code entry. Each digit lands in its slot (the
  * slot fills from the centre, the digit rises in on a spring, the caret
@@ -80,12 +84,7 @@
     for (var i = 0; i < length; i += 1) {
       slotsHtml += '<span class="code-slots__slot" aria-hidden="true"><span class="code-slots__fill"></span><span class="code-slots__digit"></span></span>';
     }
-    root.innerHTML = '<div class="code-slots__row" data-status="idle">'
-      + '<input class="code-slots__input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="' + length + '" aria-label="' + (o.ariaLabel || 'One-time code') + '">'
-      + slotsHtml
-      + '<span class="code-slots__wash" aria-hidden="true"><span class="code-slots__check">' + TICK + '</span></span>'
-      + '<span class="code-slots__caret" aria-hidden="true"><span class="code-slots__caret-line"></span></span>'
-      + '</div><span class="code-slots__sr" aria-live="polite"></span>';
+    root.innerHTML = ("<div class=\"code-slots__row\" data-status=\"idle\"><input class=\"code-slots__input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"one-time-code\" pattern=\"[0-9]*\" maxlength=\""+(length)+"\" aria-label=\""+(o.ariaLabel || __svLocaleText("ui.1b774f3cfe6aae23",null,"One-time code"))+"\">"+(slotsHtml)+"<span class=\"code-slots__wash\" aria-hidden=\"true\"><span class=\"code-slots__check\">"+(TICK)+"</span></span><span class=\"code-slots__caret\" aria-hidden=\"true\"><span class=\"code-slots__caret-line\"></span></span></div><span class=\"code-slots__sr\" aria-live=\"polite\"></span>");
     host.appendChild(root);
 
     var row = root.querySelector('.code-slots__row');
@@ -137,7 +136,7 @@
         s.el.toggleAttribute('data-filled', !!chars[i]);
       });
       row.toggleAttribute('data-focused', focused);
-      sr.textContent = status === 'success' ? (o.acceptedLabel || 'Code accepted') : code().length + ' / ' + length;
+      __svLocaleAssign(sr,"textContent",()=>(status === 'success' ? (o.acceptedLabel || __svLocaleText("guide.code_accepted",null,"Code accepted")) : code().length + ' / ' + length));
     }
     function setActive(i) {
       active = Math.max(0, Math.min(i, length - 1));

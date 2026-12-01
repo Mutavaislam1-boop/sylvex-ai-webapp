@@ -17,6 +17,7 @@ function harness(replies) {
   const requests = [], states = [];
   const context = vm.createContext({Date:{now:()=>clock}, Promise, Map, Set, Error, DOMException,
     encodeURIComponent, activeGeneration:{jobId:'original'}, generationScopes:new Map(),
+    localAccountStorageOwner:()=>1, generationRecord:()=>undefined, applyPartialGenerationText:()=>{},
     updateSendButton:()=>{}, clearActiveProStudioJob:()=>{}, transitionActiveGeneration:()=>{},
     bindGenerationThought:()=>{}, noteGenerationJob:()=>{},
     translateGenerationError:(error,fallback)=>error.error||fallback,
@@ -25,7 +26,7 @@ function harness(replies) {
     fetch:async(url,request)=>{requests.push({url,request});return replies(++calls)},
   });
   vm.runInContext(declaration('isActiveGenerationStatus')+'\n'+declaration('waitGenerationJob')+'\n'+declaration('waitGridGeneration'),context);
-  return {run:()=>context.waitGridGeneration('original',state=>states.push(state)), requests, states, calls:()=>calls};
+  return {run:()=>context.waitGridGeneration('original',state=>states.push(state)), context, requests, states, calls:()=>calls};
 }
 const response = job => ({ok:true,status:200,json:async()=>({ok:true,...job})});
 test('Normal and Grid keep the same job beyond every former waiting deadline',async()=>{
@@ -43,6 +44,11 @@ test('confirmed failure stops the watcher and exposes its terminal state',async(
   const h=harness(()=>response({status:'failed',error:{error:'confirmed failure'}}));
   await assert.rejects(h.run(),error=>error.terminalStatus==='failed');assert.equal(h.calls(),1);
 });
+test('switching accounts stops the watcher before another account can receive a result',async()=>{
+  const h=harness(()=>{h.context.localAccountStorageOwner=()=>2;return response({status:'completed',result:{text:'private'}})});
+  await assert.rejects(h.run(),error=>error.name==='AbortError');
+  assert.equal(h.calls(),1);assert.deepEqual(h.states,[]);
+});
 test('processing stays on the fourth line until the result is ready',()=>{
   const context=vm.createContext({Number,Math,GENERATION_THOUGHT_ORDER:['received','sent','accepted','processing','ready']});
   vm.runInContext(declaration('generationThoughtTarget'),context);
@@ -58,12 +64,31 @@ test('video, music and voice uploads gate dispatch until they finish',()=>{
   context.videoState.referenceUploading=null;assert.equal(context.generationInputsUploading(),false);
   context.isVideoMode=()=>false;context.isVoiceMode=()=>true;context.currentAudioState=()=>({uploading:{}});assert.equal(context.generationInputsUploading(),true);
 });
-test('only the matching mode and model are locked; other workspaces remain usable',()=>{
-  const context=vm.createContext({generationScopes:new Map([['video:kling:',{}]]),
-    currentChatType:()=> 'video',pickStudioModel:()=> 'kling',chatTypeForMode:mode=>mode});
-  vm.runInContext(declaration('generationScope')+'\n'+declaration('currentGenerationScope')+'\n'+declaration('activeGenerationLocked'),context);
-  assert.equal(context.activeGenerationLocked(),true);context.pickStudioModel=()=> 'veo';assert.equal(context.activeGenerationLocked(),false);
-  context.currentChatType=()=> 'image';assert.equal(context.activeGenerationLocked(),false);
+test('duplicate request dispatch is blocked while independent model requests remain usable',async()=>{
+  const pending=[],dispatched=[];
+  const context=vm.createContext({Date,Promise,Map,Set,Array,Object,String,Error,DOMException,
+    generationScopes:new Map(),generationRequestsInFlight:new Set(),activeGeneration:{},mediaGenerationRequest:null,
+    currentConvId:'chat',chatMessages:[],localAccountStorageOwner:()=>1,
+    currentChatType:()=> 'video',pickStudioModel:()=> 'kling',chatTypeForMode:mode=>mode,
+    updateSendButton:()=>{},persistActiveGeneration:()=>{},clearActiveProStudioJob:()=>assert.fail('accepted job must remain tracked'),
+    document:{body:{classList:{remove:()=>{}}}},window:{dispatchEvent:()=>{}},__svLocaleText:(ru,en,fallback)=>fallback});
+  vm.runInContext(['generationRecord','isActiveGenerationStatus','transitionActiveGeneration','callGenerate'].map(declaration).join('\n'),context);
+  context.callGenerateCore=async(prompt,attachment,refs,video,options)=>{
+    dispatched.push(options.clientRequestId);
+    return new Promise(resolve=>pending.push(()=>{
+      context.transitionActiveGeneration('job',{id:'job-'+options.clientRequestId,requestId:options.clientRequestId,
+        mode:'video',model:options.model||'kling',status:'processing'});
+      resolve({job_id:'job-'+options.clientRequestId});
+    }));
+  };
+  const first=context.callGenerate('first',null,null,null,{clientRequestId:'original'});
+  await assert.rejects(context.callGenerate('duplicate',null,null,null,{clientRequestId:'original'}),error=>error.activeGeneration===true);
+  const second=context.callGenerate('second',null,null,null,{clientRequestId:'independent',model:'veo'});
+  assert.deepEqual(dispatched,['original','independent']);
+  pending.forEach(finish=>finish());await Promise.all([first,second]);
+  assert.equal(context.generationScopes.size,2);assert.equal(context.generationRequestsInFlight.size,0);
+  assert.equal(context.generationRecord('job-original').model,'kling');
+  assert.equal(context.generationRecord('job-independent').model,'veo');
 });
 
 function nodeContext(status) {
@@ -101,16 +126,19 @@ test('restored node keeps request ID on unconfirmed wait; definitive failure sti
 test('concurrent status updates retain the original model and tool button scopes',()=>{
   const context=vm.createContext({Date,Map,Array,Object,String,
     activeGeneration:{jobId:'first',locked:true,mode:'video',model:'kling',scope:'video:kling:'},
-    generationScopes:new Map([['video:kling:',{jobId:'first'}],['image:gpt:remove_object',{jobId:'second'}]]),
+    generationScopes:new Map([['first',{jobId:'first',mode:'video',model:'kling',scope:'video:kling:'}],
+      ['second',{jobId:'second',mode:'image',model:'gpt',scope:'image:gpt:remove_object'}]]),
     currentChatType:()=> 'voice',pickStudioModel:()=> 'eleven',chatTypeForMode:mode=>mode,
     updateSendButton:()=>{},persistActiveGeneration:()=>{},document:{body:{classList:{remove:()=>{}}}}});
-  vm.runInContext(declaration('isActiveGenerationStatus')+'\n'+declaration('generationScope')+'\n'+declaration('transitionActiveGeneration'),context);
+  vm.runInContext(declaration('generationRecord')+'\n'+declaration('isActiveGenerationStatus')+'\n'+declaration('transitionActiveGeneration'),context);
   context.transitionActiveGeneration('status',{id:'second',mode:'image',status:'provider_processing'});
   assert.equal(context.generationScopes.size,2);
-  assert.equal(context.generationScopes.get('image:gpt:remove_object').status,'provider_processing');
-  assert.equal(context.generationScopes.has('image:eleven:'),false);
+  assert.equal(context.generationScopes.get('second').status,'provider_processing');
+  assert.equal(context.generationScopes.get('second').model,'gpt');
+  assert.equal(context.generationScopes.get('second').scope,'image:gpt:remove_object');
+  assert.equal(context.generationScopes.get('first').model,'kling');
   context.transitionActiveGeneration('status',{id:'second',status:'failed'});
-  assert.equal(context.generationScopes.size,1);assert(context.generationScopes.has('video:kling:'));
+  assert.equal(context.generationScopes.size,1);assert(context.generationScopes.has('first'));
 });
 
 test('closing an active photo tool preserves its task and permits navigation',()=>{

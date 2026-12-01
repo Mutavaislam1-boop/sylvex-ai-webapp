@@ -878,7 +878,17 @@ class SecurityMiddleware:
        if key in json_body and json_body[key] is not None and not isinstance(json_body[key],dict):raise SecurityError('invalid_'+key,422)
       if len(json_body.get('prompt',''))>100000:raise SecurityError('prompt_too_large',413)
       if 'history' in json_body and (not isinstance(json_body['history'],list) or len(json_body['history'])>100):raise SecurityError('invalid_history',422)
-      validate_input_media(json_body)
+      # A newly uploaded object has no media URL capability yet. Only this
+      # route verifies object_key with its owner/size/type/expiry-bound HMAC
+      # before reading or registering the file. All other media stays gated.
+      media_body={k:v for k,v in json_body.items() if k!='object_key'} if path=='/api/public/prostudio/upload-media/complete' else json_body
+      from services.history_media import renew_history_references
+      media_body=await asyncio.to_thread(renew_history_references,media_body,uid)
+      try:validate_input_media(media_body)
+      except SecurityError as exc:
+       print('MEDIA_REFERENCE_REJECTED:',{'path':path,'reason':exc.code})
+       raise
+      json_body.update(media_body)
      # Only a Telegram request gets Telegram compatibility fields. Website
      # and Browser Mini App requests stay free of Telegram auth material.
      if auth_kind=='telegram':

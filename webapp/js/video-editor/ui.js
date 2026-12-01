@@ -1,9 +1,19 @@
+
+function __svLocaleFormat(value,method,args){var l=globalThis.SylvexLocale;return l&&l.formatValue?l.formatValue(value,method,args):value[method].apply(value,["en"].concat(args.slice(1)));}
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
+
+function __svLocaleJoinText(key,values,source){return __svLocaleText(key,values,source);}
+
+function __svLocaleAssign(node,property,read){var l=globalThis.SylvexLocale;if(l&&l.assign)return l.assign(node,property,read);var value=read();node[property]=value;return value;}
+
+function __svLocaleAttr(node,name,read){var l=globalThis.SylvexLocale;if(l&&l.attribute)return l.attribute(node,name,read);node.setAttribute(name,read());}
 // SYLVEX Video Editor UI. It talks to the SYLVEX editor core (editor.js)
 // and the SYLVEX action layer (actions.js) and reads the SYLVEX project; it
 // never touches an engine SDK or names AI providers or models.
 import { MAX_AUDIO_LANES, MIN_CLIP, DEFAULT_TRANSITION_DURATION, MAX_IMAGE_DURATION, clipDuration, createProject } from './project.js';
-import { availableTransitions, transitionById, transitionPreview } from './transitions.js';
-import { createFrameCache, createWaveformCache, frameTiles, frameKey } from './media.js';
+import { availableTransitions, transitionById, transitionPreview } from './transitions.js?v=i18n14-f72c840e9832';
+import { createFrameCache, createWaveformCache, frameTiles, frameKey } from './media.js?v=i18n14-c9a1dbbb5ffc';
 
 const LANE = { ruler: 26, text: 34, video: 64, speech: 30, audio: 46 };
 const ZOOM = { min: 4, max: 400 };
@@ -53,7 +63,7 @@ const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c
 const errorText = (error) => {
   if (error && error.serverMessage) return error.serverMessage;
   const code = String((error && (error.code || error.message)) || '');
-  return ERRORS[code] || ERRORS[code.split(':')[0]] || 'Что-то пошло не так. Попробуйте ещё раз.';
+  return ERRORS[code] || ERRORS[code.split(':')[0]] || __svLocaleText("ui.3ccd9d6586ef9143",null,"Что-то пошло не так. Попробуйте ещё раз.");
 };
 const formatTime = (seconds, precise) => {
   const value = Math.max(0, Number(seconds) || 0);
@@ -92,13 +102,13 @@ const ICON = {
 
 // AI actions of the editor: names of what they do, no provider names.
 const AI_ACTIONS = [
-  { id: 'generateVideo', label: 'Generate Video', hint: 'Видео по описанию или из выбранного кадра' },
-  { id: 'animatePhoto', label: 'Animate Photo', hint: 'Оживить выбранное изображение' },
-  { id: 'generateMusic', label: 'Generate Music', hint: 'Музыка по описанию на аудиодорожку' },
-  { id: 'voiceOver', label: 'Voice-over', hint: 'Озвучка текста голосом из библиотеки' },
-  { id: 'enhanceVideo', label: 'Enhance Video', hint: 'Улучшить качество выбранного клипа' },
-  { id: 'generateSubtitles', label: 'Generate Subtitles', hint: 'Субтитры из речи в ролике' },
-  { id: 'transcribe', label: 'Transcribe Speech', hint: 'Текст речи с таймкодами для монтажа' },
+  { id: 'generateVideo', get label(){return __svLocaleText("ui.2fd59b9cdec1c5b6",null,"Generate Video");}, get hint(){return __svLocaleText("ui.9abc5ea1bd79fd0d",null,"Видео по описанию или из выбранного кадра");} },
+  { id: 'animatePhoto', get label(){return __svLocaleText("ui.cf203b7f53f19ee3",null,"Animate Photo");}, get hint(){return __svLocaleText("ui.b29d46cb0af2da29",null,"Оживить выбранное изображение");} },
+  { id: 'generateMusic', get label(){return __svLocaleText("ui.e8560af702dbeafe",null,"Generate Music");}, get hint(){return __svLocaleText("ui.b2d0bdcb1bd44d09",null,"Музыка по описанию на аудиодорожку");} },
+  { id: 'voiceOver', get label(){return __svLocaleText("ui.8e4c3b27e1808c74",null,"Voice-over");}, get hint(){return __svLocaleText("ui.5c24064bbba888d2",null,"Озвучка текста голосом из библиотеки");} },
+  { id: 'enhanceVideo', get label(){return __svLocaleText("ui.e5cbf0bf7e0b8427",null,"Enhance Video");}, get hint(){return __svLocaleText("ui.1c6a5fd015377959",null,"Улучшить качество выбранного клипа");} },
+  { id: 'generateSubtitles', get label(){return __svLocaleText("ui.5d9594d2a6b93f6a",null,"Generate Subtitles");}, get hint(){return __svLocaleText("ui.1e2c614fe75c8f1b",null,"Субтитры из речи в ролике");} },
+  { id: 'transcribe', get label(){return __svLocaleText("ui.8ad1a5346ebf0d49",null,"Transcribe Speech");}, get hint(){return __svLocaleText("ui.c96df57f3989b155",null,"Текст речи с таймкодами для монтажа");} },
 ];
 
 export function mountVideoEditorUI(host, editor, { onClose, actions, services, environment } = {}) {
@@ -126,47 +136,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
   const waves = createWaveformCache({ onReady: () => paintWaves() });
 
   function shell() {
-    return '<div class="ve" id="ve">'
-      + '<header class="ve-head">'
-      + '<button type="button" class="ve-icon" data-ve="close" aria-label="Закрыть редактор">' + ICON.close + '</button>'
-      + '<div class="ve-title"><input id="veName" maxlength="120" aria-label="Название проекта" value=""><small id="veStatus"></small></div>'
-      + '<span class="ve-spacer"></span>'
-      + '<button type="button" class="ve-icon" data-ve="undo" aria-label="Отменить" disabled>' + ICON.undo + '</button>'
-      + '<button type="button" class="ve-icon" data-ve="redo" aria-label="Повторить" disabled>' + ICON.redo + '</button>'
-      + '<button type="button" class="ve-icon" data-ve="projects" aria-label="Проекты" title="Проекты">' + ICON.folder + '</button>'
-      + '<label class="ve-btn" title="Видео, изображения и аудио"><input type="file" accept="video/*,image/*,audio/*" multiple hidden data-ve-file="media">' + ICON.plus + '<span>Медиа</span></label>'
-      + '<button type="button" class="ve-btn" data-ve="add-text">' + ICON.text + '<span>Текст</span></button>'
-      + '<button type="button" class="ve-btn ve-ai" data-ve="ai-menu" aria-haspopup="true">' + ICON.spark + '<span>AI</span></button>'
-      + '<button type="button" class="ve-btn ve-primary" data-ve="export" disabled>Экспорт</button>'
-      + '</header>'
-      + '<div class="ve-body">'
-      + '<section class="ve-preview"><div class="ve-stage" id="veStage"><div class="ve-stage-msg" id="veStageMsg">Загружаем видеодвижок…</div></div></section>'
-      + '<aside class="ve-inspector" id="veInspector"></aside>'
-      + '</div>'
-      + '<div class="ve-work" id="veWork" hidden></div>'
-      + '<div class="ve-transport">'
-      + '<button type="button" class="ve-play" data-ve="play" aria-label="Воспроизвести">' + ICON.play + '</button>'
-      + '<span class="ve-time"><b id="veTime">00:00.0</b> / <span id="veDuration">00:00.0</span></span>'
-      + '<span class="ve-spacer"></span>'
-      + '<div class="ve-group">'
-      + '<button type="button" class="ve-tool" data-ve="mark-in" title="Начало фрагмента (I)">' + ICON.markIn + '<span>Начало</span></button>'
-      + '<button type="button" class="ve-tool" data-ve="mark-out" title="Конец фрагмента (O)">' + ICON.markOut + '<span>Конец</span></button>'
-      + '<button type="button" class="ve-tool" data-ve="remove-range" disabled title="Удалить отмеченный фрагмент">' + ICON.cut + '<span>Удалить фрагмент</span></button>'
-      + '</div><div class="ve-group">'
-      + '<button type="button" class="ve-tool" data-ve="split" disabled title="Разрезать по курсору (S)">' + ICON.split + '<span>Разрезать</span></button>'
-      + '<button type="button" class="ve-tool" data-ve="duplicate" disabled title="Дублировать (Ctrl+D)">' + ICON.copy + '<span>Дублировать</span></button>'
-      + '<button type="button" class="ve-tool" data-ve="delete" disabled title="Удалить (Delete)">' + ICON.trash + '<span>Удалить</span></button>'
-      + '</div><div class="ve-group ve-zoom" aria-label="Масштаб шкалы">'
-      + '<button type="button" class="ve-mini" data-ve="zoom-out" aria-label="Уменьшить масштаб">' + ICON.zoomOut + '</button>'
-      + '<input type="range" id="veZoom" min="0" max="1000" value="500" aria-label="Масштаб">'
-      + '<button type="button" class="ve-mini" data-ve="zoom-in" aria-label="Увеличить масштаб">' + ICON.zoomIn + '</button>'
-      + '<button type="button" class="ve-mini" data-ve="zoom-fit" aria-label="Вместить весь ролик" title="Вместить весь ролик">' + ICON.fit + '</button>'
-      + '</div></div>'
-      + '<div class="ve-timeline" id="veTimeline"><div class="ve-labels" id="veLabels"></div><div class="ve-scroll" id="veScroll"><div class="ve-canvas" id="veCanvas"></div></div></div>'
-      + '<div class="ve-menu" id="veMenu" hidden></div>'
-      + '<div class="ve-toast" id="veToast" hidden></div>'
-      + '<div class="ve-modal" id="veModal" hidden></div>'
-      + '</div>';
+    return ("<div class=\"ve\" id=\"ve\"><header class=\"ve-head\"><button type=\"button\" class=\"ve-icon\" data-ve=\"close\" aria-label=\"Закрыть редактор\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.close_editor&quot;}\">"+(ICON.close)+"</button><div class=\"ve-title\"><input id=\"veName\" maxlength=\"120\" aria-label=\"Название проекта\" value=\"\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;editor.project_name&quot;}\"><small id=\"veStatus\"></small></div><span class=\"ve-spacer\"></span><button type=\"button\" class=\"ve-icon\" data-ve=\"undo\" aria-label=\"Отменить\" disabled data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;tools.undo&quot;}\">"+(ICON.undo)+"</button><button type=\"button\" class=\"ve-icon\" data-ve=\"redo\" aria-label=\"Повторить\" disabled data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;tools.redo&quot;}\">"+(ICON.redo)+"</button><button type=\"button\" class=\"ve-icon\" data-ve=\"projects\" aria-label=\"Проекты\" title=\"Проекты\" data-i18n-attrs=\"{&quot;title&quot;:&quot;tools.projects&quot;,&quot;aria-label&quot;:&quot;tools.projects&quot;}\">"+(ICON.folder)+"</button><label class=\"ve-btn\" title=\"Видео, изображения и аудио\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.d130a5c2f2f1af29&quot;}\"><input type=\"file\" accept=\"video/*,image/*,audio/*\" multiple hidden data-ve-file=\"media\">"+(ICON.plus)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.media&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Медиа</span></label><button type=\"button\" class=\"ve-btn\" data-ve=\"add-text\">"+(ICON.text)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;pill_text&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Текст</span></button><button type=\"button\" class=\"ve-btn ve-ai\" data-ve=\"ai-menu\" aria-haspopup=\"true\">"+(ICON.spark)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.11fb682be0a0233d&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">AI</span></button><button type=\"button\" class=\"ve-btn ve-primary\" data-ve=\"export\" disabled data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.export&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Экспорт</button></header><div class=\"ve-body\"><section class=\"ve-preview\"><div class=\"ve-stage\" id=\"veStage\"><div class=\"ve-stage-msg\" id=\"veStageMsg\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.video_loading&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Загружаем видеодвижок…</div></div></section><aside class=\"ve-inspector\" id=\"veInspector\"></aside></div><div class=\"ve-work\" id=\"veWork\" hidden></div><div class=\"ve-transport\"><button type=\"button\" class=\"ve-play\" data-ve=\"play\" aria-label=\"Воспроизвести\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;copy.play&quot;}\">"+(ICON.play)+"</button><span class=\"ve-time\"><b id=\"veTime\">00:00.0</b> / <span id=\"veDuration\">00:00.0</span></span><span class=\"ve-spacer\"></span><div class=\"ve-group\"><button type=\"button\" class=\"ve-tool\" data-ve=\"mark-in\" title=\"Начало фрагмента (I)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;public.start_fragment&quot;}\">"+(ICON.markIn)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.start&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Начало</span></button><button type=\"button\" class=\"ve-tool\" data-ve=\"mark-out\" title=\"Конец фрагмента (O)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;studio.end_fragment&quot;}\">"+(ICON.markOut)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.end&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Конец</span></button><button type=\"button\" class=\"ve-tool\" data-ve=\"remove-range\" disabled title=\"Удалить отмеченный фрагмент\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.6e50d81ba713fb70&quot;}\">"+(ICON.cut)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;label.delete_fragment&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удалить фрагмент</span></button></div><div class=\"ve-group\"><button type=\"button\" class=\"ve-tool\" data-ve=\"split\" disabled title=\"Разрезать по курсору (S)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;actionmore.cut_cursor&quot;}\">"+(ICON.split)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.split&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Разрезать</span></button><button type=\"button\" class=\"ve-tool\" data-ve=\"duplicate\" disabled title=\"Дублировать (Ctrl+D)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;studio.duplicate_shortcut&quot;}\">"+(ICON.copy)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.duplicate&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Дублировать</span></button><button type=\"button\" class=\"ve-tool\" data-ve=\"delete\" disabled title=\"Удалить (Delete)\" data-i18n-attrs=\"{&quot;title&quot;:&quot;studio.delete_shortcut&quot;}\">"+(ICON.trash)+"<span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.delete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удалить</span></button></div><div class=\"ve-group ve-zoom\" aria-label=\"Масштаб шкалы\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;detail.timeline_zoom&quot;}\"><button type=\"button\" class=\"ve-mini\" data-ve=\"zoom-out\" aria-label=\"Уменьшить масштаб\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;surface.zoom_out&quot;}\">"+(ICON.zoomOut)+"</button><input type=\"range\" id=\"veZoom\" min=\"0\" max=\"1000\" value=\"500\" aria-label=\"Масштаб\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.scale&quot;}\"><button type=\"button\" class=\"ve-mini\" data-ve=\"zoom-in\" aria-label=\"Увеличить масштаб\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;surface.zoom_in&quot;}\">"+(ICON.zoomIn)+"</button><button type=\"button\" class=\"ve-mini\" data-ve=\"zoom-fit\" aria-label=\"Вместить весь ролик\" title=\"Вместить весь ролик\" data-i18n-attrs=\"{&quot;title&quot;:&quot;studio.fit_video&quot;,&quot;aria-label&quot;:&quot;studio.fit_video&quot;}\">"+(ICON.fit)+"</button></div></div><div class=\"ve-timeline\" id=\"veTimeline\"><div class=\"ve-labels\" id=\"veLabels\"></div><div class=\"ve-scroll\" id=\"veScroll\"><div class=\"ve-canvas\" id=\"veCanvas\"></div></div></div><div class=\"ve-menu\" id=\"veMenu\" hidden></div><div class=\"ve-toast\" id=\"veToast\" hidden></div><div class=\"ve-modal\" id=\"veModal\" hidden></div></div>");
   }
 
   function toast(text) {
@@ -277,10 +247,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
       const media = p.media[clip.mediaId] || {};
       const w = Math.max(6, item.duration * pps);
       const badge = media.origin && media.origin !== 'upload' ? '<em class="ve-badge">' + esc(media.label || 'AI') + '</em>' : '';
-      return '<div class="ve-clip' + (media.kind === 'image' ? ' is-image' : '') + (sel.type === 'clip' && sel.id === clip.id ? ' is-selected' : '') + (clip.muted ? ' is-muted' : '') + '" data-clip="' + esc(clip.id) + '" style="left:' + (item.start * pps) + 'px;width:' + w + 'px">'
-        + thumbsHtml(clip, media, w)
-        + (clip.muted ? '' : waveHtml(media, clip, 've-wave-mini'))
-        + '<i class="ve-handle ve-handle-l" data-trim="start"></i><span class="ve-clip-info"><b>' + esc(media.name || 'Видео') + '</b><small>' + item.duration.toFixed(1) + ' с</small>' + badge + '</span>' + uploadBadge(media.id) + '<i class="ve-handle ve-handle-r" data-trim="end"></i></div>';
+      return ("<div class=\"ve-clip"+(media.kind === 'image' ? ' is-image' : '')+""+(sel.type === 'clip' && sel.id === clip.id ? ' is-selected' : '')+""+(clip.muted ? ' is-muted' : '')+"\" data-clip=\""+(esc(clip.id))+"\" style=\"left:"+(item.start * pps)+"px;width:"+(w)+"px\">"+(thumbsHtml(clip, media, w))+""+(clip.muted ? '' : waveHtml(media, clip, 've-wave-mini'))+"<i class=\"ve-handle ve-handle-l\" data-trim=\"start\"></i><span class=\"ve-clip-info\"><b>"+(esc(media.name || 'Видео'))+"</b><small data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c5530c977fe93013&quot;,&quot;source&quot;:&quot;{value9} с&quot;,&quot;variable&quot;:&quot;value9&quot;}}\">"+(item.duration.toFixed(1))+" с</small>"+(badge)+"</span>"+(uploadBadge(media.id))+"<i class=\"ve-handle ve-handle-r\" data-trim=\"end\"></i></div>");
     }).join('');
     const joins = l.video.slice(0, -1).map((item, index) => {
       const clip = p.videoClips[index];
@@ -292,32 +259,19 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     for (let lane = 0; lane < lanes; lane += 1) {
       const items = p.audioClips.filter((clip) => clip.lane === lane).map((clip) => {
         const media = p.media[clip.mediaId] || {};
-        return '<div class="ve-aclip ve-role-' + esc(clip.role || 'audio') + (sel.type === 'audio' && sel.id === clip.id ? ' is-selected' : '') + (clip.muted ? ' is-muted' : '') + (clip.start >= l.duration && l.duration ? ' is-outside' : '') + '" data-audio="' + esc(clip.id) + '" style="left:' + (clip.start * pps) + 'px;width:' + Math.max(6, clipDuration(clip) * pps) + 'px">'
-          + waveHtml(media, clip)
-          + '<i class="ve-handle ve-handle-l" data-trim="start"></i><span class="ve-clip-info" title="' + esc(ROLE_LABEL[clip.role] || 'Аудио') + '"><b>' + esc(media.name || 'Аудио') + '</b></span>' + uploadBadge(media.id) + '<i class="ve-handle ve-handle-r" data-trim="end"></i></div>';
+        return ("<div class=\"ve-aclip ve-role-"+(esc(clip.role || 'audio'))+""+(sel.type === 'audio' && sel.id === clip.id ? ' is-selected' : '')+""+(clip.muted ? ' is-muted' : '')+""+(clip.start >= l.duration && l.duration ? ' is-outside' : '')+"\" data-audio=\""+(esc(clip.id))+"\" style=\"left:"+(clip.start * pps)+"px;width:"+(Math.max(6, clipDuration(clip) * pps))+"px\">"+(waveHtml(media, clip))+"<i class=\"ve-handle ve-handle-l\" data-trim=\"start\"></i><span class=\"ve-clip-info\" title=\""+(esc(ROLE_LABEL[clip.role] || 'Аудио'))+"\"><b>"+(esc(media.name || 'Аудио'))+"</b></span>"+(uploadBadge(media.id))+"<i class=\"ve-handle ve-handle-r\" data-trim=\"end\"></i></div>");
       }).join('');
       audioRows.push('<div class="ve-lane ve-lane-audio" data-lane="audio" data-lane-index="' + lane + '" style="height:' + LANE.audio + 'px">' + items + '</div>');
     }
-    const textItems = p.texts.map((text) => '<div class="ve-titem' + (text.role === 'subtitle' ? ' is-subtitle' : '') + (sel.type === 'text' && sel.id === text.id ? ' is-selected' : '') + '" data-text="' + esc(text.id) + '" style="left:' + (text.start * pps) + 'px;width:' + Math.max(6, text.duration * pps) + 'px"><i class="ve-handle ve-handle-l" data-trim="start"></i><span>' + esc(text.text || 'Текст') + '</span><i class="ve-handle ve-handle-r" data-trim="end"></i></div>').join('');
+    const textItems = p.texts.map((text) => ("<div class=\"ve-titem"+(text.role === 'subtitle' ? ' is-subtitle' : '')+""+(sel.type === 'text' && sel.id === text.id ? ' is-selected' : '')+"\" data-text=\""+(esc(text.id))+"\" style=\"left:"+(text.start * pps)+"px;width:"+(Math.max(6, text.duration * pps))+"px\"><i class=\"ve-handle ve-handle-l\" data-trim=\"start\"></i><span>"+(esc(text.text || 'Текст'))+"</span><i class=\"ve-handle ve-handle-r\" data-trim=\"end\"></i></div>")).join('');
     const speechItems = speechLane ? editor.transcript().map((item) => '<button type="button" class="ve-speech is-' + item.kind + '" data-speech-start="' + item.start + '" data-speech-end="' + item.end + '" style="left:' + (item.start * pps) + 'px;width:' + Math.max(3, (item.end - item.start) * pps) + 'px" title="' + esc(item.kind === 'silence' ? 'Нет речи · ' + (item.end - item.start).toFixed(1) + ' с' : item.text) + '">' + esc(item.kind === 'silence' ? 'нет речи' : item.text) + '</button>').join('') : '';
     const range = state.range && state.range.end > state.range.start ? '<div class="ve-range" style="left:' + (state.range.start * pps) + 'px;width:' + ((state.range.end - state.range.start) * pps) + 'px"></div>'
       : (state.range ? '<div class="ve-range-mark" style="left:' + (state.range.start * pps) + 'px"></div>' : '');
-    const emptyVideo = p.videoClips.length ? '' : '<label class="ve-empty-lane"><input type="file" accept="video/*,image/*" multiple hidden data-ve-file="media">Загрузите видео или изображения</label>';
+    const emptyVideo = p.videoClips.length ? '' : "<label class=\"ve-empty-lane\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;ui.9805cc4d1800f3f2&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\"><input type=\"file\" accept=\"video/*,image/*\" multiple hidden data-ve-file=\"media\">Загрузите видео или изображения</label>";
     $('#veCanvas').style.width = width + 'px';
-    $('#veCanvas').innerHTML = '<div class="ve-ruler" data-lane="ruler" style="height:' + LANE.ruler + 'px">' + ruler + '</div>'
-      + '<div class="ve-lane ve-lane-text" data-lane="text" style="height:' + LANE.text + 'px">' + textItems + '</div>'
-      + '<div class="ve-lane ve-lane-video" data-lane="video" style="height:' + LANE.video + 'px">' + clipHtml + joins + emptyVideo + '</div>'
-      + (speechLane ? '<div class="ve-lane ve-lane-speech" data-lane="speech" style="height:' + LANE.speech + 'px">' + speechItems + '</div>' : '')
-      + audioRows.join('')
-      + range
-      + '<div class="ve-end" style="left:' + (l.duration * pps) + 'px"></div>'
-      + '<div class="ve-playhead" id="vePlayhead" style="left:' + (state.time * pps) + 'px"></div>';
+    $('#veCanvas').innerHTML = ("<div class=\"ve-ruler\" data-lane=\"ruler\" style=\"height:"+(LANE.ruler)+"px\">"+(ruler)+"</div><div class=\"ve-lane ve-lane-text\" data-lane=\"text\" style=\"height:"+(LANE.text)+"px\">"+(textItems)+"</div><div class=\"ve-lane ve-lane-video\" data-lane=\"video\" style=\"height:"+(LANE.video)+"px\">"+(clipHtml)+""+(joins)+""+(emptyVideo)+"</div>"+(speechLane ? '<div class="ve-lane ve-lane-speech" data-lane="speech" style="height:' + LANE.speech + 'px">' + speechItems + '</div>' : '')+""+(audioRows.join(''))+""+(range)+"<div class=\"ve-end\" style=\"left:"+(l.duration * pps)+"px\"></div><div class=\"ve-playhead\" id=\"vePlayhead\" style=\"left:"+(state.time * pps)+"px\"></div>");
     const videoMuted = p.videoClips.length && p.videoClips.every((clip) => clip.muted);
-    $('#veLabels').innerHTML = '<div style="height:' + LANE.ruler + 'px"></div>'
-      + '<div class="ve-label" style="height:' + LANE.text + 'px">Текст</div>'
-      + '<div class="ve-label" style="height:' + LANE.video + 'px"><span>Видео</span><button type="button" class="ve-mini" data-ve="video-audio" aria-label="' + (videoMuted ? 'Включить звук видео' : 'Выключить звук видео') + '" title="Звук видео">' + (videoMuted ? ICON.mute : ICON.speaker) + '</button></div>'
-      + (speechLane ? '<div class="ve-label" style="height:' + LANE.speech + 'px"><span>Речь</span><button type="button" class="ve-mini" data-ve="transcript" aria-label="Расшифровка речи" title="Расшифровка речи">' + ICON.speech + '</button></div>' : '')
-      + Array.from({ length: lanes }, (_, lane) => '<div class="ve-label" style="height:' + LANE.audio + 'px">Аудио ' + (lane + 1) + '</div>').join('');
+    $('#veLabels').innerHTML = ("<div style=\"height:"+(LANE.ruler)+"px\"></div><div class=\"ve-label\" style=\"height:"+(LANE.text)+"px\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;pill_text&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Текст</div><div class=\"ve-label\" style=\"height:"+(LANE.video)+"px\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;pill_video&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Видео</span><button type=\"button\" class=\"ve-mini\" data-ve=\"video-audio\" aria-label=\""+(videoMuted ? __svLocaleText("ui.56b6dc669fc6e809",null,"Включить звук видео") : __svLocaleText("ui.6559ce6aec1bd3ac",null,"Выключить звук видео"))+"\" title=\"Звук видео\" data-i18n-attrs=\"{&quot;title&quot;:&quot;nav.video_audio&quot;}\">"+(videoMuted ? ICON.mute : ICON.speaker)+"</button></div>"+(speechLane ? ("<div class=\"ve-label\" style=\"height:"+(LANE.speech)+"px\"><span data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.speech&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Речь</span><button type=\"button\" class=\"ve-mini\" data-ve=\"transcript\" aria-label=\"Расшифровка речи\" title=\"Расшифровка речи\" data-i18n-attrs=\"{&quot;title&quot;:&quot;wf.transcription&quot;,&quot;aria-label&quot;:&quot;wf.transcription&quot;}\">"+(ICON.speech)+"</button></div>") : '')+""+(Array.from({ length: lanes }, (_, lane) => ("<div class=\"ve-label\" style=\"height:"+(LANE.audio)+"px\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.1738cac4866e5ef0&quot;,&quot;source&quot;:&quot;Аудио {value1}&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">Аудио "+(lane + 1)+"</div>")).join(''))+"");
     $('#veDuration').textContent = formatTime(l.duration, true);
     paintWaves();
   }
@@ -350,7 +304,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     $('[data-ve="remove-range"]').disabled = !(state.range && state.range.end - state.range.start >= MIN_CLIP);
     const play = $('[data-ve="play"]');
     play.innerHTML = state.playing ? ICON.pause : ICON.play;
-    play.setAttribute('aria-label', state.playing ? 'Пауза' : 'Воспроизвести');
+    __svLocaleAttr(play,"aria-label",()=>(state.playing ? __svLocaleText("copy.pause",null,"Пауза") : __svLocaleText("copy.play",null,"Воспроизвести")));
     const name = $('#veName');
     if (document.activeElement !== name) name.value = p.name || '';
   }
@@ -362,10 +316,10 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     $('#veStatus').classList.toggle('is-error', work.save === 'error');
     const box = $('#veWork');
     const items = [];
-    if (work.job) items.push('<span class="ve-spin"></span><b>' + esc(work.job.label) + '</b><small id="veJobTime">' + formatTime((Date.now() - work.job.startedAt) / 1000) + '</small><small>' + (work.job.status === 'queued' ? 'в очереди' : 'создаём…') + '</small>');
-    if (work.transcribing) items.push('<span class="ve-spin"></span><b>Расшифровываем речь…</b>');
+    if (work.job) items.push(("<span class=\"ve-spin\"></span><b>"+(esc(work.job.label))+"</b><small id=\"veJobTime\">"+(formatTime((Date.now() - work.job.startedAt) / 1000))+"</small><small data-i18n-lookup=\"[0]\">"+(work.job.status === 'queued' ? __svLocaleText("ui.f8ba02ed06725f04",null,"в очереди") : __svLocaleText("ui.46546dcd2875a3fd",null,"создаём…"))+"</small>"));
+    if (work.transcribing) items.push("<span class=\"ve-spin\"></span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;public.transcribing&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Расшифровываем речь…</b>");
     const uploading = Object.values(work.uploads).filter((item) => !item.failed);
-    if (uploading.length) items.push('<span class="ve-spin"></span><b>Загружаем в SYLVEX: ' + uploading.length + '</b><small>' + Math.round(uploading.reduce((sum, item) => sum + item.progress, 0) / uploading.length * 100) + '%</small>');
+    if (uploading.length) items.push(("<span class=\"ve-spin\"></span><b data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b5b4a45b21a0110f&quot;,&quot;source&quot;:&quot;Загружаем в SYLVEX: {value0}&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">Загружаем в SYLVEX: "+(uploading.length)+"</b><small>"+(Math.round(uploading.reduce((sum, item) => sum + item.progress, 0) / uploading.length * 100))+"%</small>"));
     box.hidden = !items.length;
     box.innerHTML = items.map((item) => '<div class="ve-work-item">' + item + '</div>').join('');
     clearInterval(jobTimer);
@@ -407,17 +361,13 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const clip = p.videoClips[index];
     const media = p.media[clip.mediaId];
     const isImage = media.kind === 'image';
-    const version = media.derivedFrom ? '<div class="ve-version"><span>' + ICON.spark + ' Улучшенная версия</span><button type="button" class="ve-btn" data-ve="revert-version">' + ICON.back + ' Вернуть оригинал</button></div>' : '';
-    let html = '<h3>' + (isImage ? 'Изображение' : 'Видеоклип') + ' ' + (index + 1) + '</h3><p class="ve-muted">' + esc(media.name) + (isImage ? '' : ' · исходник ' + media.duration.toFixed(1) + ' с') + (media.width ? ' · ' + media.width + '×' + media.height : '') + '</p>' + version;
+    const version = media.derivedFrom ? ("<div class=\"ve-version\"><span data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3f0b163641f8bada&quot;,&quot;source&quot;:&quot;{value0} Улучшенная версия&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Улучшенная версия</span><button type=\"button\" class=\"ve-btn\" data-ve=\"revert-version\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d931dece2d809c5b&quot;,&quot;source&quot;:&quot;{value1} Вернуть оригинал&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(ICON.back)+" Вернуть оригинал</button></div>") : '';
+    let html = ("<h3>"+(isImage ? __svLocaleText("common.image",null,"Изображение") : __svLocaleText("ui.07a47569983e2ee0",null,"Видеоклип"))+" "+(index + 1)+"</h3><p class=\"ve-muted\">"+(esc(media.name))+""+(isImage ? '' : __svLocaleJoinText("ui.418ea61351714f1f",{value0:(''+(media.duration.toFixed(1)))}," · исходник {value0} с"))+""+(media.width ? __svLocaleJoinText("ui.c107ac63f7d5c9e0",{value0:(''+(media.width)),value1:(''+(media.height))}," · {value0}×{value1}") : '')+"</p>"+(version)+"");
     if (isImage) {
       html += field('Длительность (с)', num('duration', clipDuration(clip), 'min="0.1" max="' + MAX_IMAGE_DURATION + '"'))
         + '<div class="ve-ai-row">' + aiButton('animatePhoto', 'Animate Photo') + aiButton('generateVideo', 'Generate Video') + '</div>';
     } else {
-      html += '<div class="ve-row">' + field('Начало (с)', num('sourceStart', clip.sourceStart, 'min="0" max="' + media.duration + '"')) + field('Конец (с)', num('sourceEnd', clip.sourceEnd, 'min="0" max="' + media.duration + '"')) + '</div>'
-        + '<h4>Звук видео</h4>'
-        + (media.hasAudio ? '<div class="ve-row ve-row-center"><button type="button" class="ve-toggle' + (clip.muted ? ' is-on' : '') + '" data-field="muted">' + (clip.muted ? ICON.mute + ' Без звука' : ICON.speaker + ' Звук включён') + '</button><button type="button" class="ve-toggle" data-ve="detach-audio">' + ICON.detach + ' Отделить звук</button></div>'
-          + field('Громкость', slider('volume', Math.round(clip.volume * 100), 0, 100, 1, (v) => v + '%')) : '<p class="ve-muted">В этом видео нет звука.</p>')
-        + '<div class="ve-ai-row">' + aiButton('enhanceVideo', 'Enhance Video') + aiButton('generateVideo', 'Generate Video') + '</div>';
+      html += ("<div class=\"ve-row\">"+(field('Начало (с)', num('sourceStart', clip.sourceStart, 'min="0" max="' + media.duration + '"')))+""+(field('Конец (с)', num('sourceEnd', clip.sourceEnd, 'min="0" max="' + media.duration + '"')))+"</div><h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.video_audio&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Звук видео</h4>"+(media.hasAudio ? ("<div class=\"ve-row ve-row-center\"><button type=\"button\" class=\"ve-toggle"+(clip.muted ? ' is-on' : '')+"\" data-field=\"muted\">"+(clip.muted ? ICON.mute + __svLocaleText("copy.mute",null," Без звука") : ICON.speaker + __svLocaleText("ui.785215e40da1a0ff",null," Звук включён"))+"</button><button type=\"button\" class=\"ve-toggle\" data-ve=\"detach-audio\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ef10cf1742fa009e&quot;,&quot;source&quot;:&quot;{value2} Отделить звук&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">"+(ICON.detach)+" Отделить звук</button></div>"+(field('Громкость', slider('volume', Math.round(clip.volume * 100), 0, 100, 1, (v) => v + '%')))+"") : "<p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;status.video_no_sound&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">В этом видео нет звука.</p>")+"<div class=\"ve-ai-row\">"+(aiButton('enhanceVideo', 'Enhance Video'))+""+(aiButton('generateVideo', 'Generate Video'))+"</div>");
     }
     return html + '<div class="ve-actions"><button type="button" class="ve-btn" data-ve="split">' + ICON.split + ' Разрезать</button><button type="button" class="ve-btn" data-ve="duplicate">' + ICON.copy + ' Дублировать</button><button type="button" class="ve-btn ve-danger" data-ve="delete">' + ICON.trash + ' Удалить</button></div>';
   }
@@ -436,14 +386,14 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const [a, b] = framePair(clip, next);
     const groups = [];
     library.forEach((item) => { let group = groups.find((g) => g.name === item.group); if (!group) { group = { name: item.group, items: [] }; groups.push(group); } group.items.push(item); });
-    let html = '<h3>Переход ' + (index + 1) + ' → ' + (index + 2) + '</h3><p class="ve-muted">' + (currentItem ? esc(currentItem.label) + ' · ' + duration.toFixed(1) + ' с' : 'Без перехода — клипы идут встык') + '</p>';
+    let html = ("<h3>Переход "+(index + 1)+" → "+(index + 2)+"</h3><p class=\"ve-muted\">"+(currentItem ? esc(currentItem.label) + ' · ' + duration.toFixed(1) + __svLocaleText("ui.a1f5d39a12e8f6be",null," с") : __svLocaleText("ui.f3bcf1fa86f1fd2a",null,"Без перехода — клипы идут встык"))+"</p>");
     if (current) {
       html += field('Длительность', slider('transitionDuration', duration.toFixed(1), 0.1, limit.toFixed(1), 0.1, (v) => Number(v).toFixed(1) + ' с'));
-      if (currentItem && currentItem.colorable) html += '<div class="ve-row ve-row-center"><span class="ve-muted">Цвет</span><input type="color" data-field="transitionColor" value="' + esc(current.color || currentItem.color) + '" aria-label="Цвет перехода"></div>';
-      html += '<div class="ve-actions"><button type="button" class="ve-btn" data-ve="preview-transition">' + ICON.play + ' Просмотреть</button><button type="button" class="ve-btn ve-danger" data-transition="">Убрать переход</button></div>';
+      if (currentItem && currentItem.colorable) html += ("<div class=\"ve-row ve-row-center\"><span class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;copy.color&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Цвет</span><input type=\"color\" data-field=\"transitionColor\" value=\""+(esc(current.color || currentItem.color))+"\" aria-label=\"Цвет перехода\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.37135b8f98615c88&quot;}\"></div>");
+      html += ("<div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"preview-transition\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c91c6c73cd7a72d9&quot;,&quot;source&quot;:&quot;{value0} Просмотреть&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.play)+" Просмотреть</button><button type=\"button\" class=\"ve-btn ve-danger\" data-transition=\"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.remove_transition&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Убрать переход</button></div>");
     }
-    if (!library.length) return html + '<p class="ve-muted">Переходы недоступны в текущем видеодвижке.</p>';
-    html += groups.map((group) => '<h4>' + esc(group.name) + '</h4><div class="ve-tgrid">' + group.items.map((item) => '<button type="button" class="ve-tcard' + (currentItem && currentItem.id === item.id ? ' is-active' : '') + '" data-transition="' + esc(item.id) + '" title="' + esc(item.label) + '">' + transitionPreview(item, a, b) + '<span>' + esc(item.label) + '</span></button>').join('') + '</div>').join('');
+    if (!library.length) return html + "<p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8725af520e2f5495&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Переходы недоступны в текущем видеодвижке.</p>";
+    html += groups.map((group) => ("<h4>"+(esc(group.name))+"</h4><div class=\"ve-tgrid\">"+(group.items.map((item) => ("<button type=\"button\" class=\"ve-tcard"+(currentItem && currentItem.id === item.id ? ' is-active' : '')+"\" data-transition=\""+(esc(item.id))+"\" title=\""+(esc(item.label))+"\">"+(transitionPreview(item, a, b))+"<span>"+(esc(item.label))+"</span></button>")).join(''))+"</div>")).join('');
     return html;
   }
 
@@ -452,47 +402,22 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const clip = p.audioClips.find((item) => item.id === sel.id);
     const media = p.media[clip.mediaId];
     const rangeHit = state.range && state.range.end > state.range.start && state.range.start < clip.start + clipDuration(clip) && state.range.end > clip.start;
-    return '<h3>' + esc(ROLE_LABEL[clip.role] || 'Аудио') + '</h3><p class="ve-muted">' + esc(media.name) + ' · исходник ' + media.duration.toFixed(1) + ' с</p>'
-      + '<div class="ve-row">' + field('Тип дорожки', '<select data-field="role">' + Object.entries(ROLE_LABEL).map(([id, label]) => '<option value="' + id + '"' + (clip.role === id ? ' selected' : '') + '>' + label + '</option>').join('') + '</select>')
-      + field('Дорожка', '<select data-field="lane">' + Array.from({ length: MAX_AUDIO_LANES }, (_, i) => '<option value="' + i + '"' + (i === clip.lane ? ' selected' : '') + '>Аудио ' + (i + 1) + '</option>').join('') + '</select>') + '</div>'
-      + field('На шкале с (с)', num('start', clip.start, 'min="0"'))
-      + '<div class="ve-row">' + field('Начало (с)', num('sourceStart', clip.sourceStart, 'min="0"')) + field('Конец (с)', num('sourceEnd', clip.sourceEnd, 'min="0" max="' + media.duration + '"')) + '</div>'
-      + '<div class="ve-row ve-row-center"><button type="button" class="ve-toggle' + (clip.muted ? ' is-on' : '') + '" data-field="muted">' + (clip.muted ? ICON.mute + ' Без звука' : ICON.speaker + ' Звук включён') + '</button></div>'
-      + field('Громкость', slider('volume', Math.round(clip.volume * 100), 0, 100, 1, (v) => v + '%'))
-      + '<div class="ve-actions"><button type="button" class="ve-btn" data-ve="split">' + ICON.split + ' Разрезать</button><button type="button" class="ve-btn" data-ve="duplicate">' + ICON.copy + ' Дублировать</button>'
-      + (rangeHit ? '<button type="button" class="ve-btn" data-ve="remove-audio-range">' + ICON.cut + ' Вырезать фрагмент</button>' : '')
-      + '<button type="button" class="ve-btn ve-danger" data-ve="delete">' + ICON.trash + ' Удалить</button></div>';
+    return ("<h3>"+(esc(ROLE_LABEL[clip.role] || 'Аудио'))+"</h3><p class=\"ve-muted\">"+(esc(media.name))+" · исходник "+(media.duration.toFixed(1))+" с</p><div class=\"ve-row\">"+(field('Тип дорожки', ("<select data-field=\"role\">"+(Object.entries(ROLE_LABEL).map(([id, label]) => '<option value="' + id + '"' + (clip.role === id ? ' selected' : '') + '>' + label + '</option>').join(''))+"</select>")))+""+(field('Дорожка', ("<select data-field=\"lane\">"+(Array.from({ length: MAX_AUDIO_LANES }, (_, i) => ("<option value=\""+(i)+"\""+(i === clip.lane ? ' selected' : '')+" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d7bf03da5a91fb6d&quot;,&quot;source&quot;:&quot;Аудио {value2}&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">Аудио "+(i + 1)+"</option>")).join(''))+"</select>")))+"</div>"+(field('На шкале с (с)', num('start', clip.start, 'min="0"')))+"<div class=\"ve-row\">"+(field('Начало (с)', num('sourceStart', clip.sourceStart, 'min="0"')))+""+(field('Конец (с)', num('sourceEnd', clip.sourceEnd, 'min="0" max="' + media.duration + '"')))+"</div><div class=\"ve-row ve-row-center\"><button type=\"button\" class=\"ve-toggle"+(clip.muted ? ' is-on' : '')+"\" data-field=\"muted\">"+(clip.muted ? ICON.mute + __svLocaleText("copy.mute",null," Без звука") : ICON.speaker + __svLocaleText("ui.785215e40da1a0ff",null," Звук включён"))+"</button></div>"+(field('Громкость', slider('volume', Math.round(clip.volume * 100), 0, 100, 1, (v) => v + '%')))+"<div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"split\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.659f897b205579b9&quot;,&quot;source&quot;:&quot;{value11} Разрезать&quot;,&quot;variable&quot;:&quot;value11&quot;}}\">"+(ICON.split)+" Разрезать</button><button type=\"button\" class=\"ve-btn\" data-ve=\"duplicate\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.39baadc9b8d94c48&quot;,&quot;source&quot;:&quot;{value12} Дублировать&quot;,&quot;variable&quot;:&quot;value12&quot;}}\">"+(ICON.copy)+" Дублировать</button>"+(rangeHit ? ("<button type=\"button\" class=\"ve-btn\" data-ve=\"remove-audio-range\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.1e4aaaa5f5fc4299&quot;,&quot;source&quot;:&quot;{value0} Вырезать фрагмент&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.cut)+" Вырезать фрагмент</button>") : '')+"<button type=\"button\" class=\"ve-btn ve-danger\" data-ve=\"delete\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.257834d9bf8774b0&quot;,&quot;source&quot;:&quot;{value14} Удалить&quot;,&quot;variable&quot;:&quot;value14&quot;}}\">"+(ICON.trash)+" Удалить</button></div>");
   }
 
   function inspectorText(sel) {
     const text = project().texts.find((item) => item.id === sel.id);
-    return '<h3>' + (text.role === 'subtitle' ? 'Субтитр' : 'Текст') + '</h3>'
-      + field('Текст', '<textarea data-field="text" rows="3" maxlength="500">' + esc(text.text) + '</textarea>')
-      + field('Шрифт', '<select data-field="fontFamily"><option value="">Стандартный</option>' + state.caps.fonts.map((font) => '<option value="' + esc(font.id) + '"' + (font.id === text.fontFamily ? ' selected' : '') + '>' + esc(font.label) + '</option>').join('') + '</select>')
-      + '<div class="ve-row ve-row-center">'
-      + '<button type="button" class="ve-toggle' + (text.bold ? ' is-on' : '') + '" data-field="bold"><b>Ж</b></button>'
-      + '<button type="button" class="ve-toggle' + (text.italic ? ' is-on' : '') + '" data-field="italic"><i>К</i></button>'
-      + ['left', 'center', 'right'].map((align) => '<button type="button" class="ve-toggle' + (text.align === align ? ' is-on' : '') + '" data-align="' + align + '">' + ({ left: '⇤', center: '↔', right: '⇥' })[align] + '</button>').join('')
-      + '<input type="color" data-field="color" value="' + esc(text.color) + '" aria-label="Цвет текста">'
-      + '</div>'
-      + field('Размер', slider('fontSize', Math.round(text.fontSize * 100), 2, 30, 1, (v) => v + '%'))
-      + field('По горизонтали', slider('x', Math.round(text.x * 100), 0, 100, 1, (v) => v + '%'))
-      + field('По вертикали', slider('y', Math.round(text.y * 100), 0, 100, 1, (v) => v + '%'))
-      + '<div class="ve-row ve-row-center"><button type="button" class="ve-toggle' + (text.background ? ' is-on' : '') + '" data-field="hasBackground">Подложка</button>' + (text.background ? '<input type="color" data-field="background" value="' + esc(text.background) + '" aria-label="Цвет подложки">' : '') + '</div>'
-      + '<div class="ve-row">' + field('Появляется (с)', num('start', text.start, 'min="0"')) + field('Длительность (с)', num('duration', text.duration, 'min="0.1"')) + '</div>'
-      + '<div class="ve-actions"><button type="button" class="ve-btn" data-ve="duplicate">' + ICON.copy + ' Дублировать</button><button type="button" class="ve-btn ve-danger" data-ve="delete">' + ICON.trash + ' Удалить</button></div>';
+    return ("<h3 data-i18n-lookup=\"[0]\">"+(text.role === 'subtitle' ? __svLocaleText("ui.de5e9ba574cbe1e4",null,"Субтитр") : __svLocaleText("pill_text",null,"Текст"))+"</h3>"+(field('Текст', '<textarea data-field="text" rows="3" maxlength="500">' + esc(text.text) + '</textarea>'))+""+(field('Шрифт', ("<select data-field=\"fontFamily\"><option value=\"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.standard&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Стандартный</option>"+(state.caps.fonts.map((font) => '<option value="' + esc(font.id) + '"' + (font.id === text.fontFamily ? ' selected' : '') + '>' + esc(font.label) + '</option>').join(''))+"</select>")))+"<div class=\"ve-row ve-row-center\"><button type=\"button\" class=\"ve-toggle"+(text.bold ? ' is-on' : '')+"\" data-field=\"bold\"><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.af01de547c2d86e9&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Ж</b></button><button type=\"button\" class=\"ve-toggle"+(text.italic ? ' is-on' : '')+"\" data-field=\"italic\"><i data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.130b874a5c043180&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">К</i></button>"+(['left', 'center', 'right'].map((align) => '<button type="button" class="ve-toggle' + (text.align === align ? ' is-on' : '') + '" data-align="' + align + '">' + ({ left: '⇤', center: '↔', right: '⇥' })[align] + '</button>').join(''))+"<input type=\"color\" data-field=\"color\" value=\""+(esc(text.color))+"\" aria-label=\"Цвет текста\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.d76a10ce552fd330&quot;}\"></div>"+(field('Размер', slider('fontSize', Math.round(text.fontSize * 100), 2, 30, 1, (v) => v + '%')))+""+(field('По горизонтали', slider('x', Math.round(text.x * 100), 0, 100, 1, (v) => v + '%')))+""+(field('По вертикали', slider('y', Math.round(text.y * 100), 0, 100, 1, (v) => v + '%')))+"<div class=\"ve-row ve-row-center\"><button type=\"button\" class=\"ve-toggle"+(text.background ? ' is-on' : '')+"\" data-field=\"hasBackground\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.857a185a7493b870&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Подложка</button>"+(text.background ? ("<input type=\"color\" data-field=\"background\" value=\""+(esc(text.background))+"\" aria-label=\"Цвет подложки\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.e10797a348faa2d2&quot;}\">") : '')+"</div><div class=\"ve-row\">"+(field('Появляется (с)', num('start', text.start, 'min="0"')))+""+(field('Длительность (с)', num('duration', text.duration, 'min="0.1"')))+"</div><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"duplicate\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c31639031fd3e938&quot;,&quot;source&quot;:&quot;{value14} Дублировать&quot;,&quot;variable&quot;:&quot;value14&quot;}}\">"+(ICON.copy)+" Дублировать</button><button type=\"button\" class=\"ve-btn ve-danger\" data-ve=\"delete\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.ff23bd8427afd8e7&quot;,&quot;source&quot;:&quot;{value15} Удалить&quot;,&quot;variable&quot;:&quot;value15&quot;}}\">"+(ICON.trash)+" Удалить</button></div>");
   }
 
   function inspectorTranscript() {
     const items = editor.transcript();
     const sources = Object.keys(project().transcripts || {}).length;
-    let html = '<div class="ve-panel-head"><h3>Расшифровка речи</h3><button type="button" class="ve-mini" data-ve="panel-close" aria-label="Закрыть">' + ICON.close + '</button></div>'
-      + '<p class="ve-muted">Только для монтажа: в видео не попадает. Нажмите на фразу, чтобы перейти к ней.</p>';
+    let html = ("<div class=\"ve-panel-head\"><h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.transcription&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Расшифровка речи</h3><button type=\"button\" class=\"ve-mini\" data-ve=\"panel-close\" aria-label=\"Закрыть\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;close&quot;}\">"+(ICON.close)+"</button></div><p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.d984e06f76e991a7&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Только для монтажа: в видео не попадает. Нажмите на фразу, чтобы перейти к ней.</p>");
     if (!sources) return html + '<div class="ve-actions">' + aiButton('transcribe', 'Transcribe Speech') + '</div>';
     html += '<div class="ve-actions">' + aiButton('generateSubtitles', 'Generate Subtitles') + (transcribeMissing() ? aiButton('transcribe', 'Расшифровать новые клипы') : '') + '</div>';
-    html += '<ol class="ve-transcript">' + items.map((item) => '<li class="is-' + item.kind + (state.time >= item.start && state.time < item.end ? ' is-current' : '') + '"><button type="button" data-speech-start="' + item.start + '" data-speech-end="' + item.end + '"><time>' + formatTime(item.start, true) + '</time><span>' + (item.kind === 'silence' ? 'нет речи · ' + (item.end - item.start).toFixed(1) + ' с' : esc(item.text)) + '</span></button>'
-      + (item.kind === 'silence' ? '<button type="button" class="ve-mini" data-remove-pause="' + item.start + ':' + item.end + '" title="Удалить паузу" aria-label="Удалить паузу">' + ICON.cut + '</button>' : '') + '</li>').join('') + '</ol>';
-    if (!items.length) html += '<p class="ve-muted">Речь не найдена.</p>';
+    html += '<ol class="ve-transcript">' + items.map((item) => ("<li class=\"is-"+(item.kind)+""+(state.time >= item.start && state.time < item.end ? ' is-current' : '')+"\"><button type=\"button\" data-speech-start=\""+(item.start)+"\" data-speech-end=\""+(item.end)+"\"><time>"+(formatTime(item.start, true))+"</time><span>"+(item.kind === 'silence' ? __svLocaleJoinText("ui.7396310f8abc06d9",{value0:(''+((item.end - item.start).toFixed(1)))},"нет речи · {value0} с") : esc(item.text))+"</span></button>"+(item.kind === 'silence' ? ("<button type=\"button\" class=\"ve-mini\" data-remove-pause=\""+(item.start)+":"+(item.end)+"\" title=\"Удалить паузу\" aria-label=\"Удалить паузу\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.e12ca27c850128b6&quot;,&quot;aria-label&quot;:&quot;ui.e12ca27c850128b6&quot;}\">"+(ICON.cut)+"</button>") : '')+"</li>")).join('') + '</ol>';
+    if (!items.length) html += "<p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.no_speech&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Речь не найдена.</p>";
     return html;
   }
 
@@ -502,17 +427,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const settings = p.exportSettings;
     const media = Object.values(p.media);
     const ORIGIN = { upload: 'Загружено', generate_video: 'Generate Video', animate_photo: 'Animate Photo', generate_music: 'Generate Music', voice_over: 'Voice-over', enhance_video: 'Enhance Video' };
-    return '<h3>Проект</h3>'
-      + '<p class="ve-muted">' + p.videoClips.length + ' клип(ов) · ' + p.audioClips.length + ' аудио · ' + p.texts.length + ' текст · ' + formatTime(l.duration, true) + '</p>'
-      + '<div class="ve-actions">' + aiButton('transcribe', hasTranscript() ? 'Расшифровка речи' : 'Transcribe Speech') + '</div>'
-      + '<h4>Медиа проекта</h4>'
-      + (media.length ? '<ul class="ve-assets">' + media.map((item) => '<li><span class="ve-asset-kind ve-kind-' + item.kind + '"></span><span class="ve-asset-name"><b>' + esc(item.name) + '</b><small>' + esc(ORIGIN[item.origin] || 'Медиа') + (item.duration ? ' · ' + item.duration.toFixed(1) + ' с' : '') + (state.work.uploads[item.id] ? (state.work.uploads[item.id].failed ? ' · не загружено' : ' · загрузка') : '') + '</small></span><button type="button" class="ve-mini" data-place="' + esc(item.id) + '" title="Добавить на шкалу" aria-label="Добавить на шкалу">' + ICON.plus + '</button></li>').join('') + '</ul>' : '<p class="ve-muted">Добавьте видео, изображения или аудио кнопкой «Медиа».</p>')
-      + '<h4>Экспорт</h4>'
-      + '<div class="ve-row">' + field('Размер кадра', '<output class="ve-out">' + (settings.width ? settings.width + '×' + settings.height : 'по первому кадру') + '</output>') + field('Кадров/с', '<select data-field="fps">' + [24, 25, 30, 50, 60].map((fps) => '<option value="' + fps + '"' + (fps === settings.fps ? ' selected' : '') + '>' + fps + '</option>').join('') + '</select>') + '</div>'
-      + '<p class="ve-muted">MP4 (H.264 + AAC) в исходном разрешении.</p>'
-      + (state.caps.canExport ? '' : '<p class="ve-warn">' + esc(exportUnavailableText()) + '</p>')
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-ve="export"' + (p.videoClips.length ? '' : ' disabled') + '>Экспортировать видео</button></div>'
-      + '<p class="ve-hint">Перетаскивайте клипы, чтобы менять порядок, тяните за края, чтобы обрезать. ' + ICON.join + ' между клипами — переход. Ctrl + колесо мыши — масштаб.</p>';
+    return ("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.project&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Проект</h3><p class=\"ve-muted\">"+(p.videoClips.length)+" клип(ов) · "+(p.audioClips.length)+" аудио · "+(p.texts.length)+" текст · "+(formatTime(l.duration, true))+"</p><div class=\"ve-actions\">"+(aiButton('transcribe', hasTranscript() ? 'Расшифровка речи' : 'Transcribe Speech'))+"</div><h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.project_media&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Медиа проекта</h4>"+(media.length ? ("<ul class=\"ve-assets\">"+(media.map((item) => ("<li><span class=\"ve-asset-kind ve-kind-"+(item.kind)+"\"></span><span class=\"ve-asset-name\"><b>"+(esc(item.name))+"</b><small>"+(esc(ORIGIN[item.origin] || 'Медиа'))+""+(item.duration ? __svLocaleJoinText("ui.692655b6c592eedc",{value0:(''+(item.duration.toFixed(1)))}," · {value0} с") : '')+""+(state.work.uploads[item.id] ? (state.work.uploads[item.id].failed ? __svLocaleText("ui.ddc0d2ff063ad101",null," · не загружено") : __svLocaleText("ui.60d275703ce9ef98",null," · загрузка")) : '')+"</small></span><button type=\"button\" class=\"ve-mini\" data-place=\""+(esc(item.id))+"\" title=\"Добавить на шкалу\" aria-label=\"Добавить на шкалу\" data-i18n-attrs=\"{&quot;title&quot;:&quot;ui.8e115a1d9896d38f&quot;,&quot;aria-label&quot;:&quot;ui.8e115a1d9896d38f&quot;}\">"+(ICON.plus)+"</button></li>")).join(''))+"</ul>") : "<p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.59f78e386b0a1618&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Добавьте видео, изображения или аудио кнопкой «Медиа».</p>")+"<h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.export&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Экспорт</h4><div class=\"ve-row\">"+(field('Размер кадра', '<output class="ve-out">' + (settings.width ? settings.width + '×' + settings.height : 'по первому кадру') + '</output>'))+""+(field('Кадров/с', ("<select data-field=\"fps\">"+([24, 25, 30, 50, 60].map((fps) => '<option value="' + fps + '"' + (fps === settings.fps ? ' selected' : '') + '>' + fps + '</option>').join(''))+"</select>")))+"</div><p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a642cff208d937e4&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">MP4 (H.264 + AAC) в исходном разрешении.</p>"+(state.caps.canExport ? '' : '<p class="ve-warn">' + esc(exportUnavailableText()) + '</p>')+"<div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-ve=\"export\""+(p.videoClips.length ? '' : ' disabled')+" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.b2391ab4b905909f&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Экспортировать видео</button></div><p class=\"ve-hint\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.28faa18d3153cbf4&quot;,&quot;source&quot;:&quot;Перетаскивайте клипы, чтобы менять порядок, тяните за края, чтобы обрезать. {value10} между клипами — переход. Ctrl + колесо мыши — масштаб.&quot;,&quot;variable&quot;:&quot;value10&quot;}}\">Перетаскивайте клипы, чтобы менять порядок, тяните за края, чтобы обрезать. "+(ICON.join)+" между клипами — переход. Ctrl + колесо мыши — масштаб.</p>");
   }
 
   function renderInspector(force) {
@@ -636,22 +551,20 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const link = await run(() => actions.browserLink());
     if (!link) return;
     if (!env.openLink(link)) {
-      showModal('<h3>Ссылка на проект</h3><p class="ve-muted">Откройте её в браузере:</p><input class="ve-link" readonly value="' + esc(link) + '"><div class="ve-actions"><button type="button" class="ve-btn" data-ve="close-modal">Закрыть</button></div>');
+      showModal(("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.project_link&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Ссылка на проект</h3><p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.138b08610704a9d9&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Откройте её в браузере:</p><input class=\"ve-link\" readonly value=\""+(esc(link))+"\"><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;close&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Закрыть</button></div>"));
     }
   }
 
   async function startExport() {
     if (state.exporting) return;
     if (!state.caps.canExport) {
-      showModal('<h3>Экспорт</h3><p class="ve-warn">' + esc(exportUnavailableText()) + '</p><div class="ve-actions">'
-        + (env.telegram ? '<button type="button" class="ve-btn ve-primary" data-ve="open-browser">' + ICON.link + ' Открыть в браузере</button>' : '')
-        + '<button type="button" class="ve-btn" data-ve="close-modal">Закрыть</button></div>');
+      showModal(("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.export&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Экспорт</h3><p class=\"ve-warn\">"+(esc(exportUnavailableText()))+"</p><div class=\"ve-actions\">"+(env.telegram ? ("<button type=\"button\" class=\"ve-btn ve-primary\" data-ve=\"open-browser\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6005370f3049893e&quot;,&quot;source&quot;:&quot;{value0} Открыть в браузере&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.link)+" Открыть в браузере</button>") : '')+"<button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;close&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Закрыть</button></div>"));
       return;
     }
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     state.exporting = controller || {};
     renderToolbar();
-    showModal('<h3>Экспорт видео</h3><div class="ve-progress"><i id="veProgress" style="width:0%"></i></div><p id="veProgressText">Подготовка…</p><div class="ve-actions"><button type="button" class="ve-btn" data-ve="cancel-export">Отменить</button></div>');
+    showModal("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.export_video&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Экспорт видео</h3><div class=\"ve-progress\"><i id=\"veProgress\" style=\"width:0%\"></i></div><p id=\"veProgressText\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.preparing&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Подготовка…</p><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"cancel-export\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.7c47f7292ba4f2ae&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отменить</button></div>");
     try {
       const result = await editor.exportVideo({
         signal: controller ? controller.signal : undefined,
@@ -659,21 +572,17 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
           const bar = $('#veProgress');
           const label = $('#veProgressText');
           if (bar) bar.style.width = Math.round(ratio * 100) + '%';
-          if (label) label.textContent = 'Кодирование: ' + Math.round(ratio * 100) + '%';
+          if (label) __svLocaleAssign(label,"textContent",()=>(__svLocaleJoinText("ui.0b4f6a1dbd5b5c84",{value0:(''+(Math.round(ratio * 100)))},"Кодирование: {value0}%")));
         },
       });
       const url = URL.createObjectURL(result.blob);
       const save = env.telegram
-        ? '<button type="button" class="ve-btn ve-primary" data-ve="save-export">Сохранить видео</button>'
-        : '<a class="ve-btn ve-primary" href="' + url + '" download="' + esc(result.fileName) + '" data-ve="download">Скачать MP4</a>';
-      showModal('<h3>Видео готово</h3><video class="ve-result" src="' + url + '" controls playsinline></video>'
-        + '<p class="ve-muted">' + esc(result.fileName) + ' · ' + (result.blob.size / 1048576).toFixed(1) + ' МБ</p>'
-        + '<div class="ve-actions">' + save + '<button type="button" class="ve-btn" data-ve="close-modal">Закрыть</button></div>', { url });
+        ? "<button type=\"button\" class=\"ve-btn ve-primary\" data-ve=\"save-export\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;wf.save_video&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сохранить видео</button>"
+        : ("<a class=\"ve-btn ve-primary\" href=\""+(url)+"\" download=\""+(esc(result.fileName))+"\" data-ve=\"download\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.50b552f04ff1a702&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Скачать MP4</a>");
+      showModal(("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.video_ready&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Видео готово</h3><video class=\"ve-result\" src=\""+(url)+"\" controls playsinline></video><p class=\"ve-muted\">"+(esc(result.fileName))+" · "+((result.blob.size / 1048576).toFixed(1))+" МБ</p><div class=\"ve-actions\">"+(save)+"<button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;close&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Закрыть</button></div>"), { url });
       state.exported = result;
     } catch (error) {
-      showModal('<h3>Экспорт не завершён</h3><p class="ve-warn">' + esc(errorText(error)) + '</p><div class="ve-actions">'
-        + (env.telegram ? '<button type="button" class="ve-btn" data-ve="open-browser">' + ICON.link + ' Открыть в браузере</button>' : '')
-        + '<button type="button" class="ve-btn" data-ve="close-modal">Закрыть</button></div>');
+      showModal(("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.export_incomplete&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Экспорт не завершён</h3><p class=\"ve-warn\">"+(esc(errorText(error)))+"</p><div class=\"ve-actions\">"+(env.telegram ? ("<button type=\"button\" class=\"ve-btn\" data-ve=\"open-browser\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6005370f3049893e&quot;,&quot;source&quot;:&quot;{value0} Открыть в браузере&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.link)+" Открыть в браузере</button>") : '')+"<button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;close&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Закрыть</button></div>"));
       console.error('[video-editor] export', error);
     } finally {
       state.exporting = null;
@@ -687,16 +596,16 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const result = state.exported;
     if (!result) return;
     button.disabled = true;
-    button.textContent = 'Готовим файл…';
+    __svLocaleAssign(button,"textContent",()=>(__svLocaleText("guide.preparing_file",null,"Готовим файл…")));
     try {
       const link = await actions.uploadExport(result.blob, result.fileName);
       const saved = env.nativeDownload ? await env.downloadFile(link, result.fileName) : false;
       if (!saved) env.openLink(link);
-      button.textContent = 'Сохранено';
+      __svLocaleAssign(button,"textContent",()=>(__svLocaleText("nav.saved",null,"Сохранено")));
     } catch (error) {
       toast(errorText(error));
       button.disabled = false;
-      button.textContent = 'Сохранить видео';
+      __svLocaleAssign(button,"textContent",()=>(__svLocaleText("wf.save_video",null,"Сохранить видео")));
     }
   }
 
@@ -729,8 +638,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     menu.hidden = !show;
     if (!show) return;
     const busy = !!state.work.job;
-    menu.innerHTML = '<div class="ve-menu-list" role="menu">' + AI_ACTIONS.map((item) => '<button type="button" role="menuitem" data-ai="' + item.id + '"' + (busy && !['transcribe', 'generateSubtitles'].includes(item.id) ? ' disabled' : '') + '><b>' + ICON.spark + ' ' + esc(item.label) + '</b><small>' + esc(item.hint) + '</small></button>').join('')
-      + (busy ? '<p class="ve-muted">Идёт генерация: ' + esc(state.work.job.label) + '</p>' : '') + '</div>';
+    menu.innerHTML = ("<div class=\"ve-menu-list\" role=\"menu\">"+(AI_ACTIONS.map((item) => ("<button type=\"button\" role=\"menuitem\" data-ai=\""+(item.id)+"\""+(busy && !['transcribe', 'generateSubtitles'].includes(item.id) ? ' disabled' : '')+"><b>"+(ICON.spark)+" "+(esc(item.label))+"</b><small>"+(esc(item.hint))+"</small></button>")).join(''))+""+(busy ? ("<p class=\"ve-muted\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.7bd5ecabc6123919&quot;,&quot;source&quot;:&quot;Идёт генерация: {value0}&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">Идёт генерация: "+(esc(state.work.job.label))+"</p>") : '')+"</div>");
   }
 
   const selectedClip = () => {
@@ -741,13 +649,13 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
   };
 
   function priceLine(id) {
-    return '<p class="ve-price" id="' + id + '"><span class="ve-spin"></span> Считаем стоимость…</p>';
+    return ("<p class=\"ve-price\" id=\""+(id)+"\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;ui.727e45d16df30998&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\"><span class=\"ve-spin\"></span> Считаем стоимость…</p>");
   }
 
   function setPrice(id, value, note) {
     const node = host.querySelector('#' + id);
     if (!node) return;
-    node.innerHTML = value ? 'Стоимость: <b>' + credits(value) + '</b>' + (note ? ' · ' + esc(note) : '') : (note ? esc(note) : 'Стоимость покажем после запуска.');
+    node.innerHTML = value ? 'Стоимость: <b>' + credits(value) + '</b>' + (note ? __svLocaleJoinText("ui.89adaf2a3a630f48",{value0:(''+(esc(note)))}," · {value0}") : '') : (note ? esc(note) : __svLocaleText("ui.0ef5ff6ddf2e78e8",null,"Стоимость покажем после запуска."));
   }
 
   async function openAi(action) {
@@ -778,12 +686,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const picked = selectedClip();
     const source = picked && (picked.media.kind === 'image' || picked.media.kind === 'video') ? picked : null;
     const durations = config.durations || [5];
-    const box = showModal('<h3>' + ICON.spark + ' Generate Video</h3>'
-      + field('Что должно происходить в видео', '<textarea id="veAiPrompt" rows="4" maxlength="2000" placeholder="Например: камера медленно облетает героя на закате"></textarea>')
-      + (source ? '<div class="ve-chips" role="radiogroup" aria-label="Исходник"><button type="button" class="ve-chip is-active" data-src="clip">' + (source.media.kind === 'image' ? 'Из выбранного изображения' : 'С выбранным видео') + '</button><button type="button" class="ve-chip" data-src="none">Только по описанию</button></div>' : '<p class="ve-muted">Выберите изображение или клип на шкале, чтобы использовать его как основу.</p>')
-      + '<div class="ve-chips" role="radiogroup" aria-label="Длительность">' + durations.map((value, i) => '<button type="button" class="ve-chip' + (value === (config.duration || durations[0]) || (!durations.includes(config.duration) && i === 0) ? ' is-active' : '') + '" data-duration="' + value + '">' + value + ' с</button>').join('') + '</div>'
-      + priceLine('vePrice')
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-run="generateVideo" disabled>Создать видео</button><button type="button" class="ve-btn" data-ve="close-modal">Отмена</button></div>');
+    const box = showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.c06485ee43d04cbb&quot;,&quot;source&quot;:&quot;{value0} Generate Video&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Generate Video</h3>"+(field('Что должно происходить в видео', '<textarea id="veAiPrompt" rows="4" maxlength="2000" placeholder="Например: камера медленно облетает героя на закате"></textarea>'))+""+(source ? ("<div class=\"ve-chips\" role=\"radiogroup\" aria-label=\"Исходник\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;v.source&quot;}\"><button type=\"button\" class=\"ve-chip is-active\" data-src=\"clip\" data-i18n-lookup=\"[0]\">"+(source.media.kind === 'image' ? __svLocaleText("ui.ac1a962fe5dde16b",null,"Из выбранного изображения") : __svLocaleText("ui.be0dd062a16f7b42",null,"С выбранным видео"))+"</button><button type=\"button\" class=\"ve-chip\" data-src=\"none\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;studio.only_description&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Только по описанию</button></div>") : "<p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4c03159e24a702e0&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Выберите изображение или клип на шкале, чтобы использовать его как основу.</p>")+"<div class=\"ve-chips\" role=\"radiogroup\" aria-label=\"Длительность\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;common.duration&quot;}\">"+(durations.map((value, i) => ("<button type=\"button\" class=\"ve-chip"+(value === (config.duration || durations[0]) || (!durations.includes(config.duration) && i === 0) ? ' is-active' : '')+"\" data-duration=\""+(value)+"\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.5bf73cec860e1a2f&quot;,&quot;source&quot;:&quot;{value2} с&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">"+(value)+" с</button>")).join(''))+"</div>"+(priceLine('vePrice'))+"<div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-run=\"generateVideo\" disabled data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;guide.create_video&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Создать видео</button><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button></div>"));
     const input = () => {
       const useSource = source && box.querySelector('[data-src].is-active') && box.querySelector('[data-src].is-active').dataset.src === 'clip';
       const duration = Number(box.querySelector('[data-duration].is-active').dataset.duration);
@@ -798,7 +701,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     box.addEventListener('click', (event) => {
       const chip = event.target.closest('.ve-chip');
       if (chip) { chip.parentElement.querySelectorAll('.ve-chip').forEach((node) => node.classList.toggle('is-active', node === chip)); reprice(); }
-      if (event.target.closest('[data-run]')) launch(actions.generateVideo(input()), (id) => { select({ type: 'clip', id }); toast('Видео добавлено на шкалу'); });
+      if (event.target.closest('[data-run]')) launch(actions.generateVideo(input()), (id) => { select({ type: 'clip', id }); toast(__svLocaleText("status.video_on_timeline",null,"Видео добавлено на шкалу")); });
     });
     box.querySelector('#veAiPrompt').addEventListener('input', (event) => { box.querySelector('[data-run]').disabled = !event.target.value.trim(); });
     reprice();
@@ -808,39 +711,25 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
   function dialogAnimate(config) {
     const picked = selectedClip();
     if (!picked || picked.media.kind !== 'image') {
-      showModal('<h3>' + ICON.spark + ' Animate Photo</h3><p class="ve-muted">' + ERRORS.select_image + ' Загрузите фото кнопкой «Медиа», нажмите на него на шкале и снова выберите Animate Photo.</p><div class="ve-actions"><button type="button" class="ve-btn" data-ve="close-modal">Понятно</button></div>');
+      showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3ac14c63352615ae&quot;,&quot;source&quot;:&quot;{value0} Animate Photo&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Animate Photo</h3><p class=\"ve-muted\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3ffd35e1dc0efebb&quot;,&quot;source&quot;:&quot;{value1} Загрузите фото кнопкой «Медиа», нажмите на него на шкале и снова выберите Animate Photo.&quot;,&quot;variable&quot;:&quot;value1&quot;}}\">"+(ERRORS.select_image)+" Загрузите фото кнопкой «Медиа», нажмите на него на шкале и снова выберите Animate Photo.</p><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.got_it&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Понятно</button></div>"));
       return;
     }
-    const box = showModal('<h3>' + ICON.spark + ' Animate Photo</h3>'
-      + '<div class="ve-src" style="background-image:url(&quot;' + esc(picked.media.previewUrl || picked.media.url) + '&quot;)"></div>'
-      + field('Как оживить (необязательно)', '<textarea id="veAiPrompt" rows="3" maxlength="' + (config.promptMaxLength || 250) + '" placeholder="Например: волосы развеваются на ветру"></textarea>')
-      + '<p class="ve-price">Стоимость: <b>' + credits(config.credits) + '</b> · видео ' + (config.duration || 5) + ' с</p>'
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-run="animate">Оживить фото</button><button type="button" class="ve-btn" data-ve="close-modal">Отмена</button></div>');
-    box.querySelector('[data-run]').addEventListener('click', () => launch(actions.animatePhoto({ clipId: picked.clip.id, prompt: box.querySelector('#veAiPrompt').value }), (id) => { select({ type: 'clip', id }); toast('Ожившее фото добавлено на шкалу'); }));
+    const box = showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3ac14c63352615ae&quot;,&quot;source&quot;:&quot;{value0} Animate Photo&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Animate Photo</h3><div class=\"ve-src\" style=\"background-image:url(&quot;"+(esc(picked.media.previewUrl || picked.media.url))+"&quot;)\"></div>"+(field('Как оживить (необязательно)', '<textarea id="veAiPrompt" rows="3" maxlength="' + (config.promptMaxLength || 250) + '" placeholder="Например: волосы развеваются на ветру"></textarea>'))+"<p class=\"ve-price\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.661d6185099161c0&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}\" data-i18n-dynamic=\"{&quot;2&quot;:{&quot;key&quot;:&quot;ui.6caeaea9eb6bb706&quot;,&quot;source&quot;:&quot; · видео {value4} с&quot;,&quot;variable&quot;:&quot;value4&quot;}}\">Стоимость: <b>"+(credits(config.credits))+"</b> · видео "+(config.duration || 5)+" с</p><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-run=\"animate\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.01eb57adf862a809&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Оживить фото</button><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button></div>"));
+    box.querySelector('[data-run]').addEventListener('click', () => launch(actions.animatePhoto({ clipId: picked.clip.id, prompt: box.querySelector('#veAiPrompt').value }), (id) => { select({ type: 'clip', id }); toast(__svLocaleText("ui.67bb7553bc2e22d4",null,"Ожившее фото добавлено на шкалу")); }));
   }
 
   function dialogMusic() {
-    const box = showModal('<h3>' + ICON.spark + ' Generate Music</h3>'
-      + field('Какая музыка нужна', '<textarea id="veAiPrompt" rows="3" maxlength="1000" placeholder="Например: спокойный эмбиент для путешествия"></textarea>')
-      + '<div class="ve-row ve-row-center"><button type="button" class="ve-toggle" data-vocal>С вокалом</button><span class="ve-muted">Без вокала — фоновая музыка</span></div>'
-      + priceLine('vePrice')
-      + '<p class="ve-muted">Трек встанет на свободную аудиодорожку с позиции курсора.</p>'
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-run="music" disabled>Создать музыку</button><button type="button" class="ve-btn" data-ve="close-modal">Отмена</button></div>');
+    const box = showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.28390cd6b8201a8e&quot;,&quot;source&quot;:&quot;{value0} Generate Music&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Generate Music</h3>"+(field('Какая музыка нужна', '<textarea id="veAiPrompt" rows="3" maxlength="1000" placeholder="Например: спокойный эмбиент для путешествия"></textarea>'))+"<div class=\"ve-row ve-row-center\"><button type=\"button\" class=\"ve-toggle\" data-vocal data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.vocals&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">С вокалом</button><span class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.aae33a74acd75a7c&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Без вокала — фоновая музыка</span></div>"+(priceLine('vePrice'))+"<p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6c32654347b2d414&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Трек встанет на свободную аудиодорожку с позиции курсора.</p><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-run=\"music\" disabled data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.create_music&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Создать музыку</button><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button></div>"));
     const vocal = () => box.querySelector('[data-vocal]').classList.contains('is-on');
     const reprice = async () => setPrice('vePrice', await services.estimateMusic({ prompt: box.querySelector('#veAiPrompt').value || 'music', vocal: vocal() }));
     box.querySelector('[data-vocal]').addEventListener('click', (event) => { event.currentTarget.classList.toggle('is-on'); reprice(); });
     box.querySelector('#veAiPrompt').addEventListener('input', (event) => { box.querySelector('[data-run]').disabled = !event.target.value.trim(); });
-    box.querySelector('[data-run]').addEventListener('click', () => launch(actions.generateMusic({ prompt: box.querySelector('#veAiPrompt').value, vocal: vocal(), start: state.time }), (id) => { select({ type: 'audio', id }); toast('Музыка добавлена на аудиодорожку'); }));
+    box.querySelector('[data-run]').addEventListener('click', () => launch(actions.generateMusic({ prompt: box.querySelector('#veAiPrompt').value, vocal: vocal(), start: state.time }), (id) => { select({ type: 'audio', id }); toast(__svLocaleText("ui.1953472f0ea2f66f",null,"Музыка добавлена на аудиодорожку")); }));
     reprice();
   }
 
   async function dialogVoice() {
-    const box = showModal('<h3>' + ICON.spark + ' Voice-over</h3>'
-      + field('Текст озвучки', '<textarea id="veAiPrompt" rows="4" maxlength="5000" placeholder="Текст, который прочитает голос"></textarea>')
-      + '<div class="ve-voice-head"><input id="veVoiceSearch" placeholder="Поиск голоса" aria-label="Поиск голоса"><div class="ve-chips" role="radiogroup"><button type="button" class="ve-chip is-active" data-gender="">Все</button><button type="button" class="ve-chip" data-gender="female">Женские</button><button type="button" class="ve-chip" data-gender="male">Мужские</button></div></div>'
-      + '<ul class="ve-voices" id="veVoices"><li class="ve-muted"><span class="ve-spin"></span> Загружаем голоса…</li></ul>'
-      + priceLine('vePrice')
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-run="voice" disabled>Озвучить</button><button type="button" class="ve-btn" data-ve="close-modal">Отмена</button></div><audio id="veVoicePreview" hidden></audio>', { wide: true });
+    const box = showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.8dcff2c44471e80f&quot;,&quot;source&quot;:&quot;{value0} Voice-over&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Voice-over</h3>"+(field('Текст озвучки', '<textarea id="veAiPrompt" rows="4" maxlength="5000" placeholder="Текст, который прочитает голос"></textarea>'))+"<div class=\"ve-voice-head\"><input id=\"veVoiceSearch\" placeholder=\"Поиск голоса\" aria-label=\"Поиск голоса\" data-i18n-attrs=\"{&quot;placeholder&quot;:&quot;detail.voice_search&quot;,&quot;aria-label&quot;:&quot;detail.voice_search&quot;}\"><div class=\"ve-chips\" role=\"radiogroup\"><button type=\"button\" class=\"ve-chip is-active\" data-gender=\"\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;see_all&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Все</button><button type=\"button\" class=\"ve-chip\" data-gender=\"female\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.female_voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Женские</button><button type=\"button\" class=\"ve-chip\" data-gender=\"male\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.male_voices&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Мужские</button></div></div><ul class=\"ve-voices\" id=\"veVoices\"><li class=\"ve-muted\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;studio.voice_loading&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\"><span class=\"ve-spin\"></span> Загружаем голоса…</li></ul>"+(priceLine('vePrice'))+"<div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-run=\"voice\" disabled data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;nav.voiceover&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Озвучить</button><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button></div><audio id=\"veVoicePreview\" hidden></audio>"), { wide: true });
     let voices = [];
     let chosen = null;
     let gender = '';
@@ -850,8 +739,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const list = () => {
       const query = box.querySelector('#veVoiceSearch').value.trim().toLowerCase();
       const shown = voices.filter((voice) => (!gender || voice.gender === gender) && (!query || (voice.name + ' ' + voice.accent + ' ' + voice.description).toLowerCase().includes(query))).slice(0, 120);
-      box.querySelector('#veVoices').innerHTML = shown.map((voice) => '<li class="' + (chosen && chosen.id === voice.id ? 'is-active' : '') + '"><button type="button" class="ve-voice" data-voice="' + esc(voice.id) + '"><b>' + esc(voice.name) + '</b><small>' + esc([voice.gender === 'female' ? 'женский' : voice.gender === 'male' ? 'мужской' : '', voice.accent, voice.description].filter(Boolean).join(' · ')) + '</small></button>'
-        + (voice.previewUrl ? '<button type="button" class="ve-mini" data-preview="' + esc(voice.id) + '" aria-label="Прослушать">' + ICON.play + '</button>' : '') + '</li>').join('') || '<li class="ve-muted">Голоса не найдены.</li>';
+      box.querySelector('#veVoices').innerHTML = shown.map((voice) => ("<li class=\""+(chosen && chosen.id === voice.id ? 'is-active' : '')+"\"><button type=\"button\" class=\"ve-voice\" data-voice=\""+(esc(voice.id))+"\"><b>"+(esc(voice.name))+"</b><small>"+(esc([voice.gender === 'female' ? 'женский' : voice.gender === 'male' ? 'мужской' : '', voice.accent, voice.description].filter(Boolean).join(' · ')))+"</small></button>"+(voice.previewUrl ? ("<button type=\"button\" class=\"ve-mini\" data-preview=\""+(esc(voice.id))+"\" aria-label=\"Прослушать\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;edit.listen&quot;}\">"+(ICON.play)+"</button>") : '')+"</li>")).join('') || "<li class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.5322bc2e00a336d8&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Голоса не найдены.</li>";
     };
     const reprice = () => {
       clearTimeout(priceTimer);
@@ -864,7 +752,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
       if (voice) { chosen = voices.find((item) => item.id === voice.dataset.voice) || null; list(); update(); reprice(); }
       if (preview) { const item = voices.find((v) => v.id === preview.dataset.preview); const audio = box.querySelector('#veVoicePreview'); if (item) { audio.src = item.previewUrl; audio.play().catch(() => {}); } }
       if (chip) { gender = chip.dataset.gender; chip.parentElement.querySelectorAll('.ve-chip').forEach((node) => node.classList.toggle('is-active', node === chip)); list(); }
-      if (event.target.closest('[data-run]')) launch(actions.voiceOver({ text: text(), voiceId: chosen.id, voiceName: chosen.name, start: state.time }), (id) => { select({ type: 'audio', id }); toast('Озвучка добавлена на аудиодорожку'); });
+      if (event.target.closest('[data-run]')) launch(actions.voiceOver({ text: text(), voiceId: chosen.id, voiceName: chosen.name, start: state.time }), (id) => { select({ type: 'audio', id }); toast(__svLocaleText("ui.0f576cbf7026e741",null,"Озвучка добавлена на аудиодорожку")); });
     });
     box.querySelector('#veVoiceSearch').addEventListener('input', list);
     box.querySelector('#veAiPrompt').addEventListener('input', () => { update(); reprice(); });
@@ -873,33 +761,27 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
       voices = await services.listVoices();
       list();
     } catch (error) {
-      box.querySelector('#veVoices').innerHTML = '<li class="ve-warn">Не удалось загрузить голоса.</li>';
+      box.querySelector('#veVoices').innerHTML = "<li class=\"ve-warn\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a64c4afcade32da6&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Не удалось загрузить голоса.</li>";
     }
   }
 
   async function dialogEnhance(config) {
     const picked = selectedClip();
     if (!picked || picked.media.kind !== 'video') {
-      showModal('<h3>' + ICON.spark + ' Enhance Video</h3><p class="ve-muted">' + ERRORS.select_video + '</p><div class="ve-actions"><button type="button" class="ve-btn" data-ve="close-modal">Понятно</button></div>');
+      showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.91abd472695f34df&quot;,&quot;source&quot;:&quot;{value0} Enhance Video&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Enhance Video</h3><p class=\"ve-muted\">"+(ERRORS.select_video)+"</p><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.got_it&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Понятно</button></div>"));
       return;
     }
     const length = clipDuration(picked.clip);
-    const box = showModal('<h3>' + ICON.spark + ' Enhance Video</h3>'
-      + '<p class="ve-muted">Клип ' + esc(picked.media.name) + ' · ' + length.toFixed(1) + ' с. Улучшается только эта часть файла.</p>'
-      + '<div id="veLevels"><p class="ve-price"><span class="ve-spin"></span> Измеряем видео и считаем стоимость…</p></div>'
-      + '<h4>Результат</h4><div class="ve-choice" role="radiogroup">'
-      + '<label><input type="radio" name="veEnhanceMode" value="replace" checked><span><b>Заменить в клипе</b><small>Оригинал останется в проекте, его можно вернуть одной кнопкой</small></span></label>'
-      + '<label><input type="radio" name="veEnhanceMode" value="add"><span><b>Добавить рядом</b><small>Улучшенная версия встанет следующим клипом</small></span></label></div>'
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-run="enhance" disabled>Улучшить видео</button><button type="button" class="ve-btn" data-ve="close-modal">Отмена</button></div>');
+    const box = showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.91abd472695f34df&quot;,&quot;source&quot;:&quot;{value0} Enhance Video&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Enhance Video</h3><p class=\"ve-muted\">Клип "+(esc(picked.media.name))+" · "+(length.toFixed(1))+" с. Улучшается только эта часть файла.</p><div id=\"veLevels\"><p class=\"ve-price\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;ui.d6ad086fc4e6bb72&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\"><span class=\"ve-spin\"></span> Измеряем видео и считаем стоимость…</p></div><h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.result&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Результат</h4><div class=\"ve-choice\" role=\"radiogroup\"><label><input type=\"radio\" name=\"veEnhanceMode\" value=\"replace\" checked><span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.replace_clip&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Заменить в клипе</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.53a0b9b35d90d4a5&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Оригинал останется в проекте, его можно вернуть одной кнопкой</small></span></label><label><input type=\"radio\" name=\"veEnhanceMode\" value=\"add\"><span><b data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.add_beside&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Добавить рядом</b><small data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.be6d9ee7f3f11cba&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Улучшенная версия встанет следующим клипом</small></span></label></div><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-run=\"enhance\" disabled data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;editor.enhance_video&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Улучшить видео</button><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button></div>"));
     if (length > (config.maxSeconds || 20) + 0.05) {
-      box.querySelector('#veLevels').innerHTML = '<p class="ve-warn">Улучшить можно фрагмент до ' + (config.maxSeconds || 20) + ' секунд. Разрежьте клип и выберите нужную часть.</p>';
+      box.querySelector('#veLevels').innerHTML = ("<p class=\"ve-warn\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.3fd679272868ff19&quot;,&quot;source&quot;:&quot;Улучшить можно фрагмент до {value0} секунд. Разрежьте клип и выберите нужную часть.&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">Улучшить можно фрагмент до "+(config.maxSeconds || 20)+" секунд. Разрежьте клип и выберите нужную часть.</p>");
       return;
     }
     try {
       const url = await actions.durableUrl(picked.media.id);
       const info = await services.estimateEnhance({ url, start: picked.clip.sourceStart, end: picked.clip.sourceEnd });
       if (!box.isConnected) return;
-      box.querySelector('#veLevels').innerHTML = '<div class="ve-choice" role="radiogroup">' + info.levels.map((level, index) => '<label><input type="radio" name="veEnhanceLevel" value="' + esc(level.id) + '"' + (index === 0 ? ' checked' : '') + '><span><b>' + esc(level.label) + ' · ' + credits(level.credits) + '</b><small>' + esc(level.hint) + '</small></span></label>').join('') + '</div>';
+      box.querySelector('#veLevels').innerHTML = ("<div class=\"ve-choice\" role=\"radiogroup\">"+(info.levels.map((level, index) => ("<label><input type=\"radio\" name=\"veEnhanceLevel\" value=\""+(esc(level.id))+"\""+(index === 0 ? ' checked' : '')+"><span><b>"+(esc(level.label))+" · "+(credits(level.credits))+"</b><small>"+(esc(level.hint))+"</small></span></label>")).join(''))+"</div>");
       box.querySelector('[data-run]').disabled = false;
     } catch (error) {
       if (box.isConnected) box.querySelector('#veLevels').innerHTML = '<p class="ve-warn">' + esc(errorText(error)) + '</p>';
@@ -908,7 +790,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     box.querySelector('[data-run]').addEventListener('click', () => {
       const level = box.querySelector('[name="veEnhanceLevel"]:checked').value;
       const mode = box.querySelector('[name="veEnhanceMode"]:checked').value;
-      launch(actions.enhanceVideo({ clipId: picked.clip.id, level, mode }), (id) => { select({ type: 'clip', id }); toast('Улучшенное видео в проекте'); });
+      launch(actions.enhanceVideo({ clipId: picked.clip.id, level, mode }), (id) => { select({ type: 'clip', id }); toast(__svLocaleText("ui.e55919aaccc599c7",null,"Улучшенное видео в проекте")); });
     });
   }
 
@@ -925,26 +807,17 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
   function dialogTranscribe(config) {
     if (!transcribeMissing()) {
       if (hasTranscript()) { showPanel('transcript'); return; }
-      showModal('<h3>' + ICON.spark + ' Transcribe Speech</h3><p class="ve-muted">На шкале нет клипов со звуком.</p><div class="ve-actions"><button type="button" class="ve-btn" data-ve="close-modal">Понятно</button></div>');
+      showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4119dbb7f761af50&quot;,&quot;source&quot;:&quot;{value0} Transcribe Speech&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Transcribe Speech</h3><p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6ea1b4cfe337aef3&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">На шкале нет клипов со звуком.</p><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.got_it&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Понятно</button></div>"));
       return;
     }
-    const box = showModal('<h3>' + ICON.spark + ' Transcribe Speech</h3>'
-      + '<p class="ve-muted">SYLVEX распознает речь в клипах и покажет её на шкале с таймкодами. Паузы будут отмечены как «нет речи». Расшифровка нужна только для монтажа и не попадает в видео.</p>'
-      + '<p class="ve-price">Стоимость: ≈ <b>' + credits(transcribePrice(config)) + '</b> · ' + Math.ceil(actions.transcribeSeconds() / 60) + ' мин звука</p>'
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-run="transcribe">Расшифровать</button><button type="button" class="ve-btn" data-ve="close-modal">Отмена</button></div>');
+    const box = showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.4119dbb7f761af50&quot;,&quot;source&quot;:&quot;{value0} Transcribe Speech&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Transcribe Speech</h3><p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.fe8db81f6f5fa4ef&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">SYLVEX распознает речь в клипах и покажет её на шкале с таймкодами. Паузы будут отмечены как «нет речи». Расшифровка нужна только для монтажа и не попадает в видео.</p><p class=\"ve-price\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.465026939559d0f6&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}\" data-i18n-dynamic=\"{&quot;2&quot;:{&quot;key&quot;:&quot;ui.7eebaea3f68eaadd&quot;,&quot;source&quot;:&quot; · {value2} мин звука&quot;,&quot;variable&quot;:&quot;value2&quot;}}\">Стоимость: ≈ <b>"+(credits(transcribePrice(config)))+"</b> · "+(Math.ceil(actions.transcribeSeconds() / 60))+" мин звука</p><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-run=\"transcribe\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.transcribe&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Расшифровать</button><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button></div>"));
     box.querySelector('[data-run]').addEventListener('click', () => launch(actions.transcribe(), () => { showPanel('transcript'); }));
   }
 
   function dialogSubtitles(config) {
     const existing = project().texts.some((text) => text.role === 'subtitle');
     const price = transcribePrice(config);
-    const box = showModal('<h3>' + ICON.spark + ' Generate Subtitles</h3>'
-      + '<p class="ve-muted">Субтитры создаются из речи в ролике и становятся обычными текстами на шкале — их можно править.</p>'
-      + (price ? '<p class="ve-price">Сначала расшифруем речь: ≈ <b>' + credits(price) + '</b></p>' : '<p class="ve-price">Расшифровка уже есть — субтитры бесплатно.</p>')
-      + '<h4>Расположение</h4><div class="ve-chips" data-group="pos"><button type="button" class="ve-chip is-active" data-value="0.86">Внизу</button><button type="button" class="ve-chip" data-value="0.5">По центру</button><button type="button" class="ve-chip" data-value="0.12">Вверху</button></div>'
-      + '<h4>Размер</h4><div class="ve-chips" data-group="size"><button type="button" class="ve-chip is-active" data-value="0.05">Обычный</button><button type="button" class="ve-chip" data-value="0.07">Крупный</button></div>'
-      + '<div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-run="subtitles">' + (existing ? 'Обновить субтитры' : 'Создать субтитры') + '</button>'
-      + (existing ? '<button type="button" class="ve-btn ve-danger" data-clear-subtitles>Удалить субтитры</button>' : '') + '<button type="button" class="ve-btn" data-ve="close-modal">Отмена</button></div>');
+    const box = showModal(("<h3 data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a3c02d7251e6e59d&quot;,&quot;source&quot;:&quot;{value0} Generate Subtitles&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.spark)+" Generate Subtitles</h3><p class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.e5dfae170cafa099&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Субтитры создаются из речи в ролике и становятся обычными текстами на шкале — их можно править.</p>"+(price ? ("<p class=\"ve-price\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.6a7435638f51b4c1&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot; &quot;}}\">Сначала расшифруем речь: ≈ <b>"+(credits(price))+"</b></p>") : "<p class=\"ve-price\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.af41fc418c5d63a5&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Расшифровка уже есть — субтитры бесплатно.</p>")+"<h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;detail.position&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Расположение</h4><div class=\"ve-chips\" data-group=\"pos\"><button type=\"button\" class=\"ve-chip is-active\" data-value=\"0.86\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.bottom&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Внизу</button><button type=\"button\" class=\"ve-chip\" data-value=\"0.5\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;edit.center&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">По центру</button><button type=\"button\" class=\"ve-chip\" data-value=\"0.12\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.top&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Вверху</button></div><h4 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.size&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Размер</h4><div class=\"ve-chips\" data-group=\"size\"><button type=\"button\" class=\"ve-chip is-active\" data-value=\"0.05\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.standard&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Обычный</button><button type=\"button\" class=\"ve-chip\" data-value=\"0.07\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;v.large&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Крупный</button></div><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-run=\"subtitles\" data-i18n-lookup=\"[0]\">"+(existing ? __svLocaleText("ui.aa2fd9ad2f9d511a",null,"Обновить субтитры") : __svLocaleText("ui.5d9594d2a6b93f6a",null,"Создать субтитры"))+"</button>"+(existing ? "<button type=\"button\" class=\"ve-btn ve-danger\" data-clear-subtitles data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;label.delete_subtitles&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Удалить субтитры</button>" : '')+"<button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;common.cancel&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Отмена</button></div>"));
     box.addEventListener('click', (event) => {
       const chip = event.target.closest('.ve-chip');
       if (chip) chip.parentElement.querySelectorAll('.ve-chip').forEach((node) => node.classList.toggle('is-active', node === chip));
@@ -952,7 +825,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
       if (event.target.closest('[data-run]')) {
         const y = Number(box.querySelector('[data-group="pos"] .is-active').dataset.value);
         const fontSize = Number(box.querySelector('[data-group="size"] .is-active').dataset.value);
-        launch(actions.generateSubtitles({ style: { y, fontSize } }).then(() => 'ok'), () => toast('Субтитры добавлены на шкалу текста'));
+        launch(actions.generateSubtitles({ style: { y, fontSize } }).then(() => 'ok'), () => toast(__svLocaleText("ui.35ccf37246ab5a94",null,"Субтитры добавлены на шкалу текста")));
       }
     });
   }
@@ -960,11 +833,11 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
   // -------------------------------------------------------------- projects
 
   async function showProjects() {
-    const box = showModal('<h3>Проекты</h3><ul class="ve-projects" id="veProjects"><li class="ve-muted"><span class="ve-spin"></span> Загружаем…</li></ul><div class="ve-actions"><button type="button" class="ve-btn ve-primary" data-ve="new-project">' + ICON.plus + ' Новый проект</button><button type="button" class="ve-btn" data-ve="close-modal">Закрыть</button></div>', { wide: true });
+    const box = showModal(("<h3 data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;tools.projects&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Проекты</h3><ul class=\"ve-projects\" id=\"veProjects\"><li class=\"ve-muted\" data-i18n-text=\"{&quot;1&quot;:{&quot;key&quot;:&quot;ui.22a5d91124861541&quot;,&quot;before&quot;:&quot; &quot;,&quot;after&quot;:&quot;&quot;}}\"><span class=\"ve-spin\"></span> Загружаем…</li></ul><div class=\"ve-actions\"><button type=\"button\" class=\"ve-btn ve-primary\" data-ve=\"new-project\" data-i18n-dynamic=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.7266e8f88884094c&quot;,&quot;source&quot;:&quot;{value0} Новый проект&quot;,&quot;variable&quot;:&quot;value0&quot;}}\">"+(ICON.plus)+" Новый проект</button><button type=\"button\" class=\"ve-btn\" data-ve=\"close-modal\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;close&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Закрыть</button></div>"), { wide: true });
     try {
       const items = await services.listProjects();
       if (!box.isConnected) return;
-      box.querySelector('#veProjects').innerHTML = items.length ? items.map((item) => '<li' + (item.id === project().id ? ' class="is-current"' : '') + '><button type="button" class="ve-project" data-open-project="' + esc(item.id) + '"><span class="ve-project-thumb"' + (item.preview_url ? ' style="background-image:url(&quot;' + esc(item.preview_url) + '&quot;)"' : '') + '></span><span><b>' + esc(item.title || 'Без названия') + '</b><small>' + esc(item.updated_at ? new Date(item.updated_at).toLocaleString('ru-RU') : '') + '</small></span></button><button type="button" class="ve-mini ve-danger" data-delete-project="' + esc(item.id) + '" aria-label="Удалить проект">' + ICON.trash + '</button></li>').join('') : '<li class="ve-muted">Сохранённых проектов пока нет.</li>';
+      box.querySelector('#veProjects').innerHTML = items.length ? items.map((item) => ("<li"+(item.id === project().id ? ' class="is-current"' : '')+"><button type=\"button\" class=\"ve-project\" data-open-project=\""+(esc(item.id))+"\"><span class=\"ve-project-thumb\""+(item.preview_url ? ' style="background-image:url(&quot;' + esc(item.preview_url) + '&quot;)"' : '')+"></span><span><b>"+(esc(item.title || 'Без названия'))+"</b><small>"+(esc(item.updated_at ? __svLocaleFormat(new Date(item.updated_at),"toLocaleString",['ru-RU']) : ''))+"</small></span></button><button type=\"button\" class=\"ve-mini ve-danger\" data-delete-project=\""+(esc(item.id))+"\" aria-label=\"Удалить проект\" data-i18n-attrs=\"{&quot;aria-label&quot;:&quot;ui.b8d719c6e9a4139a&quot;}\">"+(ICON.trash)+"</button></li>")).join('') : "<li class=\"ve-muted\" data-i18n-text=\"{&quot;0&quot;:{&quot;key&quot;:&quot;ui.a6245ebd452d8a93&quot;,&quot;before&quot;:&quot;&quot;,&quot;after&quot;:&quot;&quot;}}\">Сохранённых проектов пока нет.</li>";
     } catch (error) {
       if (box.isConnected) box.querySelector('#veProjects').innerHTML = '<li class="ve-warn">' + esc(errorText(error)) + '</li>';
     }
@@ -999,7 +872,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const name = target.dataset.field;
     const value = target.type === 'range' || target.type === 'number' ? Number(target.value) : target.value;
     const output = target.parentElement && target.parentElement.querySelector('output');
-    if (output && target.type === 'range') output.textContent = name === 'transitionDuration' ? value.toFixed(1) + ' с' : value + '%';
+    if (output && target.type === 'range') __svLocaleAssign(output,"textContent",()=>(name === 'transitionDuration' ? value.toFixed(1) + __svLocaleText("ui.a1f5d39a12e8f6be",null," с") : value + '%'));
     if (live && target.type === 'range') return;
     if (sel.type === 'clip') {
       const clip = project().videoClips.find((item) => item.id === sel.id);
@@ -1253,7 +1126,7 @@ export function mountVideoEditorUI(host, editor, { onClose, actions, services, e
     const deleteProjectButton = target.closest('[data-delete-project]');
     if (deleteProjectButton) {
       const id = deleteProjectButton.dataset.deleteProject;
-      if (window.confirm('Удалить проект? Файлы в истории SYLVEX останутся.')) run(() => services.deleteProject(id)).then(() => showProjects());
+      if (window.confirm(__svLocaleText("ui.25d0ebaf7aaaa951",null,"Удалить проект? Файлы в истории SYLVEX останутся."))) run(() => services.deleteProject(id)).then(() => showProjects());
       return;
     }
     const transition = target.closest('[data-transition]');

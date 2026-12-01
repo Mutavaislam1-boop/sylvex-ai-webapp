@@ -42,20 +42,32 @@ def test_kling_succeed_status_is_recognized_as_completed(monkeypatch):
 
 def test_kling_processing_status_keeps_polling(monkeypatch):
     calls = {"n": 0}
+    reads = []
 
     def fake_get(url, headers):
+        reads.append(url)
         calls["n"] += 1
         if calls["n"] < 3:
             return _FakeResponse(200, _kling_response("processing"))
         return _FakeResponse(200, _kling_response("succeed", "https://example.com/video.mp4"))
 
     monkeypatch.setattr(video_router, "_request_get", fake_get)
-    monkeypatch.setattr(video_router, "_kling_poll_attempt_settings", lambda default_attempts, default_interval: (10, 0))
+    # The durable job collector now schedules each status read. Each call must
+    # return the same accepted task, rather than submitting another generation.
+    for expected_reads in (1, 2):
+        result = video_router._kling_poll_until_ready("task-456", {"Authorization": "Bearer test"})
+        assert result['status'] == 'processing'
+        assert result['task_id'] == 'task-456'
+        assert result['poll_url'] == reads[-1]
+        assert 'task-456' in result['poll_url']
+        assert calls['n'] == expected_reads
 
     result = video_router._kling_poll_until_ready("task-456", {"Authorization": "Bearer test"})
 
     assert result.get("status") == "completed"
     assert calls["n"] == 3
+    assert len(set(reads)) == 1, 'every read addresses the original accepted task'
+    assert result['video_url'] == 'https://example.com/video.mp4'
 
 
 def test_kling_failed_status_returns_error(monkeypatch):

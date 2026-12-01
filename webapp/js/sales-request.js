@@ -1,3 +1,5 @@
+
+function __svLocaleText(key,values,source){var l=globalThis.SylvexLocale;return l?l.copy(key,values,source):String(source).replace(/\{([A-Za-z_][A-Za-z_0-9]*)\}/g,function(m,k){return values&&Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):m;});}
 /*
  * Sales request (Store → Contact sales): a short form in steps - who is
  * asking (an organisation or a private person), what they need, and where
@@ -25,32 +27,32 @@
 
   var TEXT = {
     ru: {
-      title: 'Связаться с отделом продаж', close: 'Закрыть', back: 'Назад', next: 'Далее', send: 'Отправить', sending: 'Отправляем…',
+      get title(){return __svLocaleText("store_contact_sales",null,"Contact sales");}, get close(){return __svLocaleText("close",null,"Close");}, get back(){return __svLocaleText("common.back",null,"Back");}, get next(){return __svLocaleText("common.continue",null,"Continue");}, get send(){return __svLocaleText("send",null,"Send");}, get sending(){return __svLocaleText("auth.sending",null,"Sending…");},
       steps: [['Заявитель', 'Организация или частное лицо'], ['Запрос', 'Что нужно и в каком объёме'], ['Контакты', 'Куда ответить']],
-      who: 'Кто обращается', org: 'Организация', orgNote: 'Компания, студия, команда', person: 'Частное лицо', personNote: 'Для себя или своего проекта',
-      company: 'Название организации', companyPh: 'ООО «Пример» или название студии', team: 'Размер команды', site: 'Сайт', optional: 'необязательно',
-      need: 'Что вас интересует', needs: [['images', 'Изображения'], ['video', 'Видео'], ['voice', 'Голос и музыка'], ['text', 'Тексты'], ['api', 'API и интеграция'], ['team', 'Доступ для команды']],
-      volume: 'Ожидаемый бюджет в месяц', volumes: [['lt100', 'До $100'], ['100-500', '$100–500'], ['500-2000', '$500–2000'], ['2000+', 'Больше $2000'], ['unknown', 'Пока не знаю']],
-      comment: 'Комментарий', commentPh: 'Расскажите о задаче, сроках и пожеланиях',
-      name: 'Как к вам обращаться', namePh: 'Имя', email: 'E-mail для обратной связи', phone: 'Телефон или Telegram', phonePh: '+7 … или @username',
-      reply: 'Ответ придёт на e-mail и в уведомления SYLVEX.',
-      needWho: 'Выберите, кто обращается', needCompany: 'Укажите название организации', needAny: 'Выберите хотя бы одно направление',
-      needName: 'Укажите имя', needEmail: 'Укажите корректный e-mail', failed: 'Не удалось отправить заявку. Попробуйте ещё раз.', tooMany: 'Вы уже отправили несколько сообщений. Дождитесь ответа.',
-      sent: 'Отправлено',
+      get who(){return __svLocaleText("ui.f9af8d2e082f279e",null,"Who is asking");}, get org(){return __svLocaleText("ui.d764d42592fc9687",null,"Organization");}, get orgNote(){return __svLocaleText("ui.2ea8e4ed5306db05",null,"Company, studio or team");}, get person(){return __svLocaleText("ui.9a977e429219cc1f",null,"Private person");}, get personNote(){return __svLocaleText("ui.0ebfe58b687a87a7",null,"For yourself or your project");},
+      get company(){return __svLocaleText("ui.9a807d52ba21603e",null,"Organization name");}, get companyPh(){return __svLocaleText("ui.159561292deba48d",null,"Company or studio name");}, get team(){return __svLocaleText("ui.62bc7da1d31aa4c5",null,"Team size");}, get site(){return __svLocaleText("ui.b5a229ac8becc603",null,"Website");}, get optional(){return __svLocaleText("ui.ec91fdd9256cb75a",null,"optional");},
+      get need(){return __svLocaleText("ui.a25bed2b648b5cd3",null,"What are you interested in");}, needs: [['images', 'Изображения'], ['video', 'Видео'], ['voice', 'Голос и музыка'], ['text', 'Тексты'], ['api', 'API и интеграция'], ['team', 'Доступ для команды']],
+      get volume(){return __svLocaleText("ui.2b3021a574360f9c",null,"Expected monthly budget");}, volumes: [['lt100', 'До $100'], ['100-500', '$100–500'], ['500-2000', '$500–2000'], ['2000+', 'Больше $2000'], ['unknown', 'Пока не знаю']],
+      get comment(){return __svLocaleText("ui.44f5e3fbec57be75",null,"Comment");}, get commentPh(){return __svLocaleText("ui.3f8d853dbc92ed5d",null,"Tell us about the task, timing and wishes");},
+      get name(){return __svLocaleText("v.your_name",null,"Your name");}, get namePh(){return __svLocaleText("step.name",null,"Name");}, get email(){return __svLocaleText("ui.4f4470ab08745078",null,"E-mail for the reply");}, get phone(){return __svLocaleText("ui.a58e0aee8cbf7fb5",null,"Phone or Telegram");}, get phonePh(){return __svLocaleText("ui.b205b6ab3461a5fe",null,"+1 … or @username");},
+      get reply(){return __svLocaleText("ui.693df9ab220a3b75",null,"The reply comes to your e-mail and to SYLVEX notifications.");},
+      get needWho(){return __svLocaleText("ui.ac21384831e07976",null,"Choose who is asking");}, get needCompany(){return __svLocaleText("ui.c10432b9a0987ffb",null,"Enter the organization name");}, get needAny(){return __svLocaleText("ui.3929d9826f272110",null,"Choose at least one area");},
+      get needName(){return __svLocaleText("ui.0421de120444dad3",null,"Enter your name");}, get needEmail(){return __svLocaleText("ui.52da75c05cdfc6ed",null,"Enter a valid e-mail");}, get failed(){return __svLocaleText("ui.4a6bd89708f77470",null,"Could not send the request. Please try again.");}, get tooMany(){return __svLocaleText("ui.1cc2209fea73dc73",null,"You have sent several messages already. Please wait for the reply.");},
+      get sent(){return __svLocaleText("ui.c16bc82bf1f04ede",null,"Sent");},
     },
     en: {
-      title: 'Contact sales', close: 'Close', back: 'Back', next: 'Continue', send: 'Send', sending: 'Sending…',
+      get title(){return __svLocaleText("store_contact_sales",null,"Contact sales");}, get close(){return __svLocaleText("close",null,"Close");}, get back(){return __svLocaleText("common.back",null,"Back");}, get next(){return __svLocaleText("common.continue",null,"Continue");}, get send(){return __svLocaleText("send",null,"Send");}, get sending(){return __svLocaleText("auth.sending",null,"Sending…");},
       steps: [['Applicant', 'Organization or private person'], ['Request', 'What you need and how much'], ['Contacts', 'Where to reply']],
-      who: 'Who is asking', org: 'Organization', orgNote: 'Company, studio or team', person: 'Private person', personNote: 'For yourself or your project',
-      company: 'Organization name', companyPh: 'Company or studio name', team: 'Team size', site: 'Website', optional: 'optional',
-      need: 'What are you interested in', needs: [['images', 'Images'], ['video', 'Video'], ['voice', 'Voice & music'], ['text', 'Text'], ['api', 'API & integration'], ['team', 'Team access']],
-      volume: 'Expected monthly budget', volumes: [['lt100', 'Under $100'], ['100-500', '$100–500'], ['500-2000', '$500–2,000'], ['2000+', 'Over $2,000'], ['unknown', 'Not sure yet']],
-      comment: 'Comment', commentPh: 'Tell us about the task, timing and wishes',
-      name: 'Your name', namePh: 'Name', email: 'E-mail for the reply', phone: 'Phone or Telegram', phonePh: '+1 … or @username',
-      reply: 'The reply comes to your e-mail and to SYLVEX notifications.',
-      needWho: 'Choose who is asking', needCompany: 'Enter the organization name', needAny: 'Choose at least one area',
-      needName: 'Enter your name', needEmail: 'Enter a valid e-mail', failed: 'Could not send the request. Please try again.', tooMany: 'You have sent several messages already. Please wait for the reply.',
-      sent: 'Sent',
+      get who(){return __svLocaleText("ui.f9af8d2e082f279e",null,"Who is asking");}, get org(){return __svLocaleText("ui.d764d42592fc9687",null,"Organization");}, get orgNote(){return __svLocaleText("ui.2ea8e4ed5306db05",null,"Company, studio or team");}, get person(){return __svLocaleText("ui.9a977e429219cc1f",null,"Private person");}, get personNote(){return __svLocaleText("ui.0ebfe58b687a87a7",null,"For yourself or your project");},
+      get company(){return __svLocaleText("ui.9a807d52ba21603e",null,"Organization name");}, get companyPh(){return __svLocaleText("ui.159561292deba48d",null,"Company or studio name");}, get team(){return __svLocaleText("ui.62bc7da1d31aa4c5",null,"Team size");}, get site(){return __svLocaleText("ui.b5a229ac8becc603",null,"Website");}, get optional(){return __svLocaleText("ui.ec91fdd9256cb75a",null,"optional");},
+      get need(){return __svLocaleText("ui.a25bed2b648b5cd3",null,"What are you interested in");}, needs: [['images', 'Images'], ['video', 'Video'], ['voice', 'Voice & music'], ['text', 'Text'], ['api', 'API & integration'], ['team', 'Team access']],
+      get volume(){return __svLocaleText("ui.2b3021a574360f9c",null,"Expected monthly budget");}, volumes: [['lt100', 'Under $100'], ['100-500', '$100–500'], ['500-2000', '$500–2,000'], ['2000+', 'Over $2,000'], ['unknown', 'Not sure yet']],
+      get comment(){return __svLocaleText("ui.44f5e3fbec57be75",null,"Comment");}, get commentPh(){return __svLocaleText("ui.3f8d853dbc92ed5d",null,"Tell us about the task, timing and wishes");},
+      get name(){return __svLocaleText("v.your_name",null,"Your name");}, get namePh(){return __svLocaleText("step.name",null,"Name");}, get email(){return __svLocaleText("ui.4f4470ab08745078",null,"E-mail for the reply");}, get phone(){return __svLocaleText("ui.a58e0aee8cbf7fb5",null,"Phone or Telegram");}, get phonePh(){return __svLocaleText("ui.b205b6ab3461a5fe",null,"+1 … or @username");},
+      get reply(){return __svLocaleText("ui.693df9ab220a3b75",null,"The reply comes to your e-mail and to SYLVEX notifications.");},
+      get needWho(){return __svLocaleText("ui.ac21384831e07976",null,"Choose who is asking");}, get needCompany(){return __svLocaleText("ui.c10432b9a0987ffb",null,"Enter the organization name");}, get needAny(){return __svLocaleText("ui.3929d9826f272110",null,"Choose at least one area");},
+      get needName(){return __svLocaleText("ui.0421de120444dad3",null,"Enter your name");}, get needEmail(){return __svLocaleText("ui.52da75c05cdfc6ed",null,"Enter a valid e-mail");}, get failed(){return __svLocaleText("ui.4a6bd89708f77470",null,"Could not send the request. Please try again.");}, get tooMany(){return __svLocaleText("ui.1cc2209fea73dc73",null,"You have sent several messages already. Please wait for the reply.");},
+      get sent(){return __svLocaleText("ui.c16bc82bf1f04ede",null,"Sent");},
     },
   };
   var TEAM = ['1–10', '11–50', '51–200', '200+'];
@@ -74,10 +76,10 @@
 
   // ---------------------------------------------------------------- steps
   function chips(name, list, picked, multi) {
-    return '<div class="sxr-chips" data-sxr-chips="' + name + '"' + (multi ? ' data-multi' : '') + '>' + list.map(function (item) {
+    return ("<div class=\"sxr-chips\" data-sxr-chips=\""+(name)+"\""+(multi ? ' data-multi' : '')+">"+(list.map(function (item) {
       var on = multi ? picked.indexOf(item[0]) >= 0 : picked === item[0];
       return '<button type="button" class="sxr-chip' + (on ? ' is-on' : '') + '" data-value="' + esc(item[0]) + '" aria-pressed="' + on + '">' + esc(item[1]) + '</button>';
-    }).join('') + '</div>';
+    }).join(''))+"</div>");
   }
 
   function field(label, name, value, opts) {
@@ -85,12 +87,12 @@
     var input = o.area
       ? '<textarea name="' + name + '" rows="3" maxlength="' + (o.max || 1500) + '" placeholder="' + esc(o.ph || '') + '">' + esc(value) + '</textarea>'
       : '<input name="' + name + '" type="' + (o.type || 'text') + '" maxlength="' + (o.max || 120) + '" value="' + esc(value) + '" placeholder="' + esc(o.ph || '') + '"' + (o.auto ? ' autocomplete="' + o.auto + '"' : '') + '>';
-    return '<label class="sxr-field"><span>' + esc(label) + (o.optional ? ' <small>' + esc(state.t.optional) + '</small>' : '') + '</span>' + input + '</label>';
+    return ("<label class=\"sxr-field\"><span>"+(esc(label))+""+(o.optional ? ' <small>' + esc(state.t.optional) + '</small>' : '')+"</span>"+(input)+"</label>");
   }
 
   // Each step opens with its heading and the rail's line under it, centred.
   function lead(title, index) {
-    return '<h3>' + esc(title) + '</h3><p class="sxr-lead">' + esc(state.t.steps[index][1]) + '</p>';
+    return ("<h3>"+(esc(title))+"</h3><p class=\"sxr-lead\">"+(esc(state.t.steps[index][1]))+"</p>");
   }
 
   function stepHtml(n) {
@@ -98,13 +100,11 @@
     if (n === 1) {
       var tile = function (kind, icon, title, note) {
         var on = d.kind === kind;
-        return '<button type="button" class="sxr-kind' + (on ? ' is-on' : '') + '" data-sxr-kind="' + kind + '" aria-pressed="' + on + '"><i>' + icon + '</i><b>' + esc(title) + '</b><small>' + esc(note) + '</small></button>';
+        return ("<button type=\"button\" class=\"sxr-kind"+(on ? ' is-on' : '')+"\" data-sxr-kind=\""+(kind)+"\" aria-pressed=\""+(on)+"\"><i>"+(icon)+"</i><b>"+(esc(title))+"</b><small>"+(esc(note))+"</small></button>");
       };
       return lead(t.who, 0) + '<div class="sxr-kinds">' + tile('organization', ICON.org, t.org, t.orgNote) + tile('private', ICON.person, t.person, t.personNote) + '</div>'
         + (d.kind === 'organization'
-          ? '<div class="sxr-extra">' + field(t.company, 'company', d.company, { ph: t.companyPh, auto: 'organization' })
-            + '<div class="sxr-field"><span>' + esc(t.team) + '</span>' + chips('team', TEAM.map(function (v) { return [v, v]; }), d.team, false) + '</div>'
-            + field(t.site, 'website', d.website, { ph: 'https://', optional: true, auto: 'url' }) + '</div>'
+          ? ("<div class=\"sxr-extra\">"+(field(t.company, 'company', d.company, { ph: t.companyPh, auto: 'organization' }))+"<div class=\"sxr-field\"><span>"+(esc(t.team))+"</span>"+(chips('team', TEAM.map(function (v) { return [v, v]; }), d.team, false))+"</div>"+(field(t.site, 'website', d.website, { ph: 'https://', optional: true, auto: 'url' }))+"</div>")
           : '');
     }
     if (n === 2) {
@@ -137,13 +137,11 @@
   // ------------------------------------------------------------- rendering
   function headerHtml() {
     var t = state.t;
-    return '<div class="sxr-track" data-sxr-track><span class="sxr-glider" aria-hidden="true"></span>' + t.steps.map(function (s, i) {
+    return ("<div class=\"sxr-track\" data-sxr-track><span class=\"sxr-glider\" aria-hidden=\"true\"></span>"+(t.steps.map(function (s, i) {
       var n = i + 1;
       var status = n < state.step ? 'complete' : n === state.step ? 'active' : 'upcoming';
-      return '<button type="button" class="sxr-segment" data-sxr-go="' + n + '" data-status="' + status + '"' + (n === state.step ? ' aria-current="step"' : '') + '>'
-        + '<span class="sxr-badge" data-status="' + status + '">' + (status === 'complete' ? '<span class="sxr-check">' + ICON.check + '</span>' : n) + '</span>'
-        + '<span class="sxr-text"><span class="sxr-title">' + esc(s[0]) + '</span><span class="sxr-desc">' + esc(s[1]) + '</span></span></button>';
-    }).join('') + '</div>';
+      return ("<button type=\"button\" class=\"sxr-segment\" data-sxr-go=\""+(n)+"\" data-status=\""+(status)+"\""+(n === state.step ? ' aria-current="step"' : '')+"><span class=\"sxr-badge\" data-status=\""+(status)+"\">"+(status === 'complete' ? '<span class="sxr-check">' + ICON.check + '</span>' : n)+"</span><span class=\"sxr-text\"><span class=\"sxr-title\">"+(esc(s[0]))+"</span><span class=\"sxr-desc\">"+(esc(s[1]))+"</span></span></button>");
+    }).join(''))+"</div>");
   }
 
   function renderHeader(animateChecks) {
@@ -361,13 +359,7 @@
     var t = state.t;
     var root = doc.createElement('div');
     root.className = 'sxr-overlay ' + state.theme;
-    root.innerHTML = '<section class="sxr sxr--framed" role="dialog" aria-modal="true" aria-label="' + esc(t.title) + '">'
-      + '<button type="button" class="sxr-x" data-sxr-close aria-label="' + esc(t.close) + '">' + ICON.close + '</button>'
-      + '<div class="sxr-main"><div class="sxr-header"></div><div class="sxr-body"><h2 class="sxr-heading">' + esc(t.title) + '</h2><div class="sxr-viewport" aria-live="polite"></div>'
-      + '<p class="sxr-error" role="alert" hidden></p>'
-      + '<div class="sxr-footer"><button type="button" class="sxr-button sxr-button--back" data-sxr-back>' + ICON.back + '<span>' + esc(t.back) + '</span></button>'
-      + '<button type="button" class="sxr-button sxr-button--next" data-sxr-next></button></div></div></div>'
-      + '<span class="sxr-rim" aria-hidden="true"></span></section>';
+    root.innerHTML = ("<section class=\"sxr sxr--framed\" role=\"dialog\" aria-modal=\"true\" aria-label=\""+(esc(t.title))+"\"><button type=\"button\" class=\"sxr-x\" data-sxr-close aria-label=\""+(esc(t.close))+"\">"+(ICON.close)+"</button><div class=\"sxr-main\"><div class=\"sxr-header\"></div><div class=\"sxr-body\"><h2 class=\"sxr-heading\">"+(esc(t.title))+"</h2><div class=\"sxr-viewport\" aria-live=\"polite\"></div><p class=\"sxr-error\" role=\"alert\" hidden></p><div class=\"sxr-footer\"><button type=\"button\" class=\"sxr-button sxr-button--back\" data-sxr-back>"+(ICON.back)+"<span>"+(esc(t.back))+"</span></button><button type=\"button\" class=\"sxr-button sxr-button--next\" data-sxr-next></button></div></div></div><span class=\"sxr-rim\" aria-hidden=\"true\"></span></section>");
     doc.body.appendChild(root);
     state.root = root;
     layout();

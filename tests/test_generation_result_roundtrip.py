@@ -19,6 +19,8 @@ class Cursor:
             self.saved_request=json.loads(params[18]);self.saved=json.loads(params[19])
         elif 'UPDATE prostudio_messages' in sql:self.saved=json.loads(params[6])
     def fetchone(self):
+        if 'SELECT status, result_json, mode FROM' in self.sql[-1]:
+            return (self.status, self.initial, self.initial.get('type', 'image'))
         if 'result_json FROM' in self.sql[-1]:return (self.status,self.initial)
         if 'prostudio_messages' in self.sql[-1]:return (501,)
         return ('processing',)
